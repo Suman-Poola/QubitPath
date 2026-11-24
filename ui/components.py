@@ -84,6 +84,29 @@ def feedback(kind: FeedbackKind, message: str, title: str = "") -> None:
     _md(feedback_html(kind, message, title))
 
 
+def feedback_md(kind: FeedbackKind, message_md: str, *, key: str, title: str = "") -> None:
+    """``feedback`` for lesson content: ``message_md`` is trusted Markdown, so math and code render.
+
+    It's drawn in a keyed container (``key`` must be unique on the page), with the icon added by CSS. Unlike
+    ``feedback`` it isn't a live region; the lesson player announces its outcome separately.
+    """
+    _, label = _FEEDBACK[kind]
+    lead = f"**{escape(title)}** " if title else f'<span class="qp-sr-only">{label}: </span>'
+    if not title and message_md.startswith(label):
+        lead = ""  # "Not quite: Not quite. ..." would be said twice
+    with st.container(key=f"qp_fb_{kind}_{key}"):
+        _md(lead + message_md)
+
+
+def progress_bar_html(fraction: float, label: str) -> str:
+    """A thin bar in the pathway accent, for progress through a lesson."""
+    pct = round(100 * min(max(fraction, 0.0), 1.0))
+    return (
+        f'<div class="qp-progress" role="progressbar" aria-label="{escape(label)}" aria-valuemin="0" '
+        f'aria-valuemax="100" aria-valuenow="{pct}"><span style="width:{pct}%"></span></div>'
+    )
+
+
 def progress_ring_html(fraction: float, label: str, *, size: int = 72) -> str:
     """A ring that fills with the pathway accent; the percentage sits in the middle."""
     fraction = min(max(fraction, 0.0), 1.0)
@@ -118,6 +141,14 @@ def answer_option_html(text: str, state: AnswerState = "neutral") -> str:
 
 def answer_option(text: str, state: AnswerState = "neutral") -> None:
     _md(answer_option_html(text, state))
+
+
+def answer_option_md(text_md: str, state: AnswerState, *, key: str) -> None:
+    """``answer_option`` for lesson content: ``text_md`` is trusted Markdown (math, code). ``key`` must be unique."""
+    _, label = _ANSWER[state]
+    spoken = f'<span class="qp-sr-only">{label}: </span>' if label else ""
+    with st.container(key=f"qp_ans_{state}_{key}"):
+        _md(spoken + text_md)
 
 
 def path_html(nodes: Sequence[tuple[str, str, NodeState]]) -> str:

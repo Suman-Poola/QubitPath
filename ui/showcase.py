@@ -14,11 +14,14 @@ import streamlit as st
 from ui.components import (
     action_bar,
     answer_option,
+    answer_option_md,
     card,
     feedback,
+    feedback_md,
     page_header,
     path_map,
     pill_html,
+    progress_bar_html,
     progress_ring_html,
 )
 from ui.theme import apply_theme
@@ -76,6 +79,9 @@ def render_showcase(levels: Sequence[str]) -> None:
     feedback("error", "Look at which qubit the H gate touches, then try again.")
     feedback("warning", "This browser is blocking site storage, so progress lasts until the page is closed.")
     feedback("info", "Qiskit puts qubit 0 on the right of every result string.", title="Tip:")
+    st.markdown("Lesson content uses the Markdown versions, so math and code render:")
+    feedback_md("success", "$|4i/5|^2 = 16/25$. Probabilities are never negative.", key="showcase")
+    feedback_md("info", "`measure_all()` measures every qubit.", key="showcase", title="Here's the right answer.")
     st.markdown("Streamlit's own alerts take the same colors:")
     st.success("st.success")
     st.error("st.error")
@@ -85,6 +91,8 @@ def render_showcase(levels: Sequence[str]) -> None:
     st.markdown("## Progress")
     rings = "".join(progress_ring_html(f, label) for f, label in ((0, "Not started"), (0.25, "Elementary"), (0.6, "Proficient"), (1, "Erudite")))
     st.markdown(f'<div style="display:flex;gap:32px;flex-wrap:wrap">{rings}</div>', unsafe_allow_html=True)
+    st.markdown(progress_bar_html(0.4, "Lesson progress"), unsafe_allow_html=True)
+    st.caption("The lesson player's bar (40%)")
     st.progress(0.4, text="Streamlit progress bar: 40%")
 
     st.markdown("## Answer options (after checking)")
@@ -92,6 +100,7 @@ def render_showcase(levels: Sequence[str]) -> None:
     answer_option("ON, OFF, or both at once", "incorrect")
     answer_option("A correct choice the learner didn't pick", "missed")
     answer_option("Always purple")
+    answer_option_md("$16/25$", "correct", key="showcase")
 
     st.markdown("## Pathway map")
     path_map([

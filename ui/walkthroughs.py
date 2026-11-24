@@ -112,7 +112,7 @@ def _render_check(key: str, spec: dict[str, Any]) -> None:
         st.warning("Not quite. Have another look and try a different answer.")
 
 
-def _render_circuit(key: str, spec: dict[str, Any]) -> None:
+def render_circuit(key: str, spec: dict[str, Any]) -> None:
     qubits, recipes, kid = spec["qubits"], spec["recipes"], spec.get("kid", False)
     names = list(recipes)
     name = names[0]
@@ -164,7 +164,7 @@ def _render_circuit(key: str, spec: dict[str, Any]) -> None:
             st.info(f"Theory says: **{spec['predict'][expected]}**. Compare that with your results.")
 
 
-def _render_sources(step: dict[str, Any]) -> None:
+def render_sources(step: dict[str, Any]) -> None:
     links = [f"[{SOURCES[k][0]}]({SOURCES[k][1]})" for k in step.get("sources", [])]
     lines = []
     if links:
@@ -228,10 +228,10 @@ def render_walkthrough(lesson: dict[str, Any]) -> None:
             if spec["kind"] == "check":
                 _render_check(key, spec)
             elif spec["kind"] == "circuit":
-                _render_circuit(key, spec)
+                render_circuit(key, spec)
             else:
                 WIDGETS[spec["name"]](key, spec)
-        _render_sources(step)
+        render_sources(step)
 
         back, _, forward = st.columns([1, 0.6, 1])
         back.button("← Back", key=f"{key}_back", on_click=_set_step, args=(state_key, index - 1),

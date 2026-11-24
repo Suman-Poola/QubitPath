@@ -12,6 +12,10 @@ widget's session-state value (like the sidebar radio's) may be changed.
 The address bar mirrors the same state (``?page=lessons&level=erudite&lesson=HA3``):
 ``open_from_url`` reads it on a session's first run, so a refresh or a shared
 link reopens the same place, and ``write_url`` keeps it current afterwards.
+
+A lesson open in the focus-mode player (ui/lesson_player.py) is one more key,
+``st.session_state[OPEN_KEY]``, and has its own URL: ``?page=lesson&level=elementary&lesson=EL2``.
+The page underneath stays in ``PAGE_KEY``, so closing the lesson returns there.
 """
 
 from __future__ import annotations
@@ -41,6 +45,10 @@ PAGE_SLUGS = {
     "Responsible AI": "about",
 }
 
+# The lesson open in the focus-mode player (a lesson id), and the URL name for it.
+OPEN_KEY = "lesson_open"
+LESSON_SLUG = "lesson"
+
 _NAV_PILLS_KEY = "course_nav_pills"
 _URL_READ_KEY = "_url_read"
 _URL_SHOWN_KEY = "_url_shown"
@@ -53,6 +61,13 @@ def lesson_label(lesson: dict[str, Any]) -> str:
 
 def lesson_select_key(level: str) -> str:
     return f"lesson_select_{level}"
+
+
+def select_lesson(level: str, lesson: dict[str, Any]) -> None:
+    """Show ``lesson`` in the lessons page's picker for ``level`` (and its Erudite track)."""
+    st.session_state[lesson_select_key(level)] = lesson_label(lesson)
+    if "track" in lesson:
+        st.session_state[TRACK_KEY] = lesson["track"]
 
 
 def open_from_url(
@@ -78,21 +93,27 @@ def open_from_url(
     # What the address bar shows now. After Back/Forward, Streamlit's st.query_params still holds the
     # pre-Back value, and writing it would push a duplicate history entry and wipe the Forward stack.
     st.session_state[_URL_SHOWN_KEY] = dict(params)
+    if query is not None:
+        st.session_state.pop(OPEN_KEY, None)  # Back/Forward out of a lesson closes it
+    level = next((lvl for lvl in levels if lvl.lower() == params.get("level")), None)
+    lesson = next((x for x in curriculum[level] if x["id"] == params.get("lesson")), None) if level else None
+    if params.get("page") == LESSON_SLUG and lesson is not None:
+        st.session_state[LEVEL_KEY] = level
+        st.session_state[OPEN_KEY] = lesson["id"]
+        if st.session_state.get(PAGE_KEY, LANDING_PAGE) not in pages:
+            st.session_state[PAGE_KEY] = pages[0]  # closing a linked lesson lands on Home
+        return
     page = next((p for p in pages if PAGE_SLUGS.get(p) == params.get("page")), None)
     if page is None:
         if query is not None:
             st.session_state[PAGE_KEY] = LANDING_PAGE
         return
     st.session_state[PAGE_KEY] = page
-    level = next((lvl for lvl in levels if lvl.lower() == params.get("level")), None)
     if level is None:
         return
     st.session_state[LEVEL_KEY] = level
-    lesson = next((x for x in curriculum[level] if x["id"] == params.get("lesson")), None)
     if lesson is not None:
-        st.session_state[lesson_select_key(level)] = lesson_label(lesson)
-        if "track" in lesson:
-            st.session_state[TRACK_KEY] = lesson["track"]
+        select_lesson(level, lesson)
 
 
 def parse_query(search: str) -> dict[str, str]:
@@ -101,9 +122,14 @@ def parse_query(search: str) -> dict[str, str]:
 
 
 def write_url(page: str, level: str) -> None:
-    """Point the address bar at the current page (and lesson), without reloading."""
+    """Point the address bar at the current page (and lesson), without reloading.
+
+    While a lesson is open in the player, pass the lesson's own level.
+    """
     wanted: dict[str, str] = {}
-    if page != LANDING_PAGE:
+    if st.session_state.get(OPEN_KEY):
+        wanted = {"page": LESSON_SLUG, "level": level.lower(), "lesson": st.session_state[OPEN_KEY]}
+    elif page != LANDING_PAGE:
         wanted = {"page": PAGE_SLUGS[page], "level": level.lower()}
         selected = st.session_state.get(lesson_select_key(level))
         if page == PATHWAY_PAGE and selected:

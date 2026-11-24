@@ -232,9 +232,95 @@ button[kind="primary"]:is(:hover, :focus-visible, :active) {
   border-color: color-mix(in srgb, var(--qp-accent) 85%, #000000);
   color: var(--qp-on-accent);
 }
+/* A main action that can't be pressed yet stays visible as a button, without the accent. */
+button[kind="primary"]:disabled { background: var(--qp-surface-2); border-color: var(--qp-border-strong); }
+button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted); }
+/* Keyboard-shortcut hints mean nothing on touch screens. */
+@media (hover: none), (max-width: 640px) { [data-testid^="stBaseButton"] kbd { display: none; } }
 
-/* components with nothing to show (ui/storage.py, ui/theme.py) */
-.st-key-browser_load, .st-key-browser_save, .st-key-theme_sync { display: none; }
+/* components with nothing to show (ui/storage.py, ui/theme.py, ui/lesson_player.py) */
+.st-key-browser_load, .st-key-browser_save, .st-key-theme_sync, .st-key-lesson_keys { display: none; }
+
+/* ---- Markdown feedback and answers (components.feedback_md / answer_option_md) ---- */
+[class*="st-key-qp_fb_"], [class*="st-key-qp_ans_"] {
+  position: relative; gap: 0; margin: var(--qp-space-2) 0; color: var(--qp-text);
+  padding: var(--qp-space-3) var(--qp-space-4) var(--qp-space-3) 3rem; border-radius: var(--qp-radius-md); border: 1px solid;
+}
+:is([class*="st-key-qp_fb_"], [class*="st-key-qp_ans_"]) :is([data-testid="stMarkdownContainer"], p) { margin: 0; }
+:is([class*="st-key-qp_fb_"], [class*="st-key-qp_ans_"])::before {
+  position: absolute; left: var(--qp-space-4); top: var(--qp-space-3); width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--qp-text-sm);
+  color: var(--qp-surface);
+}
+[class*="st-key-qp_fb_success_"] { background: var(--qp-success-bg); border-color: color-mix(in srgb, var(--qp-success) 35%, transparent); }
+[class*="st-key-qp_fb_error_"] { background: var(--qp-error-bg); border-color: color-mix(in srgb, var(--qp-error) 35%, transparent); }
+[class*="st-key-qp_fb_warning_"] { background: var(--qp-warning-bg); border-color: color-mix(in srgb, var(--qp-warning) 35%, transparent); }
+[class*="st-key-qp_fb_info_"] { background: var(--qp-info-bg); border-color: color-mix(in srgb, var(--qp-info) 35%, transparent); }
+[class*="st-key-qp_fb_success_"]::before { content: "\\2714" / ""; background: var(--qp-success); }
+[class*="st-key-qp_fb_error_"]::before { content: "\\21BA" / ""; background: var(--qp-error); }
+[class*="st-key-qp_fb_warning_"]::before { content: "!" / ""; background: var(--qp-warning); }
+[class*="st-key-qp_fb_info_"]::before { content: "i" / ""; background: var(--qp-info); font-family: var(--qp-font-display); }
+[class*="st-key-qp_ans_"] { background: var(--qp-surface); border-color: var(--qp-border); }
+[class*="st-key-qp_ans_correct_"] { border-color: var(--qp-success); background: var(--qp-success-bg); }
+[class*="st-key-qp_ans_incorrect_"] { border-color: var(--qp-error); background: var(--qp-error-bg); }
+[class*="st-key-qp_ans_missed_"] { border: 1px dashed var(--qp-success); }
+:is([class*="st-key-qp_ans_correct_"], [class*="st-key-qp_ans_missed_"])::before { content: "\\2714" / ""; color: var(--qp-success); }
+[class*="st-key-qp_ans_incorrect_"]::before { content: "\\2716" / ""; color: var(--qp-error); }
+
+/* ---- lesson player (ui/lesson_player.py): one column, nothing else on screen ---- */
+.st-key-lp_shell { max-width: 46rem; margin: 0 auto; scroll-margin-top: 4rem; }
+.st-key-lp_top { gap: var(--qp-space-3); }
+.st-key-lp_top [data-testid="stElementContainer"]:has(.qp-progress) { flex: 1 1 auto; }
+.qp-progress {
+  height: 10px; border-radius: var(--qp-radius-pill); background: var(--qp-surface-2); border: 1px solid var(--qp-border);
+  overflow: hidden;
+}
+.qp-progress > span {
+  display: block; height: 100%; background: var(--qp-accent); border-radius: inherit;
+  transition: width var(--qp-duration-slow) var(--qp-ease-out);
+}
+.st-key-lp_shell h1.qp-lp-lesson {
+  font-family: var(--qp-font-body); font-size: var(--qp-text-sm); font-weight: 600; line-height: 1.4;
+  color: var(--qp-text-muted); letter-spacing: 0; margin: 0; padding: 0;
+}
+.qp-lp-eyebrow {
+  color: var(--qp-accent-text); font-size: var(--qp-text-sm); font-weight: 600; letter-spacing: .02em; margin: 0;
+}
+.st-key-lp_step [data-testid="stElementContainer"]:has(.qp-step-marker) { margin-bottom: calc(-1 * var(--qp-space-3)); }
+.st-key-lp_step h2 { font-size: var(--qp-text-2xl); line-height: 1.2; padding: var(--qp-space-1) 0 var(--qp-space-2); }
+.st-key-lp_step h2:focus { outline: none; }
+.st-key-lp_step :is(p, li) { font-size: var(--qp-text-md); line-height: 1.6; }
+.st-key-lp_step [data-testid="stMarkdownContainer"] { max-width: 70ch; }
+.st-key-lp_answer [role="radiogroup"] { counter-reset: qp-option; gap: var(--qp-space-2); width: 100%; }
+.st-key-lp_answer [role="radiogroup"] > label {
+  counter-increment: qp-option; width: 100%; margin: 0; padding: var(--qp-space-3) var(--qp-space-4);
+  border: 1px solid var(--qp-border-strong); border-radius: var(--qp-radius-md); background: var(--qp-surface);
+}
+.st-key-lp_answer [role="radiogroup"] > label:hover { border-color: var(--qp-accent); }
+.st-key-lp_answer [role="radiogroup"] > label:has(input:checked) {
+  border-color: var(--qp-accent); box-shadow: 0 0 0 2px var(--qp-accent-soft); background: var(--qp-accent-soft);
+}
+.st-key-lp_answer [role="radiogroup"] > label:has(input:focus-visible) { outline: 2px solid var(--qp-primary); outline-offset: 2px; }
+.qp-kbd-hint { color: var(--qp-text-muted); font-size: var(--qp-text-xs); margin: 0; }
+@media (hover: none), (max-width: 640px) { .qp-kbd-hint { display: none; } }
+.st-key-lp_actions { gap: var(--qp-space-3); }
+.qp-lp-badge {
+  position: relative; width: 72px; height: 72px; margin: var(--qp-space-4) auto 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 2.2rem;
+  background: var(--qp-reward); color: var(--qp-surface); box-shadow: var(--qp-shadow-2);
+}
+.qp-celebrate { animation: qp-pop var(--qp-duration-celebrate) var(--qp-ease-out) both; }
+.qp-celebrate::after {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid var(--qp-reward);
+  animation: qp-ripple 900ms var(--qp-ease-out) 200ms both;
+}
+@keyframes qp-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes qp-ripple { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .qp-progress > span { transition: none; }
+  .qp-celebrate, .qp-celebrate::after { animation: none; }
+  .qp-celebrate::after { display: none; }
+}
 
 /* dot-grid texture used only for the Proficient lab/card accents */
 .qp-dotgrid {

@@ -25,8 +25,24 @@ def activity_done(lesson_id: str) -> bool:
     return bool(st.session_state.get(f"act_{lesson_id}_done"))
 
 
-def _renderer(part: dict[str, Any]):
+def part_done_key(lesson_id: str, index: int) -> str:
+    return f"act_{lesson_id}_{index}_done"
+
+
+def part_renderer(part: dict[str, Any]):
     return WIDGETS[part["name"]] if part["kind"] == "widget" else KINDS[part["kind"]]
+
+
+def finish_activity(lesson_id: str) -> bool:
+    """Mark the activity done (and give ACTIVITY_XP) once every part is. True only on the call that finishes it."""
+    activity = ACTIVITIES.get(lesson_id)
+    if not activity or activity_done(lesson_id):
+        return False
+    if not all(st.session_state.get(part_done_key(lesson_id, i)) for i in range(len(activity["parts"]))):
+        return False
+    st.session_state[f"act_{lesson_id}_done"] = True
+    st.session_state["xp"] = st.session_state.get("xp", 0) + ACTIVITY_XP
+    return True
 
 
 def render_activity(lesson: dict[str, Any]) -> None:
@@ -36,7 +52,7 @@ def render_activity(lesson: dict[str, Any]) -> None:
     if not activity:
         return
     parts = activity["parts"]
-    part_done = [f"act_{lesson_id}_{i}_done" for i in range(len(parts))]
+    part_done = [part_done_key(lesson_id, i) for i in range(len(parts))]
 
     with st.container(border=True):
         st.markdown(f"#### \U0001F6E0️ Hands-on activity: {activity['title']}")
@@ -49,12 +65,10 @@ def render_activity(lesson: dict[str, Any]) -> None:
             st.markdown(f"##### {'✅ ' if st.session_state.get(part_done[i]) else ''}{label}")
             if part.get("prompt"):
                 st.markdown(part["prompt"])
-            if _renderer(part)(f"act_{lesson_id}_{i}", part):
+            if part_renderer(part)(f"act_{lesson_id}_{i}", part):
                 st.session_state[part_done[i]] = True
 
-        if all(st.session_state.get(k) for k in part_done) and not activity_done(lesson_id):
-            st.session_state[f"act_{lesson_id}_done"] = True
-            st.session_state["xp"] = st.session_state.get("xp", 0) + ACTIVITY_XP
+        if finish_activity(lesson_id):
             st.toast(f"Activity complete! +{ACTIVITY_XP} XP", icon="\U0001F389")
             if activity.get("kid"):
                 st.balloons()

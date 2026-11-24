@@ -25,7 +25,8 @@ from ui.activities import activity_done, render_activity
 from ui.components import feedback, page_header
 from ui.lab import BALANCED_HELP, PREDICTIONS, expected_prediction, ry_probability_of_one
 from ui.landing_sections import render_about_section, render_footer, render_get_started_section
-from ui.navigation import lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
+from ui.lesson_player import lesson_progress, open_lesson, render_player
+from ui.navigation import OPEN_KEY, lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
 from ui.rewards import AWARDED_KEY, COIN_XP, LAB_XP, LESSON_XP, QUIZ_XP, award_once, complete_if_mastered, complete_mastered
 from ui.storage import reset_progress, restore_progress, save_progress, storage_available
 from ui.theme import apply_theme
@@ -317,6 +318,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
     ],
 }
 LEVEL_LESSON_IDS: dict[str, set[str]] = {lvl: {l["id"] for l in CURRICULUM[lvl]} for lvl in LEVELS}
+LESSONS: dict[str, tuple[str, dict[str, Any]]] = {l["id"]: (lvl, l) for lvl in LEVELS for l in CURRICULUM[lvl]}
 ERUDITE_TRACKS = ["Foundations", "Entanglement & Algorithms", "Advanced Research"]
 
 QUIZZES: dict[str, Any] = {
@@ -653,7 +655,17 @@ elif just_restored:
 else:
     open_from_url(PAGE_KEYS, LEVELS, CURRICULUM)
 # A lesson completes once its walkthrough and activity are done, wherever that happened (including saved progress).
-complete_mastered([lesson["id"] for level in LEVELS for lesson in CURRICULUM[level]], st.session_state)
+# The open lesson is left to the player, which celebrates it.
+complete_mastered([i for i in LESSONS if i != st.session_state.get(OPEN_KEY)], st.session_state)
+
+# A lesson open in focus mode (ui/lesson_player.py) replaces the whole page: no sidebar, no page links.
+if st.session_state.get(OPEN_KEY) in LESSONS:
+    open_level, open_entry = LESSONS[st.session_state[OPEN_KEY]]
+    apply_theme(open_level)
+    render_player(open_entry, open_level, CURRICULUM[open_level], SAVED_SETTINGS)
+    write_url(st.session_state.get("page", "Home"), open_level)
+    st.stop()
+st.session_state.pop(OPEN_KEY, None)
 
 current_page = st.session_state["page"]
 
@@ -703,6 +715,12 @@ predicted_progress = float(progress_model.predict(features_row)[0])
 risk_probability = float(risk_model.predict_proba(features_row)[0, 1])
 risk_label = "Needs support" if risk_probability >= 0.58 else "On track"
 recommended = find_recommended_lesson(learner_level)
+
+
+def lesson_button_label(lesson_id: str) -> str:
+    if lesson_id in st.session_state.completed_lessons:
+        return "Review lesson"
+    return "Continue lesson" if lesson_progress(lesson_id, st.session_state)[0] > 0 else "Start lesson"
 
 
 def go_to(level: str) -> None:
@@ -843,6 +861,16 @@ elif page == "Recorded Learning":
             with a:
                 st.subheader(lesson["title"])
                 st.caption(f"{lesson['duration']} minutes \u00b7 Difficulty {lesson['difficulty']}/3")
+                st.button(
+                    lesson_button_label(lesson["id"]),
+                    key=f"open_{lesson['id']}",
+                    type="primary",
+                    icon=":material/play_arrow:",
+                    on_click=open_lesson,
+                    args=(lesson["id"],),
+                )
+                st.caption("Opens the lesson one step at a time, with nothing else on screen. "
+                           "The full lesson stays below.")
                 st.markdown("**Learning objectives**")
                 for objective in lesson["objectives"]:
                     st.markdown(f"- {objective}")
