@@ -110,19 +110,6 @@ WALKTHROUGHS: dict[str, list[dict[str, Any]]] = {
             "try": {"kind": "widget", "name": "bit_switches", "switches": 1},
         },
         {
-            "title": "More switches, more patterns",
-            "body": (
-                "With **1** switch there are 2 patterns: 0 and 1. With **2** switches there are 4: "
-                "00, 01, 10 and 11. Every extra switch **doubles** the number of patterns, so 3 switches make 8.\n\n"
-                "Flip the three switches to make different patterns. Computers also read a pattern as a number "
-                "(this way of writing numbers is called *binary*)."
-            ),
-            "analogy": True,
-            "sources": ["boqi-multi-classical"],
-            "checked": "The pattern counts (2, 4, 8) and binary numbers are worked out live by the switches.",
-            "try": {"kind": "widget", "name": "bit_switches", "switches": 3},
-        },
-        {
             "title": "Find bits around you",
             "body": (
                 "Now look around your room for things that are only ever **one of two ways**: a door is open or "
@@ -148,17 +135,6 @@ WALKTHROUGHS: dict[str, list[dict[str, Any]]] = {
         },
     ],
     "EL2": [
-        {
-            "title": "A regular coin flip",
-            "body": (
-                "When you flip a regular coin, you can't know ahead of time whether it lands heads or tails. "
-                "But if you flip it **many** times, about half of the flips come up heads.\n\n"
-                "Try it: flip a pretend coin 10 times, then 100 times."
-            ),
-            "sources": [],
-            "checked": "The flips are random numbers made live on this page, so you can see the result yourself.",
-            "try": {"kind": "widget", "name": "coin_flips"},
-        },
         {
             "title": "The magic coin: a qubit",
             "body": (
@@ -249,18 +225,6 @@ WALKTHROUGHS: dict[str, list[dict[str, Any]]] = {
                 },
             },
         },
-        {
-            "title": "Quick check",
-            "body": "Read the recipe in order, left to right.",
-            "sources": ["boqi-quantum"],
-            "try": {
-                "kind": "check",
-                "question": "Recipe: Flip, then Flip again. You start at 0. What do you get?",
-                "options": ["0 every time", "1 every time", "Half 0, half 1"],
-                "answer": 0,
-                "why": "The first Flip turns 0 into 1, and the second Flip turns 1 back into 0.",
-            },
-        },
     ],
     "EL4": [
         {
@@ -277,19 +241,13 @@ WALKTHROUGHS: dict[str, list[dict[str, Any]]] = {
             "title": "Make partner coins",
             "body": (
                 "Recipe: a Maybe switch (H) on the first coin, then a special two-coin gate called **CNOT**. "
-                "Run it and look at both coins: you'll see **00** or **11**, but never 01 or 10."
+                "Run it and look at both coins: you'll see **00** or **11**, but never 01 or 10.\n\n"
+                "Nobody can choose whether both coins come out 0 or both come out 1. It's random, but the two "
+                "coins **always match**."
             ),
             "sources": ["boqi-multi-quantum", "qiskit-hello"],
+            "checked": "Results come from Qiskit's simulator each time you press Run: only 00 and 11 appear.",
             "try": {"kind": "circuit", "qubits": 2, "recipes": {"Partner coins": _BELL}, "shots": [10, 100], "kid": True},
-        },
-        {
-            "title": "Nobody picks the answer",
-            "body": (
-                "Run the partner coins again a few times. Sometimes both are 0 and sometimes both are 1. "
-                "Nobody can choose which one comes out. It's random, but the two coins **always match**."
-            ),
-            "sources": ["ibm-qc"],
-            "checked": "You can see this in the results of the previous step: only 00 and 11 appear.",
         },
         {
             "title": "Far apart, still linked",

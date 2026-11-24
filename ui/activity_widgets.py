@@ -133,17 +133,6 @@ def check(key: str, spec: dict[str, Any]) -> bool:
 # Elementary
 # ---------------------------------------------------------------------------
 
-def room_bits(key: str, spec: dict[str, Any]) -> bool:
-    found = [col.text_input(f"Bit #{i + 1}", key=f"{key}_{i}", placeholder="e.g. my lamp")
-             for i, col in enumerate(st.columns(3))]
-    filled = [f.strip() for f in found if f.strip()]
-    if len(filled) < 3:
-        st.caption(f"{len(filled)} of 3 found.")
-        return False
-    st.success(f"Great bit hunting! {', '.join(filled)}: each one has just two ways to be, like 0 and 1.")
-    return True
-
-
 def _pretend_flips(key: str) -> None:
     flips = ww.flip_coins(10)
     st.session_state[f"{key}_heads"] = flips.count("H")
@@ -178,21 +167,6 @@ def coin_race(key: str, spec: dict[str, Any]) -> bool:
     fig.update_layout(barmode="group", yaxis_title="How many times")
     st.plotly_chart(_chart_layout(fig, f"Your coin vs. the magic coin ({spins} spins)"), width="stretch", key=f"{key}_chart")
     st.markdown(f"Magic coin: **{magic_heads}** heads and **{magic_tails}** tails out of {spins} spins.")
-    return True
-
-
-def recipe_proof(key: str, spec: dict[str, Any]) -> bool:
-    recipes = spec["recipes"]
-    if st.button("Test every recipe on the quantum simulator (20 tries each)", key=f"{key}_run", type="primary"):
-        st.session_state[f"{key}_result"] = {name: sample_counts(1, ops, 20) for name, ops in recipes.items()}
-    result = st.session_state.get(f"{key}_result")
-    if not result:
-        return False
-    st.dataframe(
-        pd.DataFrame({"Recipe": list(result), "Got 0": [c["0"] for c in result.values()], "Got 1": [c["1"] for c in result.values()]}),
-        hide_index=True, width="stretch",
-    )
-    st.success("Those are real (simulated) qubit results. Do they match how you sorted the recipes?")
     return True
 
 
@@ -913,9 +887,7 @@ KINDS: dict[str, Callable[[str, dict[str, Any]], bool]] = {
 }
 
 WIDGETS: dict[str, Callable[[str, dict[str, Any]], bool]] = {
-    "room_bits": room_bits,
     "coin_race": coin_race,
-    "recipe_proof": recipe_proof,
     "partner_game": partner_game,
     "percent_challenge": percent_challenge,
     "circuit_builder": circuit_builder,

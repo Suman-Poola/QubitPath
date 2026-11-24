@@ -61,19 +61,6 @@ def flip_coins(n: int, rng: np.random.Generator | None = None) -> list[str]:
     return ["H" if r else "T" for r in rng.integers(0, 2, n)]
 
 
-def coin_flips(key: str, spec: dict[str, Any]) -> None:
-    a, b = st.columns(2)
-    if a.button("Flip 10 times", key=f"{key}_flip10", width="stretch"):
-        st.session_state[f"{key}_flips"] = flip_coins(10)
-    if b.button("Flip 100 times", key=f"{key}_flip100", width="stretch"):
-        st.session_state[f"{key}_flips"] = flip_coins(100)
-    flips = st.session_state.get(f"{key}_flips")
-    if flips:
-        heads = flips.count("H")
-        st.code(" ".join(flips), language=None)
-        st.markdown(f"**Heads:** {heads} · **Tails:** {len(flips) - heads} · heads were **{_pct(heads / len(flips))}** of the flips.")
-
-
 # ---------------------------------------------------------------------------
 # Shots and single-qubit rotations
 # ---------------------------------------------------------------------------
@@ -679,7 +666,6 @@ def repetition_code(key: str, spec: dict[str, Any]) -> None:
 
 WIDGETS: dict[str, Callable[[str, dict[str, Any]], None]] = {
     "bit_switches": bit_switches,
-    "coin_flips": coin_flips,
     "shot_spread": shot_spread,
     "ry_slider": ry_slider,
     "statevector_check": statevector_check,

@@ -105,10 +105,10 @@ class TestStructure(unittest.TestCase):
 
 class TestAnswers(unittest.TestCase):
     def test_switch_recipes_match_their_tricks(self):  # EL3
-        sort, proof = ACTIVITIES["EL3"]["parts"]
+        sort = ACTIVITIES["EL3"]["parts"][0]
         trick = {(("1", 1.0),): 0, (("0", 0.5), ("1", 0.5)): 1, (("0", 1.0),): 2}
         for item in sort["items"]:
-            probs = tuple((o, round(p, 9)) for o, p in ideal_probabilities(1, proof["recipes"][item["text"]]).items() if p > 1e-9)
+            probs = tuple((o, round(p, 9)) for o, p in ideal_probabilities(1, item["recipe"]).items() if p > 1e-9)
             self.assertEqual(trick[probs], item["answer"], item["text"])
 
     def test_magic_and_partner_coins(self):  # EL2, EL4
@@ -298,15 +298,9 @@ def complete_part(at, key: str, part: dict) -> None:  # noqa: C901 - one branch 
         at.button(key=f"{key}_check").click().run()
     elif kind == "check":
         at.radio(key=f"{key}_choice").set_value(part["answer"]).run()
-    elif name == "room_bits":
-        for i, thing in enumerate(["lamp", "door", "fan"]):
-            at.text_input(key=f"{key}_{i}").set_value(thing)
-        at.run()
     elif name == "coin_race":
         at.button(key=f"{key}_pretend").click().run()
         at.button(key=f"{key}_spin").click().run()
-    elif name == "recipe_proof":
-        at.button(key=f"{key}_run").click().run()
     elif name == "partner_game":
         for n in range(part["rounds"]):
             at.button(key=f"{key}_new").click().run()
@@ -402,7 +396,7 @@ class TestRendering(unittest.TestCase):
             at.radio(key=f"act_EL1_0_item{i}").set_value(1 - item["answer"])
         at.button(key="act_EL1_0_check").click().run()
         self.assertNotIn("act_EL1_0_done", at.session_state)
-        self.assertTrue(any("0 of 6 right" in i.value for i in at.info))
+        self.assertTrue(any("0 of 4 right" in i.value for i in at.info))
 
         at = self.new_app("HR2")
         steps = ACTIVITIES["HR2"]["parts"][0]["steps"]

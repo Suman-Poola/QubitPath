@@ -266,15 +266,15 @@ def header(title: str, subtitle: str) -> None:
 CURRICULUM: dict[str, list[dict[str, Any]]] = {
     "Elementary": [
         {
-            "id": "EL1", "title": "What Makes a Computer Think?", "duration": 15, "difficulty": 1,
+            "id": "EL1", "title": "What Makes a Computer Think?", "duration": 6, "difficulty": 1,
             "objectives": ["Explain that computers store everything as 0s and 1s", "Give two real-world on/off examples", "Say why a light switch is a good bit"],
             "summary": "Every regular computer, from a phone to a laptop, breaks information into tiny switches called bits. A bit is only ever one of two things: off (0) or on (1) \u2014 just like a light switch.",
-            "activity": "Bit hunt: sort everyday things into bits and not-bits, then find three bits in your own room.",
+            "activity": "Bit hunt: sort everyday things into bits and not-bits.",
             "recording": "Recorded lesson: Meet the humble bit",
             "resource": IBM_COURSES_URL,
         },
         {
-            "id": "EL2", "title": "The Magic Spinning Coin", "duration": 18, "difficulty": 1,
+            "id": "EL2", "title": "The Magic Spinning Coin", "duration": 7, "difficulty": 1,
             "objectives": ["Describe a qubit using the spinning-coin idea", "Explain what \u201cmeasuring\u201d means", "Predict roughly how many heads vs. tails in many flips"],
             "summary": "A qubit is like a magic coin: while it's spinning in the air it isn't heads or tails yet, it's a mix of both. The moment you catch it and look \u2014 that's a measurement \u2014 it becomes just one answer.",
             "activity": "Coin race: flip a real (or pretend) coin, then spin the magic coin the same number of times and compare.",
@@ -282,15 +282,15 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": IBM_COURSES_URL,
         },
         {
-            "id": "EL3", "title": "Flip It! Quantum Switches", "duration": 20, "difficulty": 1,
+            "id": "EL3", "title": "Flip It! Quantum Switches", "duration": 8, "difficulty": 1,
             "objectives": ["Use the Flip switch to turn 0 into 1", "Use the Maybe switch to make a spinning coin", "Read a two-switch recipe in order"],
             "summary": "Scientists build quantum programs out of tiny switches called gates. The one we call the Flip switch (real name: X) always swaps 0 and 1. The Maybe switch (real name: H) turns a plain 0 into a spinning magic coin.",
-            "activity": "Matching game: match each switch recipe to its trick, then prove it on the quantum simulator.",
+            "activity": "Matching game: match each switch recipe to the trick it does.",
             "recording": "Recorded lesson: Two switches, endless tricks",
             "resource": IBM_COURSES_URL,
         },
         {
-            "id": "EL4", "title": "Partner Coins: A Quantum Magic Trick", "duration": 18, "difficulty": 1,
+            "id": "EL4", "title": "Partner Coins: A Quantum Magic Trick", "duration": 7, "difficulty": 1,
             "objectives": ["Describe entanglement as \u201clinked partner coins\u201d", "Say why this surprised even Einstein", "Recognize the word entanglement"],
             "summary": "Sometimes scientists link two magic coins so tightly that whatever one lands on, the other always matches \u2014 even from opposite sides of a room, or opposite sides of the planet. Real scientists call this entanglement, and it's one of the strangest true facts we know about nature.",
             "activity": "Partner-coin game: peek at your coin, guess your friend\u2019s, and discover why partner coins always match.",

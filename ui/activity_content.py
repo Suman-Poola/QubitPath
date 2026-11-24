@@ -35,13 +35,6 @@ _TWO_QUBIT_MENU = {
     "X on qubit 1": ("x", 1),
     "CX: control 0, target 1": ("cx", 0, 1),
 }
-_SWITCH_RECIPES = {
-    "Flip": [("x", 0)],
-    "Maybe": [("h", 0)],
-    "Flip → Flip": [("x", 0), ("x", 0)],
-    "Maybe → Maybe": [("h", 0), ("h", 0)],
-    "Flip → Maybe": [("x", 0), ("h", 0)],
-}
 
 ACTIVITIES: dict[str, dict[str, Any]] = {
     # =====================================================================
@@ -57,19 +50,11 @@ ACTIVITIES: dict[str, dict[str, Any]] = {
                 "prompt": "A bit has exactly **two** ways to be, like a light switch: off (0) or on (1). Sort each thing.",
                 "categories": ["Works like a bit", "Not a bit"],
                 "items": [
-                    {"text": "\U0001F4A1 A light switch: on or off", "answer": 0, "why": "Only two ways to be: off is 0, on is 1."},
                     {"text": "\U0001F6AA A door: open or closed", "answer": 0, "why": "Two ways: closed could be 0 and open could be 1."},
                     {"text": "\U0001F50A A volume knob that turns to lots of levels", "answer": 1, "why": "It has lots of levels, not just two."},
-                    {"text": "\U0001F58D️ A box of 24 crayons", "answer": 1, "why": "24 colors is way more than two choices."},
                     {"text": "\U0001FA99 A coin lying on the table: heads or tails", "answer": 0, "why": "Heads or tails: exactly two ways, just like 0 and 1."},
                     {"text": "\U0001F321️ A thermometer", "answer": 1, "why": "A temperature can be lots of different numbers."},
                 ],
-            },
-            {
-                "kind": "widget",
-                "name": "room_bits",
-                "title": "Bit hunt in your room",
-                "prompt": "Now look around your room. Find three things that are only ever one of two ways, and type them in.",
             },
         ],
     },
@@ -110,19 +95,15 @@ ACTIVITIES: dict[str, dict[str, Any]] = {
                 "prompt": "You always start at **0**. Match each switch recipe to what it does.",
                 "categories": ["1 every time", "Spinning coin: half 0, half 1", "Back to 0 every time"],
                 "items": [
-                    {"text": "Flip", "answer": 0, "why": "The Flip switch (X) turns 0 into 1."},
-                    {"text": "Maybe", "answer": 1, "why": "The Maybe switch (H) makes a spinning magic coin."},
-                    {"text": "Flip → Flip", "answer": 2, "why": "The second Flip undoes the first: 0 → 1 → 0."},
-                    {"text": "Maybe → Maybe", "answer": 2, "why": "Surprise! The second Maybe undoes the first, so you get 0 every time."},
-                    {"text": "Flip → Maybe", "answer": 1, "why": "Flip makes 1, then Maybe turns it into a spinning coin."},
+                    {"text": "Flip", "answer": 0, "recipe": [("x", 0)], "why": "The Flip switch (X) turns 0 into 1."},
+                    {"text": "Maybe", "answer": 1, "recipe": [("h", 0)], "why": "The Maybe switch (H) makes a spinning magic coin."},
+                    {"text": "Flip → Flip", "answer": 2, "recipe": [("x", 0), ("x", 0)],
+                     "why": "The second Flip undoes the first: 0 → 1 → 0."},
+                    {"text": "Maybe → Maybe", "answer": 2, "recipe": [("h", 0), ("h", 0)],
+                     "why": "Surprise! The second Maybe undoes the first, so you get 0 every time."},
+                    {"text": "Flip → Maybe", "answer": 1, "recipe": [("x", 0), ("h", 0)],
+                     "why": "Flip makes 1, then Maybe turns it into a spinning coin."},
                 ],
-            },
-            {
-                "kind": "widget",
-                "name": "recipe_proof",
-                "title": "Prove it on the simulator",
-                "prompt": "Run every recipe on a (simulated) qubit and check your matches.",
-                "recipes": _SWITCH_RECIPES,
             },
         ],
     },
@@ -133,11 +114,11 @@ ACTIVITIES: dict[str, dict[str, Any]] = {
             {
                 "kind": "widget",
                 "name": "partner_game",
-                "rounds": 5,
+                "rounds": 3,
                 "title": "Guess your friend's coin",
                 "prompt": (
                     "Make a pair of coins and peek at **your** coin. Guess what your friend's coin shows, then reveal it. "
-                    "Play 5 rounds with partner coins, then try ordinary coins and see the difference."
+                    "Play 3 rounds with partner coins, then try ordinary coins and see the difference."
                 ),
             },
         ],
