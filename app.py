@@ -23,6 +23,7 @@ from sklearn.preprocessing import StandardScaler
 
 from ui.activities import activity_done, render_activity
 from ui.components import feedback, page_header
+from ui.lab import BALANCED_HELP, PREDICTIONS, expected_prediction, ry_probability_of_one
 from ui.landing_sections import render_about_section, render_footer, render_get_started_section
 from ui.navigation import lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
 from ui.storage import reset_progress, restore_progress, save_progress, storage_available
@@ -970,8 +971,7 @@ elif page == "Quantum Lab":
             if experiment == "Custom Ry rotation":
                 theta = st.slider("Rotation angle \u03b8", 0.0, float(2 * np.pi), float(np.pi / 2), 0.05)
             shots = st.select_slider("Measurement shots", options=[100, 256, 512, 1024, 2048, 4096], value=1024)
-            prediction_options = ["Mostly 0", "Mostly 1", "Balanced outcomes", "Only correlated all-zero/all-one outcomes"]
-            prediction = st.selectbox("Predict the dominant ideal outcome pattern", prediction_options)
+            prediction = st.selectbox("Predict the dominant ideal outcome pattern", PREDICTIONS, help=BALANCED_HELP)
             run_lab = st.button("Run quantum experiment", type="primary", width="stretch")
             st.caption("The simulator is ideal and does not include hardware noise.")
 
@@ -1009,13 +1009,7 @@ elif page == "Quantum Lab":
                     st.dataframe(pd.DataFrame(probability_rows), hide_index=True, width="stretch")
                 st.info(expectation)
 
-            expected_prediction = {
-                "Quantum coin (H gate)": "Balanced outcomes",
-                "Bell entanglement": "Only correlated all-zero/all-one outcomes",
-                "Three-qubit GHZ": "Only correlated all-zero/all-one outcomes",
-                "Custom Ry rotation": "Mostly 0" if theta < np.pi / 2 or theta > 3 * np.pi / 2 else ("Mostly 1" if np.pi / 2 < theta < 3 * np.pi / 2 else "Balanced outcomes"),
-            }[experiment]
-            success = prediction == expected_prediction
+            success = prediction == expected_prediction(experiment, theta)
             if success and st.session_state.last_lab_success != (experiment, prediction, round(theta, 2)):
                 st.session_state.xp += 25
                 st.session_state.last_lab_success = (experiment, prediction, round(theta, 2))
@@ -1023,7 +1017,8 @@ elif page == "Quantum Lab":
             elif success:
                 st.success("Your prediction matched the ideal pattern.")
             else:
-                st.warning(f"Compare your prediction with this expectation: {expectation}")
+                at_theta = f" At θ = {theta:.2f}, that's {ry_probability_of_one(theta):.0%}." if experiment == "Custom Ry rotation" else ""
+                st.warning(f"Compare your prediction with this expectation: {expectation}{at_theta}")
 
 elif page == "Quiz & Games":
     page_header("Quizzes and mini-games", "Check understanding immediately and turn practice into an active learning loop.")
