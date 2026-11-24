@@ -79,12 +79,28 @@ headers and pills. Rounder corners suit younger learners:
 | Card | `card(title, text, icon=, tags=, meta=)` | A self-contained item such as a lesson suggestion or a strategy. |
 | Pill | `pill_html(text)` | Tags inside other markup: lesson id, track, level. |
 | Feedback | `feedback(kind, message, title=)` | Responding to something the learner just did. It has an icon, a spoken label ("Correct:", "Not quite:") and `role="status"`, so it never relies on color alone. For system messages, use Streamlit's `st.info`/`st.warning`, which share the same colors. |
+| Feedback (lesson content) | `feedback_md(kind, message_md, key=, title=)` | The same banner for Markdown content (math, code). Drawn in a keyed container, so it isn't a live region; the lesson player announces outcomes itself. |
 | Progress ring | `progress_ring(fraction, label)` | Pathway or lesson completion at a glance. The number is always shown. |
-| Answer option | `answer_option(text, state)` | Quiz choices after checking: `correct`, `incorrect` (the learner's pick), `missed` (a correct one not picked), `neutral`. |
+| Progress bar | `progress_bar_html(fraction, label)` | Progress through one lesson (the player's top bar, Home's Continue). |
+| Answer option | `answer_option(text, state)` | Quiz choices after checking: `correct`, `incorrect` (the learner's pick), `missed` (a correct one not picked), `neutral`. `answer_option_md(text_md, state, key=)` takes Markdown. |
 | Pathway map | `path_map([(label, detail, state), ...])` | Lessons in order, as `done`, `current` (`aria-current="step"`) or `todo`. |
 | Sticky action bar | `with action_bar(name):` | A section's main action on phones, such as Check or Next. |
 
-Text passed to these helpers is escaped. They don't take HTML.
+Text passed to these helpers is escaped. They don't take HTML. The `_md` versions take trusted Markdown from the
+lesson content files only.
+
+## Screens built from them
+
+**Lesson player** (`ui/lesson_player.py`): focus mode for one lesson, at `?page=lesson&level=…&lesson=…`. One column
+of at most 46rem (prose at most 70ch), no sidebar or page links. From top to bottom: Close, the progress bar, the lesson
+title (small; it's the page's `h1`), an eyebrow ("Guided walkthrough · Step 2 of 4"), the step heading (`h2`, which
+receives focus on every new step), the step, and the sticky action bar: Back, then the one main action (Check →
+Continue; Enter). Answer choices are full-width cards; 1–9 pick one. Feedback follows D14. The summary uses a reward
+badge, the lesson's objectives, the pathway ring and an "Up next" card.
+
+**Home** (`ui/home.py`): a Continue hero (eyebrow, lesson title, summary, progress bar, one primary button), then the
+path: each lesson is a full-width button with a state icon and the state in words (Done, In progress, Up next, Not
+started). The current one has an accent border and halo.
 
 ## Rules
 

@@ -54,3 +54,49 @@ Changing it would mean editing the AI component (D2), so it waits for Suman's go
 ### D12. The component showcase is reachable but unlisted
 `?dev=components` shows tokens and components. It reads and stores nothing and isn't linked anywhere, so it is left on
 in production. This lets a designer check a deployed build.
+
+### D13. Content starts below Streamlit's header (fixes a bug from the original app)
+Streamlit's header is a transparent 60px bar over every page, and content began 18px from the top, so "Back to
+landing" on every course page sat under it and couldn't be clicked. Pages now start at 64px, and the header's empty
+area lets clicks through. This costs about 46px of height at the top of each page.
+
+### D14. Wrong answers: a nudge first, then the answer and why (departs from the plan's wording)
+The plan said to show the explanation after a wrong answer. Every existing explanation describes the *right* answer,
+so showing it after the first miss gives the answer away. The player gives a nudge first (the walkthroughs' own "Not
+quite. Have another look…", or content-written feedback once C6 is approved), then after a second miss marks the right
+answer and shows the explanation. That question comes back once at the end of the lesson.
+
+### D15. A lesson completes itself; XP is paid once per thing learned
+"Mark lesson complete" paid 40 XP for pressing it. A lesson now completes when its walkthrough and activity are both
+done. The XP amounts are unchanged (lesson 40, activity 20, quiz question 10, lab prediction 25, first coin spin 10),
+but each is paid once (ui/rewards.py). Booking a tutor session paid 15 XP and now pays nothing. Lessons already marked
+complete keep that status. The record of paid rewards is saved, so saved-progress schema version 2 has a tested
+migration from version 1.
+
+### D16. No locked lessons
+The plan listed a "locked" state on the path. Today every lesson is open, and locking them would take that freedom
+away before the skip-ahead check (3.5) exists to let confident learners jump. All lessons stay open; the path shows
+Done, In progress, Up next and Not started. "Needs review" arrives with spaced review (3.3).
+
+### D17. Activity parts are finished or skipped; questions are answered
+An unfinished activity part keeps Continue disabled but offers "Skip for now", and the summary lists what's left with
+a button to each. A question has no skip, because the feedback ladder always lets the learner move on after two tries.
+
+### D18. The lesson summary shows pathway progress, not a daily goal
+Daily goals arrive in Phase 3 (3.1–3.2). Until then the summary shows XP earned in this lesson and the pathway ring.
+The celebration is a small animated star badge that stops under reduced motion, not `st.balloons`, which ignores it.
+
+### D19. The lessons page keeps its full inline lesson for now
+Each lesson on the Guided Lessons page now has a Start / Continue / Review button that opens the player. The old
+inline walkthrough and activity stay below it until you've tried the player (Q13).
+
+### D20. "Balanced" in the lab means 40–60%
+The Ry experiment only accepted "Balanced" at exactly π/2, which the 0.05-step slider can't reach. Balanced now means
+each outcome's ideal chance is between 40% and 60%; the prediction picker says so in its help text.
+
+### D21. Interface wording changed in Phase 2 (not teaching content)
+Removed "mark it complete to earn XP" from the landing copy, checklist and walkthrough/activity messages. New player
+wording: "Close" (with "Your progress is saved on this device."), "Check", "Continue", "Skip for now", "Here's the right
+answer.", "This question comes back once at the end of the lesson.", "One more look", "Lesson complete!", "What you
+practised", "Up next", "Almost there", "Done for now". Home: "Continue where you left off", "Up next". None of it
+changes what a lesson teaches.

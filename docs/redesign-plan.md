@@ -58,6 +58,13 @@ alongside the design tokens (a departure from the brief's order; logged in `deci
 
 ## Phase 2: Core learning loop (most important) → ⏸ Checkpoint 3
 
+**Status: done** (branch `design-revision`), apart from 2.6, whose questions await approval (content-review.md, C5).
+Differences from the plan:
+- Feedback gives a nudge first and the answer with its explanation after a second miss (decisions.md, D14).
+- No lesson is locked (D16), and the summary shows pathway progress until daily goals exist (D18).
+- The lesson's step isn't in its URL; the player resumes from saved progress, as in Phase 1.
+- Also fixed: "Back to landing" sat under Streamlit's header and couldn't be clicked (D13).
+
 | # | Change | Why | Effort | Risk |
 |---|---|---|---|---|
 | 2.1 | **Lesson player (focus mode)**: walkthrough steps, then activity parts, as **one step sequence** at the lesson's URL. Hide sidebar and nav; show only ✕ ("progress saved") and a thin progress bar. Content column ≤ 70ch. Pinned **Check → Continue** with Enter; full-width answer options with 1–4 keys. Runs inside a fragment; focus moves to each new step. Uses the existing `WALKTHROUGHS`/`ACTIVITIES` data unchanged. | Cognitive load; density by context | L | Med–High: biggest UI change; the old page stays reachable until Checkpoint 3 |

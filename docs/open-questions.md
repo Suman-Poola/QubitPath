@@ -89,3 +89,22 @@ repository.
 **Q12. Professor Qubit's live-session text (D11).** The tutor still offers "Tutor session" wording that points to live
 sessions, which are hidden. *Recommend: leave it until the GPT integration, and reword it then.* Or may I change that
 one string now?
+
+---
+
+# Open questions for Checkpoint 3
+
+Q10–Q12 above are still open. My recommendation comes first.
+
+**Q13. Retire the inline lesson on the Guided Lessons page?** Each lesson now opens in the focus-mode player, and the old
+inline walkthrough and activity still sit below the new button (D19). *Recommend: yes, once you've tried the player.*
+The page would become a lesson library: pathway tabs, each lesson's objectives and notes, and Start / Continue / Review.
+
+**Q14. Opening predictions (content-review.md, C5).** 16 proposed "what do you expect?" questions, one per lesson that
+starts with reading. *Recommend: approve the list, or mark the ones to change.* Nothing is built until you do.
+
+**Q15. Feedback for each wrong answer (content-review.md, C6).** *Recommend: if the three examples read right, I draft
+all 24 questions for your review.*
+
+**Q16. The "secretly heads or tails" follow-up question (content-review.md, C4).** *Recommend: approve, ideally after
+a physicist reads its explanation.* It makes the Elementary quiz 5 questions long.
