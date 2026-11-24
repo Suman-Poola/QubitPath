@@ -1,38 +1,27 @@
-"""Shared dark-blue theme for every Ancillia page.
+"""Ancillia's look: one stylesheet, built from ui/tokens.py, in a light and a dark theme.
 
-The palette comes from the landing page (hero ink, path cards, wordmark) and
-lives in two places that must stay in sync:
+Light is the default. Streamlit picks the theme (it follows the device, and the
+⋮ menu → Settings lets a learner choose), and themes its own widgets from
+``.streamlit/config.toml``. The custom HTML (cards, page headers, the landing
+page) is styled here with ``--qp-*`` CSS variables, which need to know which
+theme Streamlit chose:
 
-* ``.streamlit/config.toml`` themes Streamlit's own widgets (inputs, tabs,
-  tables, charts, alerts).
-* ``PALETTE`` below themes Ancillia's custom HTML (cards, page headers, pills).
+* before any script runs, the device's ``prefers-color-scheme`` decides;
+* then a tiny component (``_THEME_JS``) watches Streamlit's text color and sets
+  ``<html data-qp-theme="light|dark">``, so a choice made in Streamlit's
+  settings applies instantly.
 
-app.py still injects ``BASE_CSS`` (fonts + the original light-page rules) and
-``inject_level_theme()`` (the per-level accent). ``apply_theme()`` re-skins the
-light parts of BASE_CSS for the dark background. Its selectors are prefixed
-with ``body`` so each one outranks the BASE_CSS rule it replaces by exactly one
-element, whatever order Streamlit inserts the two <style> blocks in, while
-BASE_CSS's more specific class rules (e.g. ``.qp-pagehead h1``) still win.
+Graphics drawn in Python (Graphviz diagrams, Plotly marker colors) can't use CSS
+variables; they call ``token()``, which follows the theme Streamlit reports with
+each rerun.
 """
 
 from __future__ import annotations
 
 import streamlit as st
 
-# Contrast ratios are WCAG 2.x against the page background "bg" unless noted;
-# body text needs at least 4.5:1.
-PALETTE: dict[str, str] = {
-    "bg": "#0E1330",  # page background = landing hero ink
-    "surface": "#151A3F",  # cards = landing path cards
-    "surface-2": "#1A2050",  # inputs (= secondaryBackgroundColor in config.toml)
-    "border": "rgba(255, 255, 255, 0.09)",
-    "text": "#F4F3FF",  # 16.6:1 (14.0:1 on surface-2)
-    "text-soft": "#C9C8F0",  # 11.3:1 (hero subtitle)
-    "text-muted": "#A6A9D6",  # 8.0:1 (6.8:1 on surface-2); the old #6B7094 was 3.8:1
-    "primary": "#8B7FF5",  # brand violet #7C6FF2 lightened: 4.7:1+ on every surface (was 4.0:1)
-    "link": "#1FBFB2",  # cyan wordmark, 7.9:1
-}
-DEFAULT_ACCENT = "#6F4BF2"  # same as --qp-accent in BASE_CSS (used on the landing page)
+from ui.tokens import BRAND, DARK, DEFAULT_ACCENT, LEVEL_ACCENTS, LIGHT, SCALE
+
 _DARK_TEXT = "#0E1330"
 _LIGHT_TEXT = "#FFFFFF"
 
@@ -53,100 +42,230 @@ def contrast_ratio(color_a: str, color_b: str) -> float:
 
 
 def readable_text_on(background: str) -> str:
-    """Dark ink or white, whichever reads better on ``background``.
-
-    Coral (#FF8A65) and cyan (#1FBFB2) only reach ~2.3:1 with white text but
-    ~7.9:1 with dark ink; violet (#6F4BF2) is the other way round (5.3:1 white).
-    """
+    """Dark ink or white, whichever reads better on ``background``."""
     if contrast_ratio(_DARK_TEXT, background) >= contrast_ratio(_LIGHT_TEXT, background):
         return _DARK_TEXT
     return _LIGHT_TEXT
 
 
-_DARK_CSS = """
-/* ---- page + text ---- */
-body .stApp { background: radial-gradient(circle at 12% 0%, var(--qp-surface-2) 0%, var(--qp-bg) 55%); }
-body h1, body h2, body h3, body .qp-display { color: var(--qp-text); }
-body p, body li, body label, body span { color: var(--qp-text); }
-body .qp-muted,
-body [data-testid="stCaptionContainer"],
-body [data-testid="stCaptionContainer"] :is(p, span, li) { color: var(--qp-text-muted); }
-/* Streamlit also fades captions to 60% opacity, which drops muted text to ~3.7:1. */
-body [data-testid="stMain"] [data-testid="stCaptionContainer"] { opacity: 1; }
+def token(name: str) -> str:
+    """A color token for the theme Streamlit last reported (light until it reports one)."""
+    return (DARK if st.context.theme.type == "dark" else LIGHT)[name]
 
-/* ---- surfaces BASE_CSS painted white ---- */
-body .qp-card {
-  background: var(--qp-surface);
-  border: 1px solid var(--qp-border); border-top: 3px solid var(--qp-accent);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
-}
-body div[data-testid="stMetric"] { background: var(--qp-surface); border: 1px solid var(--qp-border); }
-body .qp-professor { background: var(--qp-surface); border: 1px solid var(--qp-border); }
-body .qp-pill {
-  background: color-mix(in srgb, var(--qp-accent) 22%, var(--qp-surface));
-  border: 1px solid color-mix(in srgb, var(--qp-accent) 45%, transparent);
-  color: var(--qp-text);
-}
-body .success-box { background: color-mix(in srgb, #20A977 16%, var(--qp-bg)); }
-body .info-box { background: color-mix(in srgb, #368BEA 16%, var(--qp-bg)); }
-body .warning-box { background: color-mix(in srgb, #E4A11B 16%, var(--qp-bg)); }
 
-/* Page headers: darken the accent so white titles stay >= 5.6:1 on every level
-   (white on the raw coral/cyan accents was ~2.3:1). */
-body .qp-pagehead {
-  background: linear-gradient(120deg, color-mix(in srgb, var(--qp-accent) 55%, var(--qp-bg)) 0%, var(--qp-surface) 100%);
-  border: 1px solid var(--qp-border); border-bottom: 3px solid var(--qp-accent);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+def _declarations(tokens: dict[str, str]) -> str:
+    return " ".join(f"--qp-{name}: {value};" for name, value in tokens.items())
+
+
+def _accent(level: str | None, theme: str) -> dict[str, str]:
+    accent = LEVEL_ACCENTS.get(level or "", DEFAULT_ACCENT)
+    shared = {"accent": accent["fill"], "on-accent": accent["on-fill"], "radius": accent["radius"]} if theme == "light" else {}
+    return shared | {"accent-text": accent[f"text-{theme}"], "accent-soft": accent[f"soft-{theme}"]}
+
+
+def _variables(level: str | None) -> str:
+    light = _declarations(SCALE | BRAND | LIGHT | _accent(level, "light"))
+    dark = _declarations(DARK | _accent(level, "dark"))
+    return (
+        f":root {{ {light} }}"
+        f' @media (prefers-color-scheme: dark) {{ :root:not([data-qp-theme="light"]) {{ {dark} }} }}'
+        f' :root[data-qp-theme="dark"] {{ {dark} }}'
+    )
+
+
+# Streamlit sets the theme's text color on <body> and never on anything this file styles, so it's a
+# reliable signal; the emotion class on .stApp changes whenever the theme does.
+_THEME_JS = """
+export default function () {
+  if (window.__qpThemeSync) { window.__qpThemeSync(); return; }
+  const sync = () => {
+    const [r, g, b] = (getComputedStyle(document.body).color.match(/\\d+/g) || [0, 0, 0]).map(Number);
+    document.documentElement.dataset.qpTheme = 0.299 * r + 0.587 * g + 0.114 * b > 128 ? "dark" : "light";
+  };
+  window.__qpThemeSync = sync;
+  const app = document.querySelector(".stApp");
+  if (app) new MutationObserver(sync).observe(app, { attributes: true, attributeFilter: ["class"] });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(sync, 50));
+  sync();
+}
+"""
+
+# Keep HTML out of this CSS, comments included: st.html's sanitizer drops the whole style block if it
+# sees "<" followed by a letter or "/".
+_CSS = """
+/* ---- page ---- */
+.stApp { background: radial-gradient(circle at 12% 0%, var(--qp-page-glow) 0%, var(--qp-bg) 55%); }
+.block-container { padding-top: 1.1rem; padding-bottom: 2rem; max-width: 100%; }
+[data-testid="stHeader"] { background: transparent; }
+h1, h2, h3, h4, .qp-display { font-family: var(--qp-font-display); letter-spacing: -0.01em; }
+.qp-mono, .qp-ket { font-family: var(--qp-font-mono); }
+.qp-muted, [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] :is(p, span, li) {
+  color: var(--qp-text-muted);
+}
+/* Streamlit also fades captions to 60% opacity, which would drop muted text below 4.5:1. */
+[data-testid="stCaptionContainer"] { opacity: 1; }
+.qp-muted { font-size: var(--qp-text-sm); }
+
+/* ---- sidebar ---- */
+section[data-testid="stSidebar"] { border-right: 1px solid var(--qp-border); }
+section[data-testid="stSidebar"] .qp-sidebar-title {
+  font-family: var(--qp-font-display); font-size: 1.3rem; font-weight: 700; margin-bottom: 0;
 }
 
-/* Primary buttons use the level accent (BASE_CSS); pick a readable label color for it.
-   Streamlit's own hover color (a dark violet) would otherwise replace the accent under the cursor. */
-body button[kind="primary"],
-body button[kind="primary"] :is(p, span) { color: var(--qp-on-accent); }
-body button[kind="primary"]:is(:hover, :focus-visible, :active) {
+/* ---- cards and surfaces ---- */
+.qp-card {
+  background: var(--qp-surface); border: 1px solid var(--qp-border); border-top: 3px solid var(--qp-accent);
+  padding: 1.05rem 1.2rem; border-radius: var(--qp-radius); box-shadow: var(--qp-shadow-2); min-height: 130px;
+}
+div[data-testid="stMetric"] {
+  background: var(--qp-surface); border: 1px solid var(--qp-border); padding: .7rem; border-radius: var(--qp-radius);
+}
+.qp-pill {
+  display: inline-block; padding: .22rem .68rem; border-radius: var(--qp-radius-pill);
+  background: var(--qp-accent-soft); border: 1px solid color-mix(in srgb, var(--qp-accent) 45%, transparent);
+  color: var(--qp-accent-text); font-weight: 600; font-size: var(--qp-text-xs); margin-right: .3rem;
+}
+.success-box, .info-box, .warning-box { padding: .8rem 1rem; border-radius: var(--qp-radius-md); color: var(--qp-text); }
+.success-box { background: var(--qp-success-bg); border-left: 5px solid var(--qp-success); }
+.info-box { background: var(--qp-info-bg); border-left: 5px solid var(--qp-info); }
+.warning-box { background: var(--qp-warning-bg); border-left: 5px solid var(--qp-warning); }
+
+.qp-pagehead {
+  padding: 1.3rem 1.5rem; border-radius: var(--qp-radius); margin-bottom: 1rem;
+  background: linear-gradient(120deg, var(--qp-accent-soft) 0%, var(--qp-surface) 100%);
+  border: 1px solid var(--qp-border); border-bottom: 3px solid var(--qp-accent); box-shadow: var(--qp-shadow-2);
+}
+.qp-pagehead h1 { color: var(--qp-text); margin: 0; font-size: 2.05rem; }
+.qp-pagehead p { color: var(--qp-text-soft); margin: .4rem 0 0; font-size: 1.02rem; }
+
+.qp-professor {
+  display: flex; gap: 1rem; align-items: center; background: var(--qp-surface); padding: 1rem;
+  border-radius: var(--qp-radius); border: 1px solid var(--qp-border);
+}
+.qp-avatar {
+  width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 1.9rem; background: linear-gradient(135deg, var(--qp-accent), var(--qp-primary)); flex-shrink: 0;
+}
+
+/* ---- buttons: the pathway accent, with a label color that reads on it ---- */
+.stButton > button { border-radius: var(--qp-radius-pill); font-weight: 600; }
+button[kind="primary"] { background: var(--qp-accent); border-color: var(--qp-accent); }
+button[kind="primary"], button[kind="primary"] :is(p, span) { color: var(--qp-on-accent); }
+/* Streamlit's own hover color (the primary violet) would otherwise replace the accent under the cursor. */
+button[kind="primary"]:is(:hover, :focus-visible, :active) {
   background: color-mix(in srgb, var(--qp-accent) 85%, #000000);
   border-color: color-mix(in srgb, var(--qp-accent) 85%, #000000);
   color: var(--qp-on-accent);
 }
 
-/* Landing hero: Streamlit's paragraph margins cancel BASE_CSS's auto-centering of the subtitle. */
-body .qp-hero-sub { margin-left: auto; margin-right: auto; }
+/* components with nothing to show (ui/storage.py, ui/theme.py) */
+.st-key-browser_load, .st-key-browser_save, .st-key-theme_sync { display: none; }
+
+/* dot-grid texture used only for the Proficient lab/card accents */
+.qp-dotgrid {
+  background-image: radial-gradient(color-mix(in srgb, var(--qp-brand-teal) 30%, transparent) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+/* ---- landing hero: an ink band in both themes ---- */
+.qp-hero {
+  background: radial-gradient(circle at 20% 0%, var(--qp-ink-glow) 0%, var(--qp-ink) 62%); border-radius: 28px;
+  padding: 3rem 1.5rem 2rem; text-align: center; color: var(--qp-on-ink);
+}
+.qp-wordmark {
+  font-family: var(--qp-font-display); font-weight: 600; letter-spacing: .02em; color: var(--qp-on-ink-accent);
+  margin: 0; font-size: 1.05rem;
+}
+.qp-hero h1 { color: var(--qp-on-ink); font-size: 2.7rem; line-height: 1.12; margin: .6rem auto 0; max-width: 640px; }
+.qp-hero .qp-hero-sub {
+  color: var(--qp-on-ink-soft); max-width: 560px; margin: 1rem auto 0; font-size: 1.05rem; line-height: 1.55;
+}
+
+.qp-orbit-wrap { display: flex; justify-content: center; margin: 1.6rem 0 .2rem; }
+.qp-orbit-svg { width: 168px; height: 168px; }
+.qp-orbit-ring { fill: none; stroke-width: 1.3; }
+.qp-ring-a {
+  stroke: color-mix(in srgb, var(--qp-brand-violet) 55%, transparent);
+  transform-origin: 110px 110px; transform: rotate(-22deg) scaleY(.52);
+}
+.qp-ring-b {
+  stroke: color-mix(in srgb, var(--qp-brand-teal) 50%, transparent);
+  transform-origin: 110px 110px; transform: rotate(58deg) scaleY(.52);
+}
+.qp-orbit-core, .qp-orbit-tip { fill: var(--qp-brand-coral); }
+.qp-orbit-spin { transform-origin: 110px 110px; animation: qp-spin 9s linear infinite; }
+.qp-orbit-axis { stroke: var(--qp-brand-coral); stroke-width: 2.6; stroke-linecap: round; }
+@keyframes qp-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .qp-orbit-spin { animation: none; } }
+
+.qp-choose-label { color: var(--qp-text); font-family: var(--qp-font-display); font-size: 1.1rem; margin: 2rem 0 .9rem; }
+
+.qp-pathcard {
+  background: var(--qp-surface); border: 1px solid var(--qp-border); border-radius: var(--qp-radius-xl);
+  padding: 1.3rem 1.1rem 1rem; text-align: left; min-height: 210px; box-shadow: var(--qp-shadow-1);
+}
+.qp-pathcard .qp-path-icon { font-size: 1.7rem; }
+.qp-pathcard h3 { color: var(--qp-text); margin: .4rem 0 0; }
+.qp-pathcard .qp-path-age { color: var(--qp-brand-alt); font-family: var(--qp-font-mono); font-size: var(--qp-text-xs); }
+.qp-pathcard p { color: var(--qp-text-soft); font-size: .92rem; line-height: 1.45; margin: .5rem 0 0; }
+
+.qp-howcard { text-align: center; padding: .4rem; }
+.qp-howcard .qp-how-icon { font-size: 1.6rem; }
 
 /* ---- landing sections (ui/landing_sections.py) ---- */
 .qp-section-lead { color: var(--qp-text-soft); font-size: 1.05rem; line-height: 1.6; }
 .qp-stats { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .4rem; }
-.qp-stat { background: var(--qp-surface); border: 1px solid var(--qp-border); border-radius: 14px; padding: .5rem .9rem; }
-.qp-stat b { font-family: 'Space Grotesk', sans-serif; font-size: 1.35rem; color: var(--qp-cyan); margin-right: .4rem; }
+.qp-stat {
+  background: var(--qp-surface); border: 1px solid var(--qp-border); border-radius: 14px; padding: .5rem .9rem;
+}
+.qp-stat b { font-family: var(--qp-font-display); font-size: 1.35rem; color: var(--qp-brand-alt); margin-right: .4rem; }
 .qp-stat span { color: var(--qp-text-soft); }
 
 .qp-bloch { display: flex; flex-direction: column; align-items: center; }
 .qp-bloch svg { width: 100%; max-width: 250px; height: auto; }
-.qp-bloch-shell { fill: rgba(124, 111, 242, 0.08); stroke: rgba(201, 200, 240, 0.55); stroke-width: 1.4; }
-.qp-bloch-back { fill: none; stroke: rgba(201, 200, 240, 0.3); stroke-width: 1.2; stroke-dasharray: 4 5; }
-.qp-bloch-front { fill: none; stroke: var(--qp-cyan); stroke-width: 1.6; stroke-dasharray: 6 6; animation: qp-bloch-flow 5s linear infinite; }
-.qp-bloch-axis { stroke: rgba(201, 200, 240, 0.45); stroke-width: 1.2; stroke-dasharray: 3 4; }
-.qp-bloch-drop { stroke: rgba(255, 138, 101, 0.55); stroke-width: 1.2; stroke-dasharray: 3 3; }
-.qp-bloch-state { stroke: var(--qp-coral); stroke-width: 3; stroke-linecap: round; }
-.qp-bloch-tip { fill: var(--qp-coral); }
-.qp-bloch-halo { fill: var(--qp-coral); transform-box: fill-box; transform-origin: center; animation: qp-bloch-pulse 2.8s ease-in-out infinite; }
+.qp-bloch-shell {
+  fill: color-mix(in srgb, var(--qp-brand-violet) 8%, transparent);
+  stroke: color-mix(in srgb, var(--qp-text-soft) 55%, transparent); stroke-width: 1.4;
+}
+.qp-bloch-back {
+  fill: none; stroke: color-mix(in srgb, var(--qp-text-soft) 30%, transparent); stroke-width: 1.2; stroke-dasharray: 4 5;
+}
+.qp-bloch-front {
+  fill: none; stroke: var(--qp-brand-teal); stroke-width: 1.6; stroke-dasharray: 6 6;
+  animation: qp-bloch-flow 5s linear infinite;
+}
+.qp-bloch-axis { stroke: color-mix(in srgb, var(--qp-text-soft) 45%, transparent); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.qp-bloch-drop { stroke: color-mix(in srgb, var(--qp-brand-coral) 55%, transparent); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.qp-bloch-state { stroke: var(--qp-brand-coral); stroke-width: 3; stroke-linecap: round; }
+.qp-bloch-tip { fill: var(--qp-brand-coral); }
+.qp-bloch-halo {
+  fill: var(--qp-brand-coral); transform-box: fill-box; transform-origin: center;
+  animation: qp-bloch-pulse 2.8s ease-in-out infinite;
+}
 .qp-bloch-pole { fill: var(--qp-text-soft); }
-.qp-bloch-label { fill: var(--qp-text-soft); font-family: 'IBM Plex Mono', monospace; font-size: 15px; text-anchor: middle; }
-.qp-bloch .qp-bloch-caption { color: var(--qp-text-muted); font-size: .85rem; text-align: center; max-width: 300px; margin: .4rem auto 0; }
+.qp-bloch-label { fill: var(--qp-text-soft); font-family: var(--qp-font-mono); font-size: 15px; text-anchor: middle; }
+.qp-bloch .qp-bloch-caption {
+  color: var(--qp-text-muted); font-size: .85rem; text-align: center; max-width: 300px; margin: .4rem auto 0;
+}
 @keyframes qp-bloch-flow { to { stroke-dashoffset: -120; } }
 @keyframes qp-bloch-pulse { 0%, 100% { opacity: .12; transform: scale(.75); } 50% { opacity: .4; transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .qp-bloch-front, .qp-bloch-halo { animation: none; } }
 
-.qp-step { background: var(--qp-surface); border: 1px solid var(--qp-border); border-radius: 18px; padding: 1.1rem 1.1rem 1rem; min-height: 170px; }
+.qp-step {
+  background: var(--qp-surface); border: 1px solid var(--qp-border); border-radius: 18px;
+  padding: 1.1rem 1.1rem 1rem; min-height: 170px;
+}
 .qp-step .qp-step-num {
   display: inline-flex; width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center;
-  background: var(--qp-primary); color: var(--qp-bg); font-family: 'Space Grotesk', sans-serif; font-weight: 700; margin-right: .5rem;
+  background: var(--qp-primary); color: var(--qp-on-primary); font-family: var(--qp-font-display); font-weight: 700;
+  margin-right: .5rem;
 }
 .qp-step .qp-step-icon { font-size: 1.3rem; vertical-align: middle; }
 .qp-step h4 { margin: .6rem 0 .3rem; color: var(--qp-text); }
 .qp-step p { color: var(--qp-text-soft); font-size: .93rem; line-height: 1.5; margin: 0; }
 
 .qp-inside { min-height: 330px; }
-.qp-inside .qp-inside-meta { color: var(--qp-cyan); font-family: 'IBM Plex Mono', monospace; font-size: .78rem; }
+.qp-inside .qp-inside-meta { color: var(--qp-brand-alt); font-family: var(--qp-font-mono); font-size: var(--qp-text-xs); }
 .qp-inside ul { margin: .5rem 0 0; padding-left: 1.1rem; }
 .qp-inside li { color: var(--qp-text-soft); font-size: .88rem; line-height: 1.45; }
 .qp-inside .qp-inside-more { list-style: none; margin-left: -1.1rem; color: var(--qp-text-muted); }
@@ -154,21 +273,14 @@ body .qp-hero-sub { margin-left: auto; margin-right: auto; }
 .qp-footer { margin-top: 3rem; padding: 1.4rem 0 .6rem; border-top: 1px solid var(--qp-border); text-align: center; }
 .qp-footer p { color: var(--qp-text-soft); margin: .25rem 0; font-size: .92rem; }
 .qp-footer b { color: var(--qp-text); }
-.qp-footer .qp-footer-brand { font-family: 'Space Grotesk', sans-serif; color: var(--qp-cyan); font-weight: 600; font-size: 1.05rem; }
+.qp-footer .qp-footer-brand { font-family: var(--qp-font-display); color: var(--qp-brand-alt); font-weight: 600; font-size: 1.05rem; }
 .qp-footer .qp-footer-note { color: var(--qp-text-muted); font-size: .85rem; }
 .qp-footer a { color: var(--qp-link); }
 """
 
 
-def apply_theme(accent: str | None = None) -> None:
-    """Inject the shared dark theme. Call once per run, after BASE_CSS.
-
-    ``accent`` is the current level's accent color (None on the landing page,
-    which uses BASE_CSS's default accent).
-    """
-    tokens = "".join(f"--qp-{name}: {value};" for name, value in PALETTE.items())
-    on_accent = readable_text_on(accent or DEFAULT_ACCENT)
+def apply_theme(level: str | None = None) -> None:
+    """Inject the stylesheet for ``level``'s accent (None: the landing page's brand violet). Call once per run."""
     # st.html with only a <style> tag applies the CSS without adding an empty row to the page.
-    # Its sanitizer drops the whole style block if the CSS contains "<" followed by a letter or
-    # "/" (it looks like a tag), so keep HTML out of the CSS comments.
-    st.html(f"<style>:root {{ {tokens} --qp-on-accent: {on_accent}; }}{_DARK_CSS}</style>")
+    st.html(f"<style>{_variables(level)}{_CSS}</style>")
+    st.components.v2.component("ancillia_theme_sync", js=_THEME_JS)(key="theme_sync", height=0)

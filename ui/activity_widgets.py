@@ -29,6 +29,7 @@ from qiskit.primitives import StatevectorSampler
 from qiskit.quantum_info import DensityMatrix, Operator, Statevector
 
 from ui import walkthrough_widgets as ww
+from ui.theme import readable_text_on, token
 from ui.walkthroughs import (
     build_circuit,
     circuit_code,
@@ -43,12 +44,14 @@ from ui.walkthroughs import (
 ONE_QUBIT_PREDICT = ["Always 0", "Always 1", "About half 0, half 1"]
 COIN_FACE = {"0": "\U0001F642 Heads (0)", "1": "\U0001F643 Tails (1)"}
 
-# Graphviz colors matching ui/theme.py's PALETTE (the chart sits on the dark page background).
-_DOT_STYLE = (
-    'bgcolor="transparent"; fontname="IBM Plex Sans";'
-    'node [style=filled, fillcolor="#151A3F", color="#A6A9D6", fontcolor="#F4F3FF", fontname="IBM Plex Sans"];'
-    'edge [color="#A6A9D6", fontcolor="#C9C8F0", fontname="IBM Plex Sans"];'
-)
+def _dot_style() -> str:
+    """Graphviz defaults in the current theme's colors (the diagram sits on the page background)."""
+    return (
+        'bgcolor="transparent"; fontname="IBM Plex Sans";'
+        f'node [style=filled, fillcolor="{token("surface")}", color="{token("border-strong")}", '
+        f'fontcolor="{token("text")}", fontname="IBM Plex Sans"];'
+        f'edge [color="{token("border-strong")}", fontcolor="{token("text-soft")}", fontname="IBM Plex Sans"];'
+    )
 
 
 _chart_layout = ww._chart_layout
@@ -524,12 +527,12 @@ def teleport_flow_dot(labels: dict[str, str | None]) -> str:
         channel = labels.get(arrow)
         if channel is None:
             return f'label="{text}  (?)", style=dotted'
-        color = "#8B7FF5" if channel == CHANNELS[0] else "#1FBFB2"
+        color = token("primary") if channel == CHANNELS[0] else token("brand-alt")
         dash = "dashed" if channel == CHANNELS[0] else "solid"
         return f'label="{text}\\n{channel.lower()}", color="{color}", fontcolor="{color}", style={dash}, penwidth=2'
 
     return (
-        "digraph { rankdir=LR; " + _DOT_STYLE
+        "digraph { rankdir=LR; " + _dot_style()
         + 'S [label="e-bit source", shape=ellipse]; '
         + 'Alice [label="Alice\\nQ (unknown state), A", shape=box]; Bob [label="Bob\\nB", shape=box]; '
         + f'S -> Alice [{style("ebit", "A")}]; S -> Bob [{style("ebit", "B")}]; '
@@ -595,7 +598,7 @@ def grover_trace(key: str, spec: dict[str, Any]) -> bool:
     states, answers = grover_trace_states(marked), grover_stage_answers(marked)
     amps = np.real(states[stage].data)
     fig = go.Figure(go.Bar(x=[f"|{o}⟩" for o in outcomes(2)], y=amps, text=[f"{a:+.2f}" for a in amps],
-                           marker_color=["#FF8A65" if o == marked else "#8B7FF5" for o in outcomes(2)]))
+                           marker_color=[token("state1") if o == marked else token("primary") for o in outcomes(2)]))
     if stage == 2:
         fig.add_hline(y=float(np.mean(amps)), line_dash="dot", annotation_text="average amplitude")
     fig.update_layout(yaxis_range=[-1.1, 1.1], yaxis_title="Amplitude", xaxis_type="category")
@@ -760,14 +763,14 @@ def maxcut_dot(edges: Sequence[tuple[int, int]], bitstring: str | None = None) -
     def node(i: int) -> str:
         if bitstring is None:
             return f'{i} [label="{i}", shape=circle];'
-        fill = "#FF8A65" if bitstring[-1 - i] == "1" else "#1FBFB2"
-        return f'{i} [label="{i}", shape=circle, fillcolor="{fill}", fontcolor="#0E1330"];'
+        fill = token("state1") if bitstring[-1 - i] == "1" else token("state0")
+        return f'{i} [label="{i}", shape=circle, fillcolor="{fill}", fontcolor="{readable_text_on(fill)}"];'
 
     def edge(i: int, j: int) -> str:
         cut = bitstring is not None and bitstring[-1 - i] != bitstring[-1 - j]
-        return f"{i} -- {j}" + (' [color="#FF8A65", penwidth=2.5, style=dashed];' if cut else ";")
+        return f"{i} -- {j}" + (f' [color="{token("primary")}", penwidth=2.5, style=dashed];' if cut else ";")
 
-    return "graph { layout=circo; " + _DOT_STYLE + " ".join(node(i) for i in range(ww.QAOA_NODES)) + " " + " ".join(edge(i, j) for i, j in edges) + " }"
+    return "graph { layout=circo; " + _dot_style() + " ".join(node(i) for i in range(ww.QAOA_NODES)) + " " + " ".join(edge(i, j) for i, j in edges) + " }"
 
 
 def _run_qaoa(key: str, edges: tuple[tuple[int, int], ...]) -> None:

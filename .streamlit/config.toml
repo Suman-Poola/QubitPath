@@ -3,17 +3,66 @@
 # promises no third-party tracking.
 gatherUsageStats = false
 
-# Theme for every Ancillia page, taken from the landing page's dark blue.
-# Keep these colors in sync with PALETTE in ui/theme.py.
+# Ancillia has a light and a dark theme. Streamlit follows the device's setting (light when there is
+# none), and learners can switch in the menu under Settings. The colors come from ui/tokens.py:
+# change them there, then copy them here (tests/test_tokens.py fails until the two agree).
 
 [theme]
-base = "dark"
-primaryColor = "#8B7FF5"             # brand violet, lightened for 4.5:1+ contrast on dark surfaces
-backgroundColor = "#0E1330"          # landing hero ink
-secondaryBackgroundColor = "#1A2050" # inputs, code blocks, table headers
+showWidgetBorder = true              # inputs need a visible edge (3:1, WCAG 1.4.11) in both themes
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap, sans-serif"
+headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap, sans-serif"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap, monospace"
+
+
+
+[theme.light]
+primaryColor = "#5B4BE0"
+backgroundColor = "#F6F6FA"
+secondaryBackgroundColor = "#EEEEF5"
+textColor = "#1F2133"
+linkColor = "#4A3BC9"
+borderColor = "#848599"
+redColor = "#B83246"
+redTextColor = "#B83246"
+redBackgroundColor = "#FBEAEC"
+greenColor = "#17784F"
+greenTextColor = "#17784F"
+greenBackgroundColor = "#E5F4EC"
+orangeColor = "#8A5300"
+orangeTextColor = "#8A5300"
+orangeBackgroundColor = "#FDF3DC"
+yellowColor = "#8A5300"
+yellowTextColor = "#8A5300"
+yellowBackgroundColor = "#FDF3DC"
+blueColor = "#2B5CC7"
+blueTextColor = "#2B5CC7"
+blueBackgroundColor = "#E9EFFC"
+
+[theme.light.sidebar]
+backgroundColor = "#FFFFFF"
+
+[theme.dark]
+primaryColor = "#8B7FF5"
+backgroundColor = "#0E1330"
+secondaryBackgroundColor = "#1A2050"
 textColor = "#F4F3FF"
-linkColor = "#1FBFB2"                # cyan wordmark
-showWidgetBorder = true              # inputs stay visible on the dark background
-font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
-headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap, sans-serif"
-codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap, monospace"
+linkColor = "#3DD6C9"
+borderColor = "#676CA1"
+redColor = "#F27D8E"
+redTextColor = "#F27D8E"
+redBackgroundColor = "#3A1B2E"
+greenColor = "#4CC98F"
+greenTextColor = "#4CC98F"
+greenBackgroundColor = "#13322F"
+orangeColor = "#F0B44C"
+orangeTextColor = "#F0B44C"
+orangeBackgroundColor = "#33291A"
+yellowColor = "#F0B44C"
+yellowTextColor = "#F0B44C"
+yellowBackgroundColor = "#33291A"
+blueColor = "#7FA6F5"
+blueTextColor = "#7FA6F5"
+blueBackgroundColor = "#18264D"
+
+[theme.dark.sidebar]
+backgroundColor = "#151A3F"

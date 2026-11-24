@@ -70,9 +70,6 @@ LEVEL_META: dict[str, dict[str, Any]] = {
         "tagline": "Big questions, playful experiments.",
         "icon": "\U0001F31F",
         "blurb": "Coins that are magic, switches that flip, and your first taste of quantum weirdness \u2014 no math required.",
-        "accent": "#FF8A65",
-        "accent2": "#7C6FF2",
-        "radius": "26px",
         "goal_options": ["Have fun and get curious", "Understand the big ideas", "Try the mini-games", "Collect XP stars"],
         "nav_overrides": {
             "Quantum Lab": "Magic Coin Machine",
@@ -88,9 +85,6 @@ LEVEL_META: dict[str, dict[str, Any]] = {
         "tagline": "Real circuits, real vocabulary, real fun.",
         "icon": "\U0001F9ED",
         "blurb": "Real circuit diagrams, real vocabulary, and enough percentages to explain why quantum coins land the way they do.",
-        "accent": "#1FBFB2",
-        "accent2": "#7C6FF2",
-        "radius": "16px",
         "goal_options": ["Understand the basics well", "Build my first circuit", "Get ready for a science fair", "Explore quantum careers"],
         "nav_overrides": {
             "Quantum Lab": "Circuit Playground",
@@ -106,9 +100,6 @@ LEVEL_META: dict[str, dict[str, Any]] = {
         "tagline": "From qubits to error correction, at research pace.",
         "icon": "\U0001F52C",
         "blurb": "Twelve lessons from your first Qiskit program to error correction, plus a real circuit simulator and research-style tools.",
-        "accent": "#6F4BF2",
-        "accent2": "#1FBFB2",
-        "radius": "10px",
         "goal_options": ["Understand foundations", "Build Qiskit projects", "Prepare for research or competitions", "Explore quantum careers"],
         "nav_overrides": {},
         "lab_name": "Quantum Lab",
@@ -131,126 +122,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="auto",
 )
-
-# ============================================================================
-# Base styling (level-independent: fonts, tokens, structural rules)
-# ============================================================================
-
-BASE_CSS = """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
-
-:root {
-  --qp-ink: #0E1330;
-  --qp-ink-soft: #1A2050;
-  --qp-violet: #7C6FF2;
-  --qp-cyan: #1FBFB2;
-  --qp-coral: #FF8A65;
-  --qp-paper: #F7F6FB;
-  --qp-slate: #232A4D;
-  --qp-muted: #6B7094;
-  --qp-accent: #6F4BF2;
-  --qp-accent2: #1FBFB2;
-  --qp-radius: 16px;
-}
-
-html, body, [class*="css"] { font-family: 'IBM Plex Sans', sans-serif; }
-.stApp { background: var(--qp-paper); }
-.block-container { padding-top: 1.1rem; padding-bottom: 2rem; max-width: 100%; }
-[data-testid="stHeader"] { background: transparent; }
-
-h1, h2, h3, .qp-display { font-family: 'Space Grotesk', sans-serif; color: var(--qp-slate); letter-spacing: -0.01em; }
-p, li, label, span { color: var(--qp-slate); }
-.qp-mono, .qp-ket { font-family: 'IBM Plex Mono', monospace; }
-
-/* ---- sidebar / mission-control rail ---- */
-section[data-testid="stSidebar"] { background: linear-gradient(180deg, var(--qp-ink), var(--qp-ink-soft)); }
-section[data-testid="stSidebar"] * { color: #F1F1FA !important; }
-section[data-testid="stSidebar"] .qp-sidebar-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 0; }
-
-/* ---- generic content card ---- */
-.qp-card {
-  background: #FFFFFF; border: 1px solid rgba(35,42,77,0.08);
-  border-top: 3px solid var(--qp-accent);
-  padding: 1.05rem 1.2rem; border-radius: var(--qp-radius);
-  box-shadow: 0 10px 26px rgba(30,38,90,0.07);
-  min-height: 130px;
-}
-.qp-pill {
-  display: inline-block; padding: .22rem .68rem; border-radius: 999px;
-  background: color-mix(in srgb, var(--qp-accent) 14%, white);
-  color: var(--qp-accent); font-weight: 600; font-size: .78rem; margin-right: .3rem;
-}
-.qp-muted { color: var(--qp-muted); font-size: .87rem; }
-.success-box { background:#ECFFF7; border-left:5px solid #20A977; padding:.8rem 1rem; border-radius:12px; }
-.info-box { background:#EEF8FF; border-left:5px solid #368BEA; padding:.8rem 1rem; border-radius:12px; }
-.warning-box { background:#FFF8E7; border-left:5px solid #E4A11B; padding:.8rem 1rem; border-radius:12px; }
-div[data-testid="stMetric"] { background:white; border:1px solid #ECEBF6; padding:.7rem; border-radius: var(--qp-radius); }
-
-.qp-pagehead {
-  padding: 1.3rem 1.5rem; border-radius: var(--qp-radius); color: white;
-  background: linear-gradient(120deg, var(--qp-accent) 0%, var(--qp-ink) 120%);
-  box-shadow: 0 16px 40px rgba(30,38,90,0.18); margin-bottom: 1rem;
-}
-.qp-pagehead h1 { color: white; margin: 0; font-size: 2.05rem; }
-.qp-pagehead p { color: rgba(255,255,255,.92); margin: .4rem 0 0; font-size: 1.02rem; }
-
-.qp-professor { display:flex; gap:1rem; align-items:center; background:white; padding:1rem; border-radius: var(--qp-radius); border:1px solid #E9E7F5; }
-.qp-avatar { width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-  font-size:1.9rem; background: linear-gradient(135deg, var(--qp-accent), var(--qp-accent2)); color:white; flex-shrink:0; }
-
-/* ---- landing hero ---- */
-.qp-hero { background: radial-gradient(circle at 20% 0%, #262c66 0%, var(--qp-ink) 62%); border-radius: 28px;
-  padding: 3rem 1.5rem 2rem; text-align:center; color:#F4F3FF; }
-.qp-wordmark { font-family:'Space Grotesk',sans-serif; font-weight:600; letter-spacing:.02em; color: var(--qp-cyan); margin:0; font-size:1.05rem; }
-.qp-hero h1 { color:#FBFAFF; font-size: 2.7rem; line-height:1.12; margin: .6rem auto 0; max-width: 640px; }
-.qp-hero-sub { color:#C9C8F0; max-width: 560px; margin: 1rem auto 0; font-size:1.05rem; line-height:1.55; }
-
-.qp-orbit-wrap { display:flex; justify-content:center; margin: 1.6rem 0 .2rem; }
-.qp-orbit-svg { width: 168px; height: 168px; }
-.qp-orbit-ring { fill:none; stroke-width:1.3; }
-.qp-ring-a { stroke: rgba(124,111,242,.55); transform-origin:110px 110px; transform:rotate(-22deg) scaleY(.52); }
-.qp-ring-b { stroke: rgba(31,191,178,.5); transform-origin:110px 110px; transform:rotate(58deg) scaleY(.52); }
-.qp-orbit-core { fill:#FF8A65; }
-.qp-orbit-spin { transform-origin:110px 110px; animation: qp-spin 9s linear infinite; }
-.qp-orbit-axis { stroke:#FF8A65; stroke-width:2.6; stroke-linecap:round; }
-.qp-orbit-tip { fill:#FF8A65; }
-@keyframes qp-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .qp-orbit-spin { animation: none; } }
-
-.qp-choose-label { color:#EDEBFF; font-family:'Space Grotesk',sans-serif; font-size:1.1rem; margin: 2rem 0 .9rem; }
-
-.qp-pathcard { background:#151A3F; border:1px solid rgba(255,255,255,.09); border-radius:22px; padding:1.3rem 1.1rem 1rem;
-  text-align:left; min-height: 210px; }
-.qp-pathcard .qp-path-icon { font-size:1.7rem; }
-.qp-pathcard h3 { color:#FBFAFF; margin:.4rem 0 0; font-family:'Space Grotesk',sans-serif; }
-.qp-pathcard .qp-path-age { color: var(--qp-cyan); font-family:'IBM Plex Mono',monospace; font-size:.78rem; }
-.qp-pathcard p { color:#C9C8E8; font-size:.92rem; line-height:1.45; margin:.5rem 0 0; }
-
-.qp-howcard { text-align:center; padding: .4rem; }
-.qp-howcard .qp-how-icon { font-size:1.6rem; }
-
-/* keep native buttons legible against the dark hero and tidy elsewhere */
-.stButton>button { border-radius: 999px; font-weight:600; }
-button[kind="primary"] { background: var(--qp-accent); border-color: var(--qp-accent); }
-
-/* the browser bridge (ui/storage.py) has nothing to show */
-.st-key-browser_load, .st-key-browser_save { display: none; }
-
-/* dot-grid texture used only for the Proficient lab/card accents */
-.qp-dotgrid { background-image: radial-gradient(rgba(31,191,178,.28) 1px, transparent 1px); background-size: 14px 14px; }
-</style>
-"""
-st.markdown(BASE_CSS, unsafe_allow_html=True)
-
-
-def inject_level_theme(level: str) -> None:
-    meta = LEVEL_META[level]
-    st.markdown(
-        f"<style>:root {{ --qp-accent:{meta['accent']}; --qp-accent2:{meta['accent2']}; --qp-radius:{meta['radius']}; }}</style>",
-        unsafe_allow_html=True,
-    )
-
 
 def orbit_mark() -> str:
     return (
@@ -804,7 +675,6 @@ if current_page != "Welcome":
         st.progress(level_pct / 100, text=f"{learner_level} pathway: {level_pct:.0f}%")
         streak = st.session_state.streak
         st.caption((f"\U0001F525 {streak}-day streak \u00b7 " if streak else "") + f"\u2B50 {st.session_state.xp} XP")
-    inject_level_theme(learner_level)
 else:
     # Sensible fallbacks so the shared feature/recommendation code below
     # (which runs on every page, including Welcome) has values to work with.
@@ -815,7 +685,7 @@ else:
     learner_goal = LEVEL_META["Elementary"]["goal_options"][0]
     page = "Welcome"
 
-apply_theme(LEVEL_META[learner_level]["accent"] if page != "Welcome" else None)
+apply_theme(learner_level if page != "Welcome" else None)
 
 # Trained once per server (cached), after the theme so a cold start doesn't flash a white page while it runs.
 progress_model, risk_model, feature_importance, dnn_training_accuracy = train_ai_models()
