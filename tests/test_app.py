@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from ui.activity_content import ACTIVITIES  # noqa: E402
 
 LEVELS = ["Elementary", "Proficient", "Erudite"]
-PAGES = ["Home", "Recorded Learning", "Live Tutoring", "Quantum Lab", "Quiz & Games", "AI Professor", "Analytics", "Responsible AI"]
+PAGES = ["Home", "Recorded Learning", "Quantum Lab", "Quiz & Games", "AI Professor", "Analytics", "Responsible AI"]
 
 
 class AppTestCase(unittest.TestCase):
@@ -176,13 +176,10 @@ class TestFeatures(AppTestCase):
         self.run_ok(at)
         self.assertEqual(sum(at.session_state["bandit_counts"].values()), 1)
 
-    def test_tutoring_booking(self):
-        at = self.app("Live Tutoring", "Proficient")
-        xp = at.session_state["xp"]
-        self.button(at, "Book demo session").click()
-        self.run_ok(at)
-        self.assertEqual(len(at.session_state["bookings"]), 1)
-        self.assertEqual(at.session_state["xp"], xp + 15)
+    def test_live_tutoring_is_hidden(self):
+        # Its tutors are placeholders (SHOW_LIVE_TUTORING in app.py). The top pills use the same PAGE_KEYS list.
+        at = self.app("Home", "Proficient")
+        self.assertFalse(any("Tutoring" in option for option in at.sidebar.radio(key="page").options))
 
 
 if __name__ == "__main__":

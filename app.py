@@ -38,10 +38,14 @@ LEVEL_TO_NUM = {"Elementary": 1, "Proficient": 2, "Erudite": 3}
 IBM_COURSES_URL = "https://quantum.cloud.ibm.com/learning/en/courses"
 QISKIT_DOCS_URL = "https://quantum.cloud.ibm.com/docs/en/guides"
 
+# Live Tutoring's tutors are placeholders and a booking reaches no one, so the page stays hidden until real
+# tutoring exists. Set this to True to show it again.
+SHOW_LIVE_TUTORING = False
+
 PAGE_KEYS = [
     "Home",
     "Recorded Learning",
-    "Live Tutoring",
+    *(["Live Tutoring"] if SHOW_LIVE_TUTORING else []),
     "Quantum Lab",
     "Quiz & Games",
     "AI Professor",
@@ -822,7 +826,7 @@ if page == "Welcome":
     st.markdown(
         '<div class="qp-hero"><p class="qp-wordmark">\u269B Ancillia</p>'
         "<h1>Quantum computing,<br>explained at your speed.</h1>"
-        '<p class="qp-hero-sub">Lessons, live tutoring, a real Qiskit lab, and an AI guide that adapts to how '
+        '<p class="qp-hero-sub">Lessons, a real Qiskit lab, quizzes, and an AI guide that adapts to how '
         "you learn \u2014 for explorers from third grade through senior year.</p></div>",
         unsafe_allow_html=True,
     )
@@ -849,7 +853,7 @@ if page == "Welcome":
     st.markdown("### How Ancillia works")
     how = [
         ("\U0001F4D8", "Guided lessons", "Step-by-step walkthroughs and a hands-on activity in every lesson, then mark it complete to earn XP."),
-        ("\U0001F9D1\u200D\U0001F3EB", "Live tutoring", "Book time with a tutor over Zoom, Teams, or Google Meet when you get stuck."),
+        ("\U0001F3AE", "Quizzes & games", "Check what you've learned with quick quizzes and mini-games, with the reason behind every answer."),
         ("\U0001F9EA", "A real quantum lab", "Build circuits and run them on an ideal Qiskit simulator \u2014 not just a picture of one."),
         ("\U0001F916", "An AI guide that adapts", "Ask Professor Qubit questions, then rate the answer \u2014 the platform learns which teaching style helps."),
     ]
@@ -867,7 +871,7 @@ if page == "Welcome":
     render_footer()
 
 elif page == "Home":
-    header("Learn quantum computing with an adaptive guide", "Structured pathways, hands-on labs, live tutoring, and transparent AI recommendations.")
+    header("Learn quantum computing with an adaptive guide", "Structured pathways, hands-on labs, quizzes, and transparent AI recommendations.")
     st.markdown(f"### Welcome, {learner_name} \U0001F44B")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Current pathway", learner_level)
@@ -906,7 +910,7 @@ elif page == "Home":
     cols = st.columns(4)
     cards = [
         ("\U0001F4D8", nav_label(learner_level, "Recorded Learning"), "Step-by-step walkthroughs, lesson notes, activities, and official references."),
-        ("\U0001F9D1\u200D\U0001F3EB", "Live tutoring", "Book a prototype Zoom, Teams, or Google Meet session with a tutor."),
+        ("\U0001F3AE", nav_label(learner_level, "Quiz & Games"), "Quick quizzes and mini-games that check what you've learned."),
         (LEVEL_META[learner_level]["icon"], LEVEL_META[learner_level]["lab_name"], "Build and simulate quantum circuits with sampled measurements."),
         ("\U0001F4CA", nav_label(learner_level, "Analytics"), "Review progress, skill coverage, quiz history, and AI forecasts."),
     ]
