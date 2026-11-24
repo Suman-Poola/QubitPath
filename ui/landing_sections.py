@@ -21,7 +21,7 @@ from ui.navigation import start_pathway
 # Copy shown on the landing page
 # ---------------------------------------------------------------------------
 
-PRODUCT_NAME = "Qubit Path AI"  # EDIT ME (the hero wordmark in app.py says "QubitPath")
+PRODUCT_NAME = "Ancillia"  # EDIT ME (and the hero wordmark and APP_TITLE in app.py)
 GITHUB_URL = "https://github.com/Suman-Poola/QubitPath"  # EDIT ME if the repo moves
 AUTHOR_CREDIT = "Suman"  # EDIT ME (e.g. full name)
 MENTOR_CREDIT = "Qingyang"  # EDIT ME (e.g. full name / title)
@@ -86,7 +86,7 @@ def bloch_sphere() -> str:
 
 
 def render_about_section(levels: Sequence[str], curriculum: dict[str, list[dict[str, Any]]]) -> None:
-    """'What is Qubit Path AI?' intro, a few stats, and the Bloch-sphere figure."""
+    """'What is Ancillia?' intro, a few stats, and the Bloch-sphere figure."""
     lesson_count = sum(len(curriculum[level]) for level in levels)
     stats = [(str(len(levels)), "learning pathways"), (str(lesson_count), "lessons"), ("1", "AI tutor")]
 

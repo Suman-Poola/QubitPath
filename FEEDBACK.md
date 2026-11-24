@@ -1,4 +1,4 @@
-# Qubit Path AI: alpha feedback kit
+# Ancillia: alpha feedback kit
 
 Send the message below with the alpha flyer. Replace every `[EDIT ME: …]` first.
 
@@ -8,7 +8,7 @@ Send the message below with the alpha flyer. Replace every `[EDIT ME: …]` firs
 
 > Hi [EDIT ME: name]!
 >
-> I've been building **Qubit Path AI**, a website that teaches quantum computing to students from about 3rd grade through high school. You pick a level (Elementary, Proficient, or Erudite) and it gives you short lessons, a mini quantum lab, quizzes, and an AI tutor called Professor Qubit.
+> I've been building **Ancillia**, a website that teaches quantum computing to students from about 3rd grade through high school. You pick a level (Elementary, Proficient, or Erudite) and it gives you short lessons, a mini quantum lab, quizzes, and an AI tutor called Professor Qubit.
 >
 > It's an early alpha, and I'd really appreciate **5–10 minutes** of your honest feedback, especially on the look and the layout. Nothing is too small to mention!
 >
@@ -39,4 +39,4 @@ Send the message below with the alpha flyer. Replace every `[EDIT ME: …]` firs
 
 7. **Device.** What did you use? (phone / tablet / laptop / desktop, and which browser) Did anything look broken or cut off?
 
-8. **Recommend.** How likely are you to recommend Qubit Path AI to a student you know? (0 = not at all, 10 = definitely) What one change would make that number higher?
+8. **Recommend.** How likely are you to recommend Ancillia to a student you know? (0 = not at all, 10 = definitely) What one change would make that number higher?

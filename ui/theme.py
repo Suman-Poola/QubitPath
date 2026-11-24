@@ -1,11 +1,11 @@
-"""Shared dark-blue theme for every QubitPath page.
+"""Shared dark-blue theme for every Ancillia page.
 
 The palette comes from the landing page (hero ink, path cards, wordmark) and
 lives in two places that must stay in sync:
 
 * ``.streamlit/config.toml`` themes Streamlit's own widgets (inputs, tabs,
   tables, charts, alerts).
-* ``PALETTE`` below themes QubitPath's custom HTML (cards, page headers, pills).
+* ``PALETTE`` below themes Ancillia's custom HTML (cards, page headers, pills).
 
 app.py still injects ``BASE_CSS`` (fonts + the original light-page rules) and
 ``inject_level_theme()`` (the per-level accent). ``apply_theme()`` re-skins the

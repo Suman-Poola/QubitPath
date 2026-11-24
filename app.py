@@ -32,7 +32,7 @@ from ui.walkthroughs import render_walkthrough, walkthrough_done
 # Constants
 # ============================================================================
 
-APP_TITLE = "QubitPath"
+APP_TITLE = "Ancillia"
 LEVELS = ["Elementary", "Proficient", "Erudite"]
 LEVEL_TO_NUM = {"Elementary": 1, "Proficient": 2, "Erudite": 3}
 IBM_COURSES_URL = "https://quantum.cloud.ibm.com/learning/en/courses"
@@ -640,8 +640,8 @@ CAVEAT_LOW = {
     "Erudite": "I found only a weak match in the built-in knowledge base, so treat this as a starting point and verify it with the linked course materials or a tutor.",
 }
 CAVEAT_OK = {
-    "Elementary": "This answer comes from QubitPath's own lesson notes.",
-    "Proficient": "This answer is grounded in QubitPath's curated lesson notes.",
+    "Elementary": "This answer comes from Ancillia's own lesson notes.",
+    "Proficient": "This answer is grounded in Ancillia's curated lesson notes.",
     "Erudite": "This answer is grounded in the platform's curated concept notes.",
 }
 LEVEL_NOTE = {
@@ -820,7 +820,7 @@ if page != "Welcome":
 
 if page == "Welcome":
     st.markdown(
-        '<div class="qp-hero"><p class="qp-wordmark">\u269B QubitPath</p>'
+        '<div class="qp-hero"><p class="qp-wordmark">\u269B Ancillia</p>'
         "<h1>Quantum computing,<br>explained at your speed.</h1>"
         '<p class="qp-hero-sub">Lessons, live tutoring, a real Qiskit lab, and an AI guide that adapts to how '
         "you learn \u2014 for explorers from third grade through senior year.</p></div>",
@@ -846,7 +846,7 @@ if page == "Welcome":
     render_about_section(LEVELS, CURRICULUM)
 
     st.markdown("<div style='height:2.4rem'></div>", unsafe_allow_html=True)
-    st.markdown("### How QubitPath works")
+    st.markdown("### How Ancillia works")
     how = [
         ("\U0001F4D8", "Guided lessons", "Step-by-step walkthroughs and a hands-on activity in every lesson, then mark it complete to earn XP."),
         ("\U0001F9D1\u200D\U0001F3EB", "Live tutoring", "Book time with a tutor over Zoom, Teams, or Google Meet when you get stuck."),
@@ -1298,9 +1298,9 @@ elif page == "Analytics":
         "recommended_next_lesson": recommended["id"],
     }
     r1, r2 = st.columns(2)
-    r1.download_button("Download learner report (JSON)", json.dumps(report, indent=2), file_name="qubitpath_learner_report.json", mime="application/json", width="stretch")
+    r1.download_button("Download learner report (JSON)", json.dumps(report, indent=2), file_name="ancillia_learner_report.json", mime="application/json", width="stretch")
     csv_report = pd.DataFrame([report | {"lessons_completed": ",".join(report["lessons_completed"])}]).to_csv(index=False)
-    r2.download_button("Download learner report (CSV)", csv_report, file_name="qubitpath_learner_report.csv", mime="text/csv", width="stretch")
+    r2.download_button("Download learner report (CSV)", csv_report, file_name="ancillia_learner_report.csv", mime="text/csv", width="stretch")
 
 else:  # Responsible AI
     if learner_level == "Erudite":
