@@ -270,7 +270,7 @@ def header(title: str, subtitle: str) -> None:
 CURRICULUM: dict[str, list[dict[str, Any]]] = {
     "Elementary": [
         {
-            "id": "EL1", "title": "What Makes a Computer Think?", "duration": 6, "difficulty": 1,
+            "id": "EL1", "title": "What Makes a Computer Think?", "duration": 5, "difficulty": 1,
             "objectives": ["Explain that computers store everything as 0s and 1s", "Give two real-world on/off examples", "Say why a light switch is a good bit"],
             "summary": "Every regular computer, from a phone to a laptop, breaks information into tiny switches called bits. A bit is only ever one of two things: off (0) or on (1) \u2014 just like a light switch.",
             "activity": "Bit hunt: sort everyday things into bits and not-bits.",
@@ -278,7 +278,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": IBM_COURSES_URL,
         },
         {
-            "id": "EL2", "title": "The Magic Spinning Coin", "duration": 7, "difficulty": 1,
+            "id": "EL2", "title": "The Magic Spinning Coin", "duration": 5, "difficulty": 1,
             "objectives": ["Describe a qubit using the spinning-coin idea", "Explain what \u201cmeasuring\u201d means", "Predict roughly how many heads vs. tails in many flips"],
             "summary": "A qubit is like a magic coin: while it's spinning in the air it isn't heads or tails yet, it's a mix of both. The moment you catch it and look \u2014 that's a measurement \u2014 it becomes just one answer.",
             "activity": "Coin race: flip a real (or pretend) coin, then spin the magic coin the same number of times and compare.",
@@ -286,7 +286,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": IBM_COURSES_URL,
         },
         {
-            "id": "EL3", "title": "Flip It! Quantum Switches", "duration": 8, "difficulty": 1,
+            "id": "EL3", "title": "Flip It! Quantum Switches", "duration": 5, "difficulty": 1,
             "objectives": ["Use the Flip switch to turn 0 into 1", "Use the Maybe switch to make a spinning coin", "Read a two-switch recipe in order"],
             "summary": "Scientists build quantum programs out of tiny switches called gates. The one we call the Flip switch (real name: X) always swaps 0 and 1. The Maybe switch (real name: H) turns a plain 0 into a spinning magic coin.",
             "activity": "Matching game: match each switch recipe to the trick it does.",
@@ -294,7 +294,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": IBM_COURSES_URL,
         },
         {
-            "id": "EL4", "title": "Partner Coins: A Quantum Magic Trick", "duration": 7, "difficulty": 1,
+            "id": "EL4", "title": "Partner Coins: A Quantum Magic Trick", "duration": 5, "difficulty": 1,
             "objectives": ["Describe entanglement as \u201clinked partner coins\u201d", "Say why this surprised even Einstein", "Recognize the word entanglement"],
             "summary": "Sometimes scientists link two magic coins so tightly that whatever one lands on, the other always matches \u2014 even from opposite sides of a room, or opposite sides of the planet. Real scientists call this entanglement, and it's one of the strangest true facts we know about nature.",
             "activity": "Partner-coin game: peek at your coin, guess your friend\u2019s, and discover why partner coins always match.",
@@ -304,7 +304,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
     ],
     "Proficient": [
         {
-            "id": "MS1", "title": "Bits vs. Qubits", "duration": 25, "difficulty": 1,
+            "id": "MS1", "title": "Bits vs. Qubits", "duration": 5, "difficulty": 1,
             "objectives": ["Compare a classical bit with a qubit", "Read the labels |0\u27e9 and |1\u27e9", "List one real device that already uses qubits"],
             "summary": "A classical bit is always 0 or 1. A qubit can be a mix of both \u2014 scientists write the two options as |0\u27e9 and |1\u27e9, and a qubit's state can combine them until it's measured.",
             "activity": "Sort statements about bits and qubits: is each one true of a bit, a qubit, or both?",
@@ -312,7 +312,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": IBM_COURSES_URL,
         },
         {
-            "id": "MS2", "title": "Superposition and Percent Chances", "duration": 28, "difficulty": 1,
+            "id": "MS2", "title": "Superposition and Percent Chances", "duration": 9, "difficulty": 1,
             "objectives": ["Explain superposition in one sentence", "Turn a count of outcomes into a percentage", "Interpret a bar chart of measurement results"],
             "summary": "Superposition means a qubit is in a combination of |0\u27e9 and |1\u27e9 at once. You can't see the mix directly \u2014 you only see percentages after measuring many times, similar to how flipping one coin many times reveals it's \u201cabout 50/50.\u201d",
             "activity": "Percent challenge: run two circuits and turn the counts of 1s into percentages.",
@@ -320,7 +320,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": QISKIT_DOCS_URL,
         },
         {
-            "id": "MS3", "title": "Your First Circuit", "duration": 30, "difficulty": 2,
+            "id": "MS3", "title": "Your First Circuit", "duration": 8, "difficulty": 2,
             "objectives": ["Read a circuit diagram left to right", "Name the X and H gates", "Predict a simple one-gate outcome"],
             "summary": "A quantum circuit is a recipe: a line for each qubit, with boxes (gates) placed left to right showing what happens to it over time. The X gate flips |0\u27e9 and |1\u27e9; the H gate creates an equal mix of both.",
             "activity": "Circuit builder: put gates on a wire, predict the result, and solve three challenges.",
@@ -328,7 +328,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": QISKIT_DOCS_URL,
         },
         {
-            "id": "MS4", "title": "Spooky Pairs: Intro to Entanglement", "duration": 30, "difficulty": 2,
+            "id": "MS4", "title": "Spooky Pairs: Intro to Entanglement", "duration": 8, "difficulty": 2,
             "objectives": ["Define entanglement in your own words", "Explain why Einstein called it \u201cspooky\u201d", "Identify a Bell-pair result pattern (00 or 11 only)"],
             "summary": "A special two-qubit gate can link two qubits so tightly that measuring one instantly tells you the other's result \u2014 even though neither one had a fixed value before you looked. Albert Einstein famously called this \u201cspooky action at a distance,\u201d and it's now used in real quantum technology.",
             "activity": "Build the Bell pair yourself, run it, and confirm you only ever see 00 or 11.",
@@ -338,7 +338,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
     ],
     "Erudite": [
         {
-            "id": "HF1", "track": "Foundations", "title": "Bits, Qubits, and the Quantum Mindset", "duration": 35, "difficulty": 1,
+            "id": "HF1", "track": "Foundations", "title": "Bits, Qubits, and the Quantum Mindset", "duration": 9, "difficulty": 1,
             "objectives": ["Compare a classical bit with a qubit", "Read ket notation", "Identify realistic quantum-computing use cases"],
             "summary": "A bit is either 0 or 1. A qubit is described by a normalized complex state vector and can be measured to produce a classical result.",
             "activity": "Decide which vectors are valid qubit states, then sort tasks into classical work and quantum research targets.",
@@ -346,7 +346,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/single-systems/introduction",
         },
         {
-            "id": "HF2", "track": "Foundations", "title": "Superposition and Measurement", "duration": 45, "difficulty": 1,
+            "id": "HF2", "track": "Foundations", "title": "Superposition and Measurement", "duration": 10, "difficulty": 1,
             "objectives": ["Explain amplitudes and probabilities", "Apply normalization", "Interpret repeated measurement counts"],
             "summary": "Superposition is a linear combination of basis states. Measurement converts amplitudes into outcome probabilities through the Born rule.",
             "activity": "Born-rule drill: predict Pr(1) for given states, then sample them and compare.",
@@ -354,7 +354,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/single-systems/quantum-information",
         },
         {
-            "id": "HF3", "track": "Foundations", "title": "Quantum Gates and Circuit Diagrams", "duration": 50, "difficulty": 1,
+            "id": "HF3", "track": "Foundations", "title": "Quantum Gates and Circuit Diagrams", "duration": 10, "difficulty": 1,
             "objectives": ["Recognize X, H, Z, and rotation gates", "Read a circuit left to right", "Predict basic single-qubit outcomes"],
             "summary": "Quantum gates are reversible linear operations. The X gate flips basis states, while the H gate creates and removes equal superpositions.",
             "activity": "Gate puzzles: build single-qubit circuits that hit target states, checked against Qiskit.",
@@ -362,7 +362,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/docs/en/guides/circuit-library",
         },
         {
-            "id": "HF4", "track": "Foundations", "title": "Your First Qiskit Program", "duration": 55, "difficulty": 1,
+            "id": "HF4", "track": "Foundations", "title": "Your First Qiskit Program", "duration": 10, "difficulty": 1,
             "objectives": ["Create a QuantumCircuit", "Simulate a statevector", "Sample measurement counts"],
             "summary": "Qiskit represents quantum programs as circuits. A local statevector simulator is ideal for learning before using real quantum hardware.",
             "activity": "Assemble the Bell program line by line, run it, and explain why 01 and 10 never appear.",
@@ -370,7 +370,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/docs/en/guides/quick-start",
         },
         {
-            "id": "HA1", "track": "Entanglement & Algorithms", "title": "Multiple Qubits and Tensor Products", "duration": 60, "difficulty": 2,
+            "id": "HA1", "track": "Entanglement & Algorithms", "title": "Multiple Qubits and Tensor Products", "duration": 12, "difficulty": 2,
             "objectives": ["Determine multi-qubit state dimensions", "Interpret basis ordering", "Construct product states"],
             "summary": "The state space grows as 2^n for n qubits. Tensor products combine individual systems into a joint mathematical description.",
             "activity": "List the eight basis states of a three-qubit register, then predict which basis states a product state contains.",
@@ -378,7 +378,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/multiple-systems/introduction",
         },
         {
-            "id": "HA2", "track": "Entanglement & Algorithms", "title": "Entanglement and Bell States", "duration": 65, "difficulty": 2,
+            "id": "HA2", "track": "Entanglement & Algorithms", "title": "Entanglement and Bell States", "duration": 10, "difficulty": 2,
             "objectives": ["Distinguish correlation from entanglement", "Prepare a Bell state", "Interpret joint measurements"],
             "summary": "Entangled states cannot be written as a product of independent subsystem states. Bell states are the standard two-qubit examples.",
             "activity": "Run each Bell state at 10, 100 and 1000 shots and compare the statistical variation.",
@@ -386,7 +386,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/introduction",
         },
         {
-            "id": "HA3", "track": "Entanglement & Algorithms", "title": "Teleportation and Superdense Coding", "duration": 75, "difficulty": 2,
+            "id": "HA3", "track": "Entanglement & Algorithms", "title": "Teleportation and Superdense Coding", "duration": 15, "difficulty": 2,
             "objectives": ["Describe the role of shared entanglement", "Track classical communication", "Separate state transfer from matter transfer"],
             "summary": "Quantum teleportation transfers an unknown quantum state using shared entanglement plus two classical bits; it does not transmit matter or violate causality.",
             "activity": "Label the quantum and classical channels in teleportation, put the protocol in order, then check superdense coding.",
@@ -394,7 +394,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/quantum-teleportation",
         },
         {
-            "id": "HA4", "track": "Entanglement & Algorithms", "title": "Quantum Algorithms: Deutsch\u2013Jozsa and Grover", "duration": 85, "difficulty": 2,
+            "id": "HA4", "track": "Entanglement & Algorithms", "title": "Quantum Algorithms: Deutsch\u2013Jozsa and Grover", "duration": 10, "difficulty": 2,
             "objectives": ["Explain oracle-based algorithms", "Describe amplitude amplification", "Compare query complexity"],
             "summary": "Early quantum algorithms reveal how interference can suppress wrong answers and amplify useful ones. Grover search gives a quadratic query improvement for unstructured search.",
             "activity": "Trace one Grover iteration for a two-qubit search space, predicting the marked amplitude at each stage.",
@@ -402,7 +402,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms",
         },
         {
-            "id": "HR1", "track": "Advanced Research", "title": "Density Matrices, Noise, and Channels", "duration": 90, "difficulty": 3,
+            "id": "HR1", "track": "Advanced Research", "title": "Density Matrices, Noise, and Channels", "duration": 8, "difficulty": 3,
             "objectives": ["Represent mixed states", "Calculate purity conceptually", "Describe common noise channels"],
             "summary": "Density matrices describe pure and mixed states. Quantum channels model physically allowed transformations, including noise and decoherence.",
             "activity": "Noise detective: predict what dephasing and depolarizing erase, then compare ideal and noisy density matrices.",
@@ -410,7 +410,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/learning/en/courses/general-formulation-of-quantum-information",
         },
         {
-            "id": "HR2", "track": "Advanced Research", "title": "Variational Algorithms and VQE", "duration": 100, "difficulty": 3,
+            "id": "HR2", "track": "Advanced Research", "title": "Variational Algorithms and VQE", "duration": 8, "difficulty": 3,
             "objectives": ["Describe hybrid quantum-classical loops", "Identify ansatz and optimizer roles", "Interpret expectation-value objectives"],
             "summary": "Variational algorithms use a parameterized quantum circuit and a classical optimizer. VQE estimates low-energy states of a Hamiltonian.",
             "activity": "Put the VQE loop in order, then run three setups and diagnose why two of them fail.",
@@ -418,7 +418,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/learning/en/courses/quantum-chem-with-vqe",
         },
         {
-            "id": "HR3", "track": "Advanced Research", "title": "QAOA and Combinatorial Optimization", "duration": 100, "difficulty": 3,
+            "id": "HR3", "track": "Advanced Research", "title": "QAOA and Combinatorial Optimization", "duration": 8, "difficulty": 3,
             "objectives": ["Map a cost function to a Hamiltonian", "Explain alternating operators", "Evaluate approximation quality"],
             "summary": "QAOA alternates problem and mixer operators. It is a framework for experimenting with approximate solutions to combinatorial problems.",
             "activity": "Encode your own Max-Cut graph as a Hamiltonian, run QAOA, and post-process the samples into a cut.",
@@ -426,7 +426,7 @@ CURRICULUM: dict[str, list[dict[str, Any]]] = {
             "resource": "https://quantum.cloud.ibm.com/learning/en/courses/variational-algorithm-design",
         },
         {
-            "id": "HR4", "track": "Advanced Research", "title": "Quantum Error Correction and Fault Tolerance", "duration": 110, "difficulty": 3,
+            "id": "HR4", "track": "Advanced Research", "title": "Quantum Error Correction and Fault Tolerance", "duration": 9, "difficulty": 3,
             "objectives": ["Explain logical versus physical qubits", "Describe syndrome measurement", "Identify the purpose of fault tolerance"],
             "summary": "Quantum error correction protects logical information by encoding it across many physical qubits and extracting error syndromes without directly reading the logical state.",
             "activity": "Inject one or two errors into the repetition code and classify what it can and can\u2019t correct.",
