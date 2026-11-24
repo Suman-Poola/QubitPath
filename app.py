@@ -23,7 +23,8 @@ from sklearn.preprocessing import StandardScaler
 
 from ui.activities import activity_done, render_activity
 from ui.landing_sections import render_about_section, render_footer, render_get_started_section
-from ui.navigation import render_course_nav, start_pathway
+from ui.navigation import lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
+from ui.storage import reset_progress, restore_progress, save_progress, storage_available
 from ui.theme import apply_theme
 from ui.walkthroughs import render_walkthrough, walkthrough_done
 
@@ -232,6 +233,9 @@ div[data-testid="stMetric"] { background:white; border:1px solid #ECEBF6; paddin
 /* keep native buttons legible against the dark hero and tidy elsewhere */
 .stButton>button { border-radius: 999px; font-weight:600; }
 button[kind="primary"] { background: var(--qp-accent); border-color: var(--qp-accent); }
+
+/* the browser bridge (ui/storage.py) has nothing to show */
+.st-key-browser_load, .st-key-browser_save { display: none; }
 
 /* dot-grid texture used only for the Proficient lab/card accents */
 .qp-dotgrid { background-image: radial-gradient(rgba(31,191,178,.28) 1px, transparent 1px); background-size: 14px 14px; }
@@ -750,7 +754,27 @@ def score_quiz(items: list[dict[str, Any]], selected: list[str]) -> tuple[int, l
 # App shell: landing page, sidebar, routing
 # ============================================================================
 
+# Saved in the learner's browser between visits (ui/storage.py): the progress values in init_state(), the
+# walkthrough/activity flags, and these sidebar settings, each with the check a restored value must pass.
+# Professor Qubit's chat and the teaching-strategy bandit stay per-visit (docs/decisions.md, D3).
+SAVED_SETTINGS = {
+    "learner_name": lambda v: isinstance(v, str) and 0 < len(v) <= 60,
+    "learner_level_select": lambda v: v in LEVELS,
+    "weekly_hours": lambda v: isinstance(v, (int, float)) and 1.0 <= v <= 12.0,
+    "math_comfort": lambda v: isinstance(v, int) and 1 <= v <= 5,
+    **{f"learner_goal_{lvl}": (lambda v, options=LEVEL_META[lvl]["goal_options"]: v in options) for lvl in LEVELS},
+}
+PROGRESS_DEFAULTS = {"completed_lessons": [], "xp": 0, "streak": 0, "quiz_history": []}
+
 init_state()
+just_restored, back_forward = restore_progress(SAVED_SETTINGS)
+if back_forward is not None:
+    open_from_url(PAGE_KEYS, LEVELS, CURRICULUM, query=parse_query(back_forward))
+elif just_restored:
+    # Saved settings include a pathway; a link that names one should still win.
+    open_from_url(PAGE_KEYS, LEVELS, CURRICULUM, query=st.query_params.to_dict())
+else:
+    open_from_url(PAGE_KEYS, LEVELS, CURRICULUM)
 
 current_page = st.session_state["page"]
 
@@ -934,12 +958,9 @@ elif page == "Recorded Learning":
             if level == "Erudite":
                 track = st.radio("Track", ERUDITE_TRACKS, horizontal=True, key="erudite_track_select")
                 lessons = [l for l in lessons if l["track"] == track]
-            selected_title = st.selectbox(
-                "Choose a lesson",
-                [f"{x['id']} \u2014 {x['title']}" for x in lessons],
-                key=f"lesson_select_{level}",
-            )
-            lesson = lessons[[f"{x['id']} \u2014 {x['title']}" for x in lessons].index(selected_title)]
+            labels = [lesson_label(x) for x in lessons]
+            selected_title = st.selectbox("Choose a lesson", labels, key=f"lesson_select_{level}")
+            lesson = lessons[labels.index(selected_title)]
             a, b = st.columns([1.6, 1])
             with a:
                 st.subheader(lesson["title"])
@@ -1317,8 +1338,22 @@ else:  # Responsible AI
         - Uses **synthetic data** to demonstrate progress forecasting and learner-support risk prediction.
         - Uses a **curated retrieval tutor** rather than pretending that a generic language model is always correct.
         - Uses a small **epsilon-greedy bandit** to learn which teaching format receives positive feedback.
-        - Keeps all session data in Streamlit's temporary browser/server session state.
+        - Saves learning progress (finished lessons, XP, quiz scores, sidebar settings) **in this browser on this
+          device**, not in an account. Professor Qubit chats and teaching-strategy feedback last for this visit only.
         """
+    )
+
+    st.markdown("### Progress saved on this device")
+    saving = storage_available()
+    if saving is False:
+        st.warning("This browser is blocking site storage, so progress only lasts until the page is closed.")
+    else:
+        st.write("Clearing this browser's site data also clears it. Resetting starts every pathway from the beginning.")
+    st.button(
+        "Reset progress on this device",
+        key="reset_progress",
+        on_click=reset_progress,
+        args=(PROGRESS_DEFAULTS, SAVED_SETTINGS),
     )
     st.markdown("### What a production platform still needs")
     roadmap = pd.DataFrame(
@@ -1351,3 +1386,7 @@ else:  # Responsible AI
     ref1, ref2 = st.columns(2)
     ref1.link_button("IBM Quantum Learning catalog", IBM_COURSES_URL, width="stretch")
     ref2.link_button("Qiskit documentation", QISKIT_DOCS_URL, width="stretch")
+
+# Last, so the address bar and the saved progress reflect everything this run did.
+write_url(page, learner_level)
+save_progress(SAVED_SETTINGS)

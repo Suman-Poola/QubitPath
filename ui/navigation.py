@@ -8,21 +8,109 @@ they work alongside the existing sidebar navigation instead of replacing it.
 Use ``start_pathway`` / ``back_to_landing`` as ``on_click`` callbacks. Streamlit
 runs callbacks before the script reruns, which is the only point where a
 widget's session-state value (like the sidebar radio's) may be changed.
+
+The address bar mirrors the same state (``?page=lessons&level=erudite&lesson=HA3``):
+``open_from_url`` reads it on a session's first run, so a refresh or a shared
+link reopens the same place, and ``write_url`` keeps it current afterwards.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any
+from urllib.parse import parse_qsl
 
 import streamlit as st
 
 PAGE_KEY = "page"
 LEVEL_KEY = "learner_level_select"
+TRACK_KEY = "erudite_track_select"
 LANDING_PAGE = "Welcome"
 # Where "Start <Level>" / "Begin <Level>" lands: the lesson library, opened on that level's tab.
 PATHWAY_PAGE = "Recorded Learning"
 
+# URL names for the internal page keys. Keep them stable: links people saved depend on them.
+PAGE_SLUGS = {
+    "Home": "home",
+    "Recorded Learning": "lessons",
+    "Live Tutoring": "tutoring",
+    "Quantum Lab": "lab",
+    "Quiz & Games": "quiz",
+    "AI Professor": "professor",
+    "Analytics": "progress",
+    "Responsible AI": "about",
+}
+
 _NAV_PILLS_KEY = "course_nav_pills"
+_URL_READ_KEY = "_url_read"
+_URL_SHOWN_KEY = "_url_shown"
+
+
+def lesson_label(lesson: dict[str, Any]) -> str:
+    """The lesson picker's option text, e.g. "EL1 — What Makes a Computer Think?"."""
+    return f"{lesson['id']} — {lesson['title']}"
+
+
+def lesson_select_key(level: str) -> str:
+    return f"lesson_select_{level}"
+
+
+def open_from_url(
+    pages: Sequence[str],
+    levels: Sequence[str],
+    curriculum: dict[str, list[dict[str, Any]]],
+    query: Mapping[str, str] | None = None,
+) -> None:
+    """Open the page, level and lesson a URL names. Call before any widget is created.
+
+    With no ``query`` this reads the address bar once, on a session's first run.
+    Pass ``query`` to follow a URL now: after Back/Forward, or to let the URL win
+    over just-restored saved settings. Unknown or hidden values are ignored, so an
+    old or mistyped link still lands somewhere sensible.
+    """
+    if query is None:
+        if st.session_state.get(_URL_READ_KEY):
+            return
+        st.session_state[_URL_READ_KEY] = True
+        params: Mapping[str, str] = st.query_params.to_dict()
+    else:
+        params = query
+    # What the address bar shows now. After Back/Forward, Streamlit's st.query_params still holds the
+    # pre-Back value, and writing it would push a duplicate history entry and wipe the Forward stack.
+    st.session_state[_URL_SHOWN_KEY] = dict(params)
+    page = next((p for p in pages if PAGE_SLUGS.get(p) == params.get("page")), None)
+    if page is None:
+        if query is not None:
+            st.session_state[PAGE_KEY] = LANDING_PAGE
+        return
+    st.session_state[PAGE_KEY] = page
+    level = next((lvl for lvl in levels if lvl.lower() == params.get("level")), None)
+    if level is None:
+        return
+    st.session_state[LEVEL_KEY] = level
+    lesson = next((x for x in curriculum[level] if x["id"] == params.get("lesson")), None)
+    if lesson is not None:
+        st.session_state[lesson_select_key(level)] = lesson_label(lesson)
+        if "track" in lesson:
+            st.session_state[TRACK_KEY] = lesson["track"]
+
+
+def parse_query(search: str) -> dict[str, str]:
+    """``"?page=lab&level=erudite"`` → ``{"page": "lab", "level": "erudite"}`` (last value wins)."""
+    return dict(parse_qsl(search.lstrip("?")))
+
+
+def write_url(page: str, level: str) -> None:
+    """Point the address bar at the current page (and lesson), without reloading."""
+    wanted: dict[str, str] = {}
+    if page != LANDING_PAGE:
+        wanted = {"page": PAGE_SLUGS[page], "level": level.lower()}
+        selected = st.session_state.get(lesson_select_key(level))
+        if page == PATHWAY_PAGE and selected:
+            wanted["lesson"] = selected.split(" — ", 1)[0]
+    if st.session_state.get(_URL_SHOWN_KEY, st.query_params.to_dict()) != wanted:
+        st.query_params.from_dict(wanted)  # adds a browser history entry
+        st.session_state[_URL_SHOWN_KEY] = wanted
 
 
 def start_pathway(level: str, page: str = PATHWAY_PAGE) -> None:

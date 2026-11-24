@@ -77,6 +77,51 @@ class TestPages(AppTestCase):
         self.assertEqual(at.sidebar.slider(key="weekly_hours").value, 7.5)
 
 
+class TestUrls(AppTestCase):
+    def open_url(self, **params):
+        from streamlit.testing.v1 import AppTest
+
+        at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=180)
+        at.query_params.update(params)
+        return self.run_ok(at)
+
+    def test_a_link_opens_its_page_level_and_lesson(self):
+        at = self.open_url(page="lessons", level="erudite", lesson="HA3")
+        self.assertEqual(at.session_state["page"], "Recorded Learning")
+        self.assertEqual(at.session_state["learner_level_select"], "Erudite")
+        self.assertEqual(at.session_state["erudite_track_select"], "Entanglement & Algorithms")
+        self.assertTrue(at.selectbox(key="lesson_select_Erudite").value.startswith("HA3"))
+        at = self.open_url(page="lab", level="proficient")
+        self.assertEqual(at.session_state["page"], "Quantum Lab")
+        self.assertEqual(at.session_state["learner_level_select"], "Proficient")
+
+    def test_unknown_or_hidden_links_fall_back_to_the_landing_page(self):
+        for params in ({"page": "nope"}, {"page": "tutoring", "level": "erudite"}):
+            with self.subTest(params=params):
+                at = self.open_url(**params)
+                self.assertEqual(at.session_state["page"], "Welcome")
+                self.assertEqual(at.query_params, {})
+        at = self.open_url(page="home", level="nope", lesson="EL1")
+        self.assertEqual(at.session_state["page"], "Home")
+        self.assertEqual(at.session_state["learner_level_select"], "Elementary")
+
+    def test_the_url_follows_navigation(self):
+        at = self.app()
+        self.assertEqual(at.query_params, {})
+        at.button(key="pick_proficient").click()
+        self.run_ok(at)
+        self.assertEqual(at.query_params, {"page": ["lessons"], "level": ["proficient"], "lesson": ["MS1"]})
+        at.selectbox(key="lesson_select_Proficient").set_value(at.selectbox(key="lesson_select_Proficient").options[2])
+        self.run_ok(at)
+        self.assertEqual(at.query_params["lesson"], ["MS3"])
+        at.sidebar.radio(key="page").set_value("Quantum Lab")
+        self.run_ok(at)
+        self.assertEqual(at.query_params, {"page": ["lab"], "level": ["proficient"]})
+        at.button(key="nav_back_to_landing").click()
+        self.run_ok(at)
+        self.assertEqual(at.query_params, {})
+
+
 class TestLessons(AppTestCase):
     def test_every_lesson_shows_its_walkthrough_and_activity(self):
         tracks = {"HF": "Foundations", "HA": "Entanglement & Algorithms", "HR": "Advanced Research"}
