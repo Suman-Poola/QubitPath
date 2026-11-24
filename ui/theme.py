@@ -239,7 +239,8 @@ button[kind="primary"]:is(:hover, :focus-visible, :active) {
 /* A main action that can't be pressed yet stays visible as a button, without the accent. */
 button[kind="primary"]:disabled { background: var(--qp-surface-2); border-color: var(--qp-border-strong); }
 button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted); }
-/* Keyboard-shortcut hints mean nothing on touch screens. */
+/* Keyboard-shortcut hints mean nothing on touch screens. Streamlit dims them to 60%, which fails 4.5:1 on accent buttons. */
+[data-testid^="stBaseButton"] kbd { opacity: 1; }
 @media (hover: none), (max-width: 640px) { [data-testid^="stBaseButton"] kbd { display: none; } }
 
 /* components with nothing to show (ui/storage.py, ui/theme.py, ui/lesson_player.py) */
