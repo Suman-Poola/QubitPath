@@ -154,11 +154,12 @@ class TestLessons(AppTestCase):
         checklist = next(m.value for m in at.markdown if "Finish the guided walkthrough" in m.value)
         self.assertIn("✅ Finish the guided walkthrough", checklist)
         self.assertIn("✅ Complete the hands-on activity", checklist)
-        xp = at.session_state["xp"]
-        at.button(key="complete_EL1").click()
-        self.run_ok(at)
+        # No button to press: the lesson completed by itself, once.
+        self.assertFalse(any(b.key == "complete_EL1" for b in at.button))
         self.assertEqual(at.session_state["completed_lessons"], ["EL1"])
-        self.assertEqual(at.session_state["xp"], xp + 40)
+        self.assertEqual(at.session_state["xp"], 40)
+        self.run_ok(at)
+        self.assertEqual(at.session_state["xp"], 40)
 
 
 class TestFeatures(AppTestCase):

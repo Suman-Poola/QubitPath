@@ -245,7 +245,7 @@ def render_walkthrough(lesson: dict[str, Any]) -> None:
         else:
             forward.button("Start over", key=f"{key}_restart", on_click=_restart, args=(lesson_id,), width="stretch")
         if index == len(steps) - 1 and st.session_state.get(f"wt_{lesson_id}_done"):
-            st.success("Walkthrough complete! Do the hands-on activity below, then mark the lesson complete to earn XP.")
+            st.success("Walkthrough complete! Do the hands-on activity below to finish the lesson.")
 
     with st.expander("Where this lesson's facts come from"):
         st.markdown(

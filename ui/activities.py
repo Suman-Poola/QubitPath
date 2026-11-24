@@ -59,4 +59,4 @@ def render_activity(lesson: dict[str, Any]) -> None:
             if activity.get("kid"):
                 st.balloons()
         if activity_done(lesson_id):
-            st.success(f"Activity complete! (+{ACTIVITY_XP} XP) Mark the lesson complete when you're ready.")
+            st.success(f"Activity complete! (+{ACTIVITY_XP} XP)")

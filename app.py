@@ -26,7 +26,7 @@ from ui.components import feedback, page_header
 from ui.lab import BALANCED_HELP, PREDICTIONS, expected_prediction, ry_probability_of_one
 from ui.landing_sections import render_about_section, render_footer, render_get_started_section
 from ui.navigation import lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
-from ui.rewards import AWARDED_KEY, COIN_XP, LAB_XP, QUIZ_XP, award_once
+from ui.rewards import AWARDED_KEY, COIN_XP, LAB_XP, LESSON_XP, QUIZ_XP, award_once, complete_if_mastered, complete_mastered
 from ui.storage import reset_progress, restore_progress, save_progress, storage_available
 from ui.theme import apply_theme
 from ui.walkthroughs import render_walkthrough, walkthrough_done
@@ -652,6 +652,8 @@ elif just_restored:
     open_from_url(PAGE_KEYS, LEVELS, CURRICULUM, query=st.query_params.to_dict())
 else:
     open_from_url(PAGE_KEYS, LEVELS, CURRICULUM)
+# A lesson completes once its walkthrough and activity are done, wherever that happened (including saved progress).
+complete_mastered([lesson["id"] for level in LEVELS for lesson in CURRICULUM[level]], st.session_state)
 
 current_page = st.session_state["page"]
 
@@ -751,7 +753,7 @@ if page == "Welcome":
     st.markdown("<div style='height:2.4rem'></div>", unsafe_allow_html=True)
     st.markdown("### How Ancillia works")
     how = [
-        ("\U0001F4D8", "Guided lessons", "Step-by-step walkthroughs and a hands-on activity in every lesson, then mark it complete to earn XP."),
+        ("\U0001F4D8", "Guided lessons", "Step-by-step walkthroughs and a hands-on activity in every lesson. Finish both to complete the lesson and earn XP."),
         ("\U0001F3AE", "Quizzes & games", "Check what you've learned with quick quizzes and mini-games, with the reason behind every answer."),
         ("\U0001F9EA", "A real quantum lab", "Build circuits and run them on an ideal Qiskit simulator \u2014 not just a picture of one."),
         ("\U0001F916", "An AI guide that adapts", "Ask Professor Qubit questions, then rate the answer \u2014 the platform learns which teaching style helps."),
@@ -848,6 +850,8 @@ elif page == "Recorded Learning":
                 st.write(lesson["summary"])
                 render_walkthrough(lesson)
                 render_activity(lesson)
+                if complete_if_mastered(lesson["id"], st.session_state):
+                    st.toast(f"Lesson complete! +{LESSON_XP} XP", icon="\U0001F389")
                 st.link_button(LEVEL_META[level]["resource_label"], lesson["resource"], width="stretch")
             with b:
                 completed = lesson["id"] in st.session_state.completed_lessons
@@ -858,14 +862,9 @@ elif page == "Recorded Learning":
                         ("Complete the hands-on activity", activity_done(lesson["id"])),
                     ]
                     st.markdown("  \n".join(("\u2705 " if done else "\u2b1c ") + label for label, done in checklist))
-                    st.write("Then explain the key concept in your own words and mark the lesson complete.")
+                    st.write("Then explain the key concept in your own words. The lesson completes by itself once both are done.")
                     if completed:
                         st.success("Completed \u2713")
-                    elif st.button("Mark lesson complete", key=f"complete_{lesson['id']}", width="stretch"):
-                        st.session_state.completed_lessons.append(lesson["id"])
-                        st.session_state.xp += 40
-                        st.success("Lesson completed. +40 XP")
-                        st.rerun()
                     st.markdown("#### Keep exploring")
                     if level == "Elementary":
                         st.markdown("- Ask a grown-up to try the lesson with you")
