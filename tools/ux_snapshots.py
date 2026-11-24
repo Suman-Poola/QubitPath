@@ -36,6 +36,11 @@ SCREENS = [
     ("elementary-progress", "Elementary", "My Progress"),
     ("erudite-lessons", "Erudite", None),
 ]
+# Screens opened straight from a link: (file name, query string).
+LINKED_SCREENS = [
+    ("elementary-player", "?page=lesson&level=elementary&lesson=EL2"),
+    ("erudite-player", "?page=lesson&level=erudite&lesson=HF2"),
+]
 
 
 def free_port() -> int:
@@ -92,6 +97,12 @@ def open_screen(page: Page, base: str, level: str | None, pill: str | None) -> N
     time.sleep(0.3)
 
 
+def open_link(page: Page, base: str, query: str) -> None:
+    page.goto(base + query)
+    settle(page)
+    time.sleep(0.3)
+
+
 def main(label: str) -> None:
     out = ROOT / "docs" / "screenshots" / label
     out.mkdir(parents=True, exist_ok=True)
@@ -107,8 +118,10 @@ def main(label: str) -> None:
                 for vp_name, (w, h) in VIEWPORTS.items():
                     context = browser.new_context(viewport={"width": w, "height": h}, color_scheme=scheme)
                     page = context.new_page()
-                    for name, level, pill in SCREENS:
-                        open_screen(page, base, level, pill)
+                    screens = [(name, lambda lv=level, pl=pill: open_screen(page, base, lv, pl)) for name, level, pill in SCREENS]
+                    screens += [(name, lambda q=query: open_link(page, base, q)) for name, query in LINKED_SCREENS]
+                    for name, open_it in screens:
+                        open_it()
                         page.screenshot(path=str(out / f"{name}-{vp_name}-{scheme}.png"))
                         if vp_name == "1280":  # axe results don't depend on width; scan once per scheme
                             violations = axe.run(page).response["violations"]
