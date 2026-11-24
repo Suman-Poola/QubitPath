@@ -1,3 +1,8 @@
+[browser]
+# Don't send Streamlit's usage statistics from learners' browsers: many are children, and Ancillia
+# promises no third-party tracking.
+gatherUsageStats = false
+
 # Theme for every Ancillia page, taken from the landing page's dark blue.
 # Keep these colors in sync with PALETTE in ui/theme.py.
 
