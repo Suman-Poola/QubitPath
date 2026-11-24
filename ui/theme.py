@@ -212,6 +212,10 @@ div[data-testid="stMetric"] {
 }
 .qp-pagehead h1 { color: var(--qp-text); margin: 0; font-size: 2.05rem; }
 .qp-pagehead p { color: var(--qp-text-soft); margin: .4rem 0 0; font-size: 1.02rem; }
+@media (max-width: 640px) {
+  .qp-pagehead { padding: var(--qp-space-4); }
+  .qp-pagehead h1 { font-size: var(--qp-text-xl); }
+}
 
 .qp-professor {
   display: flex; gap: 1rem; align-items: center; background: var(--qp-surface); padding: 1rem;
@@ -266,6 +270,34 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
 [class*="st-key-qp_ans_missed_"] { border: 1px dashed var(--qp-success); }
 :is([class*="st-key-qp_ans_correct_"], [class*="st-key-qp_ans_missed_"])::before { content: "\\2714" / ""; color: var(--qp-success); }
 [class*="st-key-qp_ans_incorrect_"]::before { content: "\\2716" / ""; color: var(--qp-error); }
+
+/* ---- Home (ui/home.py): the Continue hero and the path of lessons ---- */
+.st-key-home_continue {
+  background: linear-gradient(120deg, var(--qp-accent-soft) 0%, var(--qp-surface) 70%);
+  border: 1px solid var(--qp-border); border-left: 6px solid var(--qp-accent); border-radius: var(--qp-radius);
+  padding: var(--qp-space-5) var(--qp-space-6); box-shadow: var(--qp-shadow-2); gap: var(--qp-space-3);
+}
+@media (max-width: 640px) { .st-key-home_continue { padding: var(--qp-space-4); } }
+.st-key-home_continue h2.qp-home-title { font-size: var(--qp-text-xl); line-height: 1.25; margin: 0; padding: 0; }
+.st-key-home_continue [data-testid="stMarkdownContainer"] { max-width: 70ch; }
+@media (min-width: 641px) { .st-key-home_continue_btn { max-width: 20rem; } }
+.qp-path-track {
+  color: var(--qp-text-muted); font-size: var(--qp-text-xs); font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; margin: var(--qp-space-3) 0 0;
+}
+.st-key-home_path { gap: var(--qp-space-2); }
+.st-key-home_path [class*="st-key-path_"] button {
+  justify-content: flex-start; text-align: left; min-height: 3.6rem; padding: var(--qp-space-2) var(--qp-space-4);
+  border-radius: var(--qp-radius-md); border: 1px solid var(--qp-border-strong); background: var(--qp-surface);
+}
+.st-key-home_path [class*="st-key-path_"] button > div { justify-content: flex-start; }
+.st-key-home_path [class*="st-key-path_"] button p { text-align: left; margin: 0; line-height: 1.35; }
+[class*="st-key-path_done_"] button [data-testid="stIconMaterial"] { color: var(--qp-success); }
+:is([class*="st-key-path_started_"], [class*="st-key-path_next_"]) button [data-testid="stIconMaterial"] { color: var(--qp-accent-text); }
+.st-key-home_path [class*="st-key-path_next_"] button,
+.st-key-home_path [class*="st-key-path_started_"] button {
+  border: 2px solid var(--qp-accent); box-shadow: 0 0 0 3px var(--qp-accent-soft);
+}
 
 /* ---- lesson player (ui/lesson_player.py): one column, nothing else on screen ---- */
 .st-key-lp_shell { max-width: 46rem; margin: 0 auto; scroll-margin-top: 4rem; }

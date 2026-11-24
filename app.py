@@ -22,11 +22,12 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from ui.activities import activity_done, render_activity
-from ui.components import feedback, page_header
+from ui.components import feedback, page_header, progress_ring
+from ui.home import continue_target, render_continue, render_path
 from ui.lab import BALANCED_HELP, PREDICTIONS, expected_prediction, ry_probability_of_one
 from ui.landing_sections import render_about_section, render_footer, render_get_started_section
 from ui.lesson_player import lesson_progress, open_lesson, render_player
-from ui.navigation import OPEN_KEY, lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
+from ui.navigation import OPEN_KEY, PAGE_SLUGS, lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
 from ui.rewards import AWARDED_KEY, COIN_XP, LAB_XP, LESSON_XP, QUIZ_XP, award_once, complete_if_mastered, complete_mastered
 from ui.storage import reset_progress, restore_progress, save_progress, storage_available
 from ui.theme import apply_theme
@@ -790,30 +791,31 @@ if page == "Welcome":
     render_footer()
 
 elif page == "Home":
-    page_header("Learn quantum computing with an adaptive guide", "Structured pathways, hands-on labs, quizzes, and transparent AI recommendations.")
-    st.markdown(f"### Welcome, {learner_name} \U0001F44B")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Current pathway", learner_level)
-    c2.metric("4-week progress forecast", f"{predicted_progress:.0f}%")
-    c3.metric("Learning status", risk_label, f"{risk_probability:.0%} support probability")
-    c4.metric("Experience points", st.session_state.xp)
+    lessons = CURRICULUM[learner_level]
+    level_done = len(LEVEL_LESSON_IDS[learner_level] & set(st.session_state.completed_lessons))
+    page_header(
+        f"Welcome, {learner_name} \U0001F44B",
+        f"{LEVEL_META[learner_level]['icon']} {learner_level} pathway \u00b7 {level_done} of {len(lessons)} lessons complete",
+    )
+    target = continue_target(lessons, st.session_state)
+    render_continue(target, learner_level, learner_goal)
 
-    st.markdown("### Your next best action")
-    left, right = st.columns([1.55, 1])
-    with left:
-        track_pill = f'<span class="qp-pill">{recommended["track"]}</span>' if "track" in recommended else ""
-        st.markdown(
-            f"""
-            <div class="qp-card">
-              <span class="qp-pill">{recommended['id']}</span>{track_pill}<span class="qp-pill">{learner_level}</span>
-              <h3>{recommended['title']}</h3>
-              <p>{recommended['summary']}</p>
-              <p class="qp-muted">Estimated time: {recommended['duration']} minutes \u00b7 Goal: {learner_goal}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with right:
+    path_col, stats_col = st.columns([1.6, 1], gap="large")
+    with path_col:
+        st.markdown(f"### Your {learner_level} path")
+        render_path(lessons, learner_level, target["id"] if target else None)
+    with stats_col:
+        st.markdown("### Your progress")
+        progress_ring(level_done / len(lessons), f"{learner_level} pathway", size=96)
+        x1, x2 = st.columns(2)
+        x1.metric("XP", st.session_state.xp)
+        x2.metric("Day streak", st.session_state.streak)
+
+    st.markdown("### Your learning forecast")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("4-week progress forecast", f"{predicted_progress:.0f}%")
+    c2.metric("Learning status", risk_label, f"{risk_probability:.0%} support probability")
+    with c3:
         st.markdown(
             f"""
             <div class="qp-card">
@@ -827,15 +829,17 @@ elif page == "Home":
 
     st.markdown("### Explore the platform")
     cols = st.columns(4)
-    cards = [
-        ("\U0001F4D8", nav_label(learner_level, "Recorded Learning"), "Step-by-step walkthroughs, lesson notes, activities, and official references."),
-        ("\U0001F3AE", nav_label(learner_level, "Quiz & Games"), "Quick quizzes and mini-games that check what you've learned."),
-        (LEVEL_META[learner_level]["icon"], LEVEL_META[learner_level]["lab_name"], "Build and simulate quantum circuits with sampled measurements."),
-        ("\U0001F4CA", nav_label(learner_level, "Analytics"), "Review progress, skill coverage, quiz history, and AI forecasts."),
+    explore = [
+        ("Recorded Learning", ":material/menu_book:", "Step-by-step walkthroughs, lesson notes, activities, and official references."),
+        ("Quiz & Games", ":material/sports_esports:", "Quick quizzes and mini-games that check what you've learned."),
+        ("Quantum Lab", ":material/science:", "Build and simulate quantum circuits with sampled measurements."),
+        ("Analytics", ":material/insights:", "Review progress, skill coverage, quiz history, and AI forecasts."),
     ]
-    for col, (icon, title, text) in zip(cols, cards):
+    for col, (page_key, icon, text) in zip(cols, explore):
         with col:
-            st.markdown(f'<div class="qp-card"><h2>{icon}</h2><h3>{title}</h3><p>{text}</p></div>', unsafe_allow_html=True)
+            st.button(nav_label(learner_level, page_key), key=f"explore_{PAGE_SLUGS[page_key]}", icon=icon,
+                      on_click=start_pathway, args=(learner_level, page_key), width="stretch")
+            st.caption(text)
 
     st.markdown("### How the AI components work")
     st.info(
