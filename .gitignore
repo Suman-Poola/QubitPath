@@ -15,3 +15,6 @@ qubitpath-redesign-prompt.md
 Thumbs.db
 .vscode/
 .idea/
+
+# Screenshot runs from tools/ux_snapshots.py (large; kept locally, axe.json is committed)
+docs/screenshots/**/*.png

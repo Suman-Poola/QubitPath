@@ -1,0 +1,6 @@
+# Development-only tools (not installed by Streamlit Community Cloud or any deploy).
+# tools/ux_snapshots.py uses these for screenshots and axe-core accessibility scans.
+# It drives the installed Google Chrome, so no separate `playwright install` is needed.
+-r requirements.txt
+playwright>=1.50,<2
+axe-playwright-python>=0.1.9,<0.2
