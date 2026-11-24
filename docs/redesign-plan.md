@@ -64,6 +64,13 @@ Differences from the plan:
 - No lesson is locked (D16), and the summary shows pathway progress until daily goals exist (D18).
 - The lesson's step isn't in its URL; the player resumes from saved progress, as in Phase 1.
 - Also fixed: "Back to landing" sat under Streamlit's header and couldn't be clicked (D13).
+- Accessibility (axe, 7 screens plus two lessons in the player, × 2 themes; `docs/screenshots/after-phase2/`): no
+  color-contrast failures. The first run found 4 on the player's "Enter" hint (3.55:1 and 2.9:1), now fixed. The
+  player itself has only `region` findings (3 nodes). Across the 7 screens measured in Phase 1, findings went from 332
+  to 324 nodes (heading-order 12 → 10, region 308 → 302); the rest is Streamlit's own markup, still scheduled for Phase 5.
+- Checked in Chrome at 375 and 1280 px, light and dark: keyboard-only lesson (Enter, 1–9), focus on each new step's
+  heading, spoken feedback, Back/Forward and reload, saved progress resuming from Home, no horizontal scroll, no console
+  errors. Tests: 122 pass (61 at the start).
 
 | # | Change | Why | Effort | Risk |
 |---|---|---|---|---|
