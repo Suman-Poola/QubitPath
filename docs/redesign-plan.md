@@ -35,6 +35,13 @@ alongside the design tokens (a departure from the brief's order; logged in `deci
 
 ## Phase 1: Foundation → ⏸ Checkpoint 2
 
+**Status: done** (branch `design-revision`). Differences from the plan:
+- The URL holds page, pathway and lesson (`?page=lessons&level=erudite&lesson=HA3`). A lesson's step is restored from
+  saved progress rather than from the URL.
+- Streaks are still a plain number. Streak dates come with the streak rules in Phase 3.
+- The showcase is at `?dev=components`, not `/dev/components`. The app is one Streamlit script, and a separate path
+  would mean restructuring it around `st.navigation`.
+
 | # | Change | Why (principle) | Effort | Risk |
 |---|---|---|---|---|
 | 1.0 | **Decided quick fixes**: hide Live Tutoring and its mentions (Q5); realistic lesson times that add up to the pathway totals you chose (Q6). | Trust; honest time estimates | S | Low |
