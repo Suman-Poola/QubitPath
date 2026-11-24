@@ -22,6 +22,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from ui.activities import activity_done, render_activity
+from ui.components import feedback, page_header
 from ui.landing_sections import render_about_section, render_footer, render_get_started_section
 from ui.navigation import lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
 from ui.storage import reset_progress, restore_progress, save_progress, storage_available
@@ -122,6 +123,13 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="auto",
 )
+# The design-system showcase (ui/showcase.py) for whoever works on the design: open the app with ?dev=components.
+if st.query_params.get("dev") == "components":
+    from ui.showcase import render_showcase
+
+    render_showcase(LEVELS)
+    st.stop()
+
 
 def orbit_mark() -> str:
     return (
@@ -132,10 +140,6 @@ def orbit_mark() -> str:
         '<g class="qp-orbit-spin"><line x1="110" y1="110" x2="110" y2="18" class="qp-orbit-axis"/>'
         '<circle cx="110" cy="18" r="9" class="qp-orbit-tip"/></g></svg></div>'
     )
-
-
-def header(title: str, subtitle: str) -> None:
-    st.markdown(f'<div class="qp-pagehead"><h1>{title}</h1><p>{subtitle}</p></div>', unsafe_allow_html=True)
 
 
 # ============================================================================
@@ -764,7 +768,7 @@ if page == "Welcome":
     render_footer()
 
 elif page == "Home":
-    header("Learn quantum computing with an adaptive guide", "Structured pathways, hands-on labs, quizzes, and transparent AI recommendations.")
+    page_header("Learn quantum computing with an adaptive guide", "Structured pathways, hands-on labs, quizzes, and transparent AI recommendations.")
     st.markdown(f"### Welcome, {learner_name} \U0001F44B")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Current pathway", learner_level)
@@ -819,7 +823,7 @@ elif page == "Home":
     st.warning("All predictions are demonstrations trained on synthetic data. A human tutor should review any learner-support decision.")
 
 elif page == "Recorded Learning":
-    header("Guided lessons", "Choose a pathway, open a lesson, follow its step-by-step walkthrough, do its hands-on activity, and track your progress.")
+    page_header("Guided lessons", "Choose a pathway, open a lesson, follow its step-by-step walkthrough, do its hands-on activity, and track your progress.")
     tabs = st.tabs(LEVELS, default=learner_level)
     for tab, level in zip(tabs, LEVELS):
         with tab:
@@ -876,7 +880,7 @@ elif page == "Recorded Learning":
                         st.markdown("- *Introduction to Classical and Quantum Computing* \u2014 Thomas Wong")
 
 elif page == "Live Tutoring":
-    header("Live tutoring studio", "Schedule guided practice with a tutor through Zoom, Microsoft Teams, or Google Meet.")
+    page_header("Live tutoring studio", "Schedule guided practice with a tutor through Zoom, Microsoft Teams, or Google Meet.")
     today = date.today()
     schedule = pd.DataFrame(
         [
@@ -913,17 +917,18 @@ elif page == "Live Tutoring":
     if st.session_state.bookings:
         st.markdown("### Your session requests")
         st.dataframe(pd.DataFrame(st.session_state.bookings), hide_index=True, width="stretch")
-    st.markdown(
-        '<div class="warning-box"><b>Production note:</b> Real meeting creation requires OAuth and the provider APIs. '
-        "Store credentials in a secret manager, collect the minimum data needed, and obtain consent before recording sessions.</div>",
-        unsafe_allow_html=True,
+    feedback(
+        "warning",
+        "Real meeting creation requires OAuth and the provider APIs. Store credentials in a secret manager, collect "
+        "the minimum data needed, and obtain consent before recording sessions.",
+        title="Production note:",
     )
 
 elif page == "Quantum Lab":
     lab_name = LEVEL_META[learner_level]["lab_name"]
 
     if learner_level == "Elementary":
-        header("The Magic Coin Machine", "Flip a quantum coin and see how many times it lands on each side.")
+        page_header("The Magic Coin Machine", "Flip a quantum coin and see how many times it lands on each side.")
         st.markdown(
             '<div class="qp-card qp-dotgrid" style="text-align:center;">'
             '<p style="font-size:3rem;margin:.2rem 0;">\U0001FA99</p>'
@@ -944,18 +949,18 @@ elif page == "Quantum Lab":
             m1, m2 = st.columns(2)
             m1.metric("\U0001F642 Heads (0)", heads)
             m2.metric("\U0001F643 Tails (1)", tails)
-            st.markdown(
-                '<div class="success-box">About half heads, about half tails \u2014 that\u2019s superposition! '
-                "Spin again and the exact numbers will wiggle a little, just like flipping a real coin.</div>",
-                unsafe_allow_html=True,
+            feedback(
+                "success",
+                "About half heads, about half tails \u2014 that\u2019s superposition! "
+                "Spin again and the exact numbers will wiggle a little, just like flipping a real coin.",
             )
 
     else:
         if learner_level == "Proficient":
-            header("Circuit Playground", "Build a simple circuit and compare your prediction with the sampled measurement counts.")
+            page_header("Circuit Playground", "Build a simple circuit and compare your prediction with the sampled measurement counts.")
             experiment_options = ["Quantum coin (H gate)", "Bell entanglement"]
         else:
-            header("Qiskit quantum laboratory", "Create an ideal circuit, inspect its state, and compare your prediction with sampled measurement counts.")
+            page_header("Qiskit quantum laboratory", "Create an ideal circuit, inspect its state, and compare your prediction with sampled measurement counts.")
             experiment_options = ["Quantum coin (H gate)", "Bell entanglement", "Three-qubit GHZ", "Custom Ry rotation"]
 
         left, right = st.columns([1, 1.25])
@@ -1021,7 +1026,7 @@ elif page == "Quantum Lab":
                 st.warning(f"Compare your prediction with this expectation: {expectation}")
 
 elif page == "Quiz & Games":
-    header("Quizzes and mini-games", "Check understanding immediately and turn practice into an active learning loop.")
+    page_header("Quizzes and mini-games", "Check understanding immediately and turn practice into an active learning loop.")
     quiz_level = st.selectbox("Quiz level", LEVELS, index=LEVELS.index(learner_level))
 
     if quiz_level == "Erudite":
@@ -1078,7 +1083,7 @@ elif page == "Quiz & Games":
                 st.warning(f"Try again. The best match is the {solution} gate.")
 
 elif page == "AI Professor":
-    header("Professor Qubit", "A transparent AI tutor that retrieves curated concepts and adapts its teaching format from feedback.")
+    page_header("Professor Qubit", "A transparent AI tutor that retrieves curated concepts and adapts its teaching format from feedback.")
     st.markdown(
         '<div class="qp-professor"><div class="qp-avatar">\u269B\uFE0F</div><div><h3>Professor Qubit</h3>'
         "<p>Ask a quantum question. I will cite the closest built-in concept, tailor the depth to your pathway, and show the teaching strategy being tested.</p></div></div>",
@@ -1120,7 +1125,7 @@ elif page == "AI Professor":
         st.dataframe(bandit_df, hide_index=True, width="stretch")
 
 elif page == "Analytics":
-    header(f"{nav_label(learner_level, 'Analytics')}: learning dashboard", "Review behavior, outcomes, forecasts, and model inputs without treating AI output as a final decision.")
+    page_header(f"{nav_label(learner_level, 'Analytics')}: learning dashboard", "Review behavior, outcomes, forecasts, and model inputs without treating AI output as a final decision.")
 
     level_total = len(CURRICULUM[learner_level])
     level_done = len(LEVEL_LESSON_IDS[learner_level] & set(st.session_state.completed_lessons))
@@ -1198,9 +1203,9 @@ elif page == "Analytics":
 
 else:  # Responsible AI
     if learner_level == "Erudite":
-        header("Responsible AI and production roadmap", "Build learner trust through transparency, privacy, accessibility, evaluation, and human oversight.")
+        page_header("Responsible AI and production roadmap", "Build learner trust through transparency, privacy, accessibility, evaluation, and human oversight.")
     else:
-        header(nav_label(learner_level, "Responsible AI"), "What this prototype does with your family's data, and what a real product still needs to add.")
+        page_header(nav_label(learner_level, "Responsible AI"), "What this prototype does with your family's data, and what a real product still needs to add.")
 
     st.markdown("### What this prototype does")
     st.markdown(
