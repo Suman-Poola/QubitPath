@@ -41,6 +41,10 @@ alongside the design tokens (a departure from the brief's order; logged in `deci
 - Streaks are still a plain number. Streak dates come with the streak rules in Phase 3.
 - The showcase is at `?dev=components`, not `/dev/components`. The app is one Streamlit script, and a separate path
   would mean restructuring it around `st.navigation`.
+- Accessibility (axe, 7 screens × 2 themes, `docs/screenshots/*/axe.json`): no color-contrast failures before or after.
+  The remaining findings are the same before and after and come from Streamlit's own markup: content outside
+  landmarks (`region`, 308 nodes), one heading-level skip per page, and one disallowed ARIA attribute per course page.
+  They're scheduled for Phase 5.
 
 | # | Change | Why (principle) | Effort | Risk |
 |---|---|---|---|---|
