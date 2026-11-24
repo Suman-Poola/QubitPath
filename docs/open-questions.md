@@ -69,3 +69,23 @@ Yes
 **Q9. Git.** The Ancillia rename is still uncommitted on `main`. *Recommend: commit it to `main` as its own commit, then
 branch `design-revision` for all redesign work.* OK?
 Commit to main, and then make the branches like you said.
+
+---
+
+# Open questions for Checkpoint 2
+
+Write answers under each question, as before. My recommendation comes first.
+
+**Q10. Self-host the fonts?** The three fonts load from Google Fonts, so every learner's browser sends its IP address to
+Google, which some EU regulators treat as a privacy problem, and Ancillia's learners are children. *Recommend: yes.* I'd
+download the three open-source (OFL) families from Google Fonts' GitHub repository (about 300 KB, only the weights
+used) into `static/fonts/` and serve them from the app itself. This needs your OK because it downloads files into the
+repository.
+
+**Q11. Pin Streamlit to 1.60.x?** The styling and the browser bridge rely on Streamlit internals (`data-testid`,
+`.st-key-*`, `components.v2`), which can change in any release. *Recommend: yes.* Change `requirements.txt` to
+`streamlit>=1.60,<1.61`, and upgrade on purpose after checking `?dev=components` and the screenshot run.
+
+**Q12. Professor Qubit's live-session text (D11).** The tutor still offers "Tutor session" wording that points to live
+sessions, which are hidden. *Recommend: leave it until the GPT integration, and reword it then.* Or may I change that
+one string now?
