@@ -499,8 +499,8 @@ def init_state() -> None:
         "page": "Welcome",
         "completed_lessons": [],
         "quiz_history": [],
-        "xp": 120,
-        "streak": 4,
+        "xp": 0,
+        "streak": 0,
         "bookings": [],
         "chat_history": [
             {"role": "assistant", "content": "Welcome! I am Professor Qubit. Ask me about qubits, gates, entanglement, algorithms, noise, or error correction."}
@@ -510,13 +510,6 @@ def init_state() -> None:
         "current_strategy": "Visual analogy",
         "last_lab_success": None,
         "coin_spins": None,
-        "weekly_activity": pd.DataFrame(
-            {
-                "week": [f"W{i}" for i in range(1, 9)],
-                "minutes": [70, 95, 80, 135, 120, 155, 145, 180],
-                "quiz_accuracy": [55, 62, 65, 71, 74, 78, 80, 84],
-            }
-        ),
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -594,6 +587,11 @@ def get_quiz_average() -> float:
     if not st.session_state.quiz_history:
         return 65.0
     return float(np.mean([x["score_pct"] for x in st.session_state.quiz_history]))
+
+
+def shown_quiz_average() -> float | None:
+    """The learner's real quiz average, or None before any quiz (get_quiz_average's 65 is only a model input)."""
+    return get_quiz_average() if st.session_state.quiz_history else None
 
 
 def positive_feedback_rate() -> float:
@@ -780,7 +778,8 @@ if current_page != "Welcome":
         level_done = len(LEVEL_LESSON_IDS[learner_level] & set(st.session_state.completed_lessons))
         level_pct = 100 * level_done / level_total if level_total else 0
         st.progress(level_pct / 100, text=f"{learner_level} pathway: {level_pct:.0f}%")
-        st.caption(f"\U0001F525 {st.session_state.streak}-day streak \u00b7 \u2B50 {st.session_state.xp} XP")
+        streak = st.session_state.streak
+        st.caption((f"\U0001F525 {streak}-day streak \u00b7 " if streak else "") + f"\u2B50 {st.session_state.xp} XP")
     inject_level_theme(learner_level)
 else:
     # Sensible fallbacks so the shared feature/recommendation code below
@@ -1238,16 +1237,16 @@ elif page == "Analytics":
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric(f"{learner_level} lessons", f"{level_done}/{level_total}")
-    m2.metric("Quiz average", f"{get_quiz_average():.0f}%")
+    quiz_average = shown_quiz_average()
+    m2.metric("Quiz average", "—" if quiz_average is None else f"{quiz_average:.0f}%")
     m3.metric("4-week forecast", f"{predicted_progress:.0f}%")
     m4.metric("Support status", risk_label, f"{risk_probability:.0%}")
     st.caption(f"Across all three pathways: {len(st.session_state.completed_lessons)}/{all_total} lessons completed.")
 
     c1, c2 = st.columns(2)
     with c1:
-        activity_fig = px.line(st.session_state.weekly_activity, x="week", y=["minutes", "quiz_accuracy"], markers=True, title="Weekly activity and quiz accuracy")
-        activity_fig.update_layout(legend_title_text="Metric")
-        st.plotly_chart(activity_fig, width="stretch")
+        st.markdown("#### Weekly activity")
+        st.info("Your weekly study time will show here once Ancillia starts recording it. Nothing is tracked yet.")
     with c2:
         forecast_weeks = np.arange(0, 5)
         current_completion = 100 * len(st.session_state.completed_lessons) / all_total
@@ -1294,7 +1293,7 @@ elif page == "Analytics":
         "goal": learner_goal,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "lessons_completed": st.session_state.completed_lessons,
-        "quiz_average": get_quiz_average(),
+        "quiz_average": shown_quiz_average(),
         "xp": st.session_state.xp,
         "four_week_progress_forecast": predicted_progress,
         "support_risk_probability": risk_probability,
