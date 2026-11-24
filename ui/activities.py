@@ -18,8 +18,7 @@ import streamlit as st
 
 from ui.activity_content import ACTIVITIES
 from ui.activity_widgets import KINDS, WIDGETS
-
-ACTIVITY_XP = 20
+from ui.rewards import ACTIVITY_XP
 
 
 def activity_done(lesson_id: str) -> bool:

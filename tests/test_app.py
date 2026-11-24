@@ -185,9 +185,12 @@ class TestFeatures(AppTestCase):
                 self.run_ok(at)
                 self.assertEqual([m.value for m in at.metric if m.label == "Quiz score"], ["4/4"])
                 self.assertEqual(at.session_state["quiz_history"][-1]["score_pct"], 100)
+                self.assertEqual(at.session_state["xp"], 40)
             with self.subTest(level=level, page="Analytics"):
                 self.button(at, "Submit quiz").click()  # a second attempt in the same minute
                 self.run_ok(at)
+                self.assertEqual(at.session_state["xp"], 40)  # each question pays once
+                self.assertEqual(len(at.session_state["quiz_history"]), 2)
                 at.session_state["page"] = "Analytics"
                 self.run_ok(at)
 
@@ -196,6 +199,9 @@ class TestFeatures(AppTestCase):
         at.button(key="spin_coin_btn").click()
         self.run_ok(at)
         self.assertEqual(sum(int(m.value) for m in at.metric), 20)
+        at.button(key="spin_coin_btn").click()
+        self.run_ok(at)
+        self.assertEqual(at.session_state["xp"], 10)  # spinning again is fun, but earns nothing
         for level, experiments in [("Proficient", ["Quantum coin (H gate)", "Bell entanglement"]),
                                    ("Erudite", ["Quantum coin (H gate)", "Bell entanglement", "Three-qubit GHZ", "Custom Ry rotation"])]:
             at = self.app("Quantum Lab", level)
@@ -208,6 +214,14 @@ class TestFeatures(AppTestCase):
                     self.button(at, "Run quantum experiment").click()
                     self.run_ok(at)
                     self.assertEqual(len(at.get("plotly_chart")), 1)
+        # A matching prediction pays once per experiment, however often it's repeated.
+        at.selectbox[0].set_value("Bell entanglement")
+        at.selectbox[1].set_value("Only correlated all-zero/all-one outcomes")
+        for _ in range(2):
+            self.button(at, "Run quantum experiment").click()
+            self.run_ok(at)
+        self.assertEqual(at.session_state["xp_awarded"], ["lab:Bell entanglement"])
+        self.assertEqual(at.session_state["xp"], 25)
 
     def test_professor_qubit(self):
         at = self.app("AI Professor", "Elementary")

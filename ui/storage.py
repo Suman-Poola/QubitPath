@@ -19,6 +19,9 @@ twice per run.
 
 Snapshots carry a schema version. ``migrate`` upgrades old versions; a snapshot
 from a newer version of Ancillia is left untouched and never overwritten.
+
+* Version 1: progress values, walkthrough/activity flags, sidebar settings.
+* Version 2: adds ``progress.xp_awarded``, the one-off XP rewards already given.
 """
 
 from __future__ import annotations
@@ -31,7 +34,7 @@ from typing import Any
 
 import streamlit as st
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 STORAGE_KEY = "ancillia.progress"
 
 # Plain session-state values that make up a learner's progress, with a check each restored value must pass.
@@ -42,6 +45,8 @@ PROGRESS: dict[str, Callable[[Any], bool]] = {
     "quiz_history": lambda v: isinstance(v, list) and all(
         isinstance(x, dict) and isinstance(x.get("level"), str) and isinstance(x.get("score_pct"), (int, float)) for x in v
     ),
+    # One-off XP rewards already given (ui/rewards.py). Added in version 2.
+    "xp_awarded": lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v),
 }
 # Walkthrough position/finish flags and activity part/finish flags (ui/walkthroughs.py, ui/activities.py).
 # Widget keys inside walkthroughs and activities share the prefixes, so match the exact shapes.
@@ -113,8 +118,17 @@ def migrate(data: Any) -> dict[str, Any] | None:
         return None
     if data["v"] > SCHEMA_VERSION:
         return None
-    # Future versions add steps here, e.g. ``if data["v"] == 1: data = _v1_to_v2(data)``.
+    if data["v"] == 1:
+        data = _v1_to_v2(data)
     return data
+
+
+def _v1_to_v2(data: dict[str, Any]) -> dict[str, Any]:
+    """Version 2 records which one-off XP rewards were given. Version 1 didn't, so none are recorded yet."""
+    progress = data.get("progress")
+    progress = dict(progress) if isinstance(progress, dict) else {}
+    progress.setdefault("xp_awarded", [])
+    return {**data, "v": 2, "progress": progress}
 
 
 def restored_values(data: Mapping[str, Any], settings: Mapping[str, Callable[[Any], bool]]) -> dict[str, Any]:

@@ -28,6 +28,7 @@ SESSION = {
     "xp": 140,
     "streak": 0,
     "quiz_history": [{"date": "2026-11-23 21:40", "level": "Elementary", "score_pct": 75.0}],
+    "xp_awarded": ["quiz:Elementary:1", "coin_spin"],
     "wt_EL1_step": 3,
     "wt_EL1_done": True,
     "wt_EL2_step": 1,
@@ -51,13 +52,47 @@ class TestSnapshot(unittest.TestCase):
         blob = json.dumps(snapshot(SESSION, SETTINGS))
         restored = restored_values(migrate(json.loads(blob)), SETTINGS)
         expected = {k: SESSION[k] for k in (
-            "completed_lessons", "xp", "streak", "quiz_history", "wt_EL1_step", "wt_EL1_done", "wt_EL2_step",
+            "completed_lessons", "xp", "streak", "quiz_history", "xp_awarded", "wt_EL1_step", "wt_EL1_done", "wt_EL2_step",
             "act_EL1_0_done", "act_EL1_done", "learner_name", "learner_level_select", "weekly_hours",
         )}
         self.assertEqual(restored, expected)
 
     def test_snapshot_is_versioned(self):
         self.assertEqual(snapshot(SESSION, SETTINGS)["v"], SCHEMA_VERSION)
+
+
+# Exactly what Phase 1 (schema version 1) saved for a learner, before xp_awarded existed.
+V1_BLOB = (
+    '{"flags":{"act_EL1_0_done":true,"act_EL1_done":true,"wt_EL1_done":true,"wt_EL1_step":3},'
+    '"progress":{"completed_lessons":["EL1"],"quiz_history":[],"streak":0,"xp":60},'
+    '"settings":{"learner_level_select":"Elementary","learner_name":"Ada"},"v":1}'
+)
+
+
+class TestMigrations(unittest.TestCase):
+    def test_v1_to_v2_keeps_everything_and_starts_an_empty_reward_record(self):
+        original = json.loads(V1_BLOB)
+        migrated = migrate(json.loads(V1_BLOB))
+        self.assertEqual(migrated["v"], 2)
+        self.assertEqual(migrated["progress"], original["progress"] | {"xp_awarded": []})
+        self.assertEqual(migrated["flags"], original["flags"])
+        self.assertEqual(migrated["settings"], original["settings"])
+
+    def test_v1_blob_restores_into_the_app(self):
+        state: dict = {}
+        _apply({"ok": True, "blob": V1_BLOB}, state, SETTINGS)
+        self.assertEqual(state["xp"], 60)
+        self.assertEqual(state["completed_lessons"], ["EL1"])
+        self.assertEqual(state["xp_awarded"], [])
+        self.assertTrue(state["wt_EL1_done"])
+        self.assertEqual(state["learner_name"], "Ada")
+        self.assertNotIn("_progress_read_only", state)
+
+    def test_v1_with_missing_or_broken_progress_still_migrates(self):
+        for progress in (None, "oops"):
+            with self.subTest(progress=progress):
+                migrated = migrate({"v": 1, "progress": progress, "flags": {"wt_EL1_step": 1}})
+                self.assertEqual(restored_values(migrated, SETTINGS), {"xp_awarded": [], "wt_EL1_step": 1})
 
 
 class TestRestore(unittest.TestCase):

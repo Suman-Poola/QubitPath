@@ -26,6 +26,7 @@ from ui.components import feedback, page_header
 from ui.lab import BALANCED_HELP, PREDICTIONS, expected_prediction, ry_probability_of_one
 from ui.landing_sections import render_about_section, render_footer, render_get_started_section
 from ui.navigation import lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
+from ui.rewards import AWARDED_KEY, COIN_XP, LAB_XP, QUIZ_XP, award_once
 from ui.storage import reset_progress, restore_progress, save_progress, storage_available
 from ui.theme import apply_theme
 from ui.walkthroughs import render_walkthrough, walkthrough_done
@@ -381,6 +382,7 @@ def init_state() -> None:
         "quiz_history": [],
         "xp": 0,
         "streak": 0,
+        AWARDED_KEY: [],
         "bookings": [],
         "chat_history": [
             {"role": "assistant", "content": "Welcome! I am Professor Qubit. Ask me about qubits, gates, entanglement, algorithms, noise, or error correction."}
@@ -388,7 +390,6 @@ def init_state() -> None:
         "bandit_values": {arm: 0.5 for arm in TEACHING_ARMS},
         "bandit_counts": {arm: 0 for arm in TEACHING_ARMS},
         "current_strategy": "Visual analogy",
-        "last_lab_success": None,
         "coin_spins": None,
     }
     for key, value in defaults.items():
@@ -640,7 +641,7 @@ SAVED_SETTINGS = {
     "math_comfort": lambda v: isinstance(v, int) and 1 <= v <= 5,
     **{f"learner_goal_{lvl}": (lambda v, options=LEVEL_META[lvl]["goal_options"]: v in options) for lvl in LEVELS},
 }
-PROGRESS_DEFAULTS = {"completed_lessons": [], "xp": 0, "streak": 0, "quiz_history": []}
+PROGRESS_DEFAULTS = {"completed_lessons": [], "xp": 0, "streak": 0, "quiz_history": [], AWARDED_KEY: []}
 
 init_state()
 just_restored, back_forward = restore_progress(SAVED_SETTINGS)
@@ -912,8 +913,7 @@ elif page == "Live Tutoring":
             "Status": "Requested",
         }
         st.session_state.bookings.append(booking)
-        st.session_state.xp += 15
-        st.success("Session request saved in this browser session. +15 XP")
+        st.success("Session request saved in this browser session.")
 
     if st.session_state.bookings:
         st.markdown("### Your session requests")
@@ -943,7 +943,7 @@ elif page == "Quantum Lab":
             heads = counts.get("0", 0)
             tails = counts.get("1", 0)
             st.session_state.coin_spins = (heads, tails)
-            st.session_state.xp += 10
+            award_once("coin_spin", COIN_XP, st.session_state)
 
         if st.session_state.coin_spins:
             heads, tails = st.session_state.coin_spins
@@ -1009,13 +1009,9 @@ elif page == "Quantum Lab":
                     st.dataframe(pd.DataFrame(probability_rows), hide_index=True, width="stretch")
                 st.info(expectation)
 
-            success = prediction == expected_prediction(experiment, theta)
-            if success and st.session_state.last_lab_success != (experiment, prediction, round(theta, 2)):
-                st.session_state.xp += 25
-                st.session_state.last_lab_success = (experiment, prediction, round(theta, 2))
-                st.success("Your prediction matched the ideal pattern. +25 XP")
-            elif success:
-                st.success("Your prediction matched the ideal pattern.")
+            if prediction == expected_prediction(experiment, theta):
+                gained = award_once(f"lab:{experiment}", LAB_XP, st.session_state)
+                st.success("Your prediction matched the ideal pattern." + (f" +{gained} XP" if gained else ""))
             else:
                 at_theta = f" At θ = {theta:.2f}, that's {ry_probability_of_one(theta):.0%}." if experiment == "Custom Ry rotation" else ""
                 st.warning(f"Compare your prediction with this expectation: {expectation}{at_theta}")
@@ -1043,9 +1039,13 @@ elif page == "Quiz & Games":
         correct, details = score_quiz(quiz_items, selected_answers)
         score_pct = 100 * correct / len(quiz_items)
         st.session_state.quiz_history.append({"date": datetime.now().strftime("%Y-%m-%d %H:%M"), "level": quiz_level, "score_pct": score_pct})
-        gained = int(10 * correct)
-        st.session_state.xp += gained
-        st.metric("Quiz score", f"{correct}/{len(quiz_items)}", f"+{gained} XP")
+        gained = sum(
+            award_once(f"quiz:{quiz_key}:{idx}", QUIZ_XP, st.session_state)
+            for idx, detail in enumerate(details, start=1)
+            if detail["correct"]
+        )
+        st.metric("Quiz score", f"{correct}/{len(quiz_items)}", f"+{gained} XP" if gained else None)
+        st.caption(f"Each question earns {QUIZ_XP} XP the first time you answer it correctly.")
         for detail in details:
             if detail["correct"]:
                 st.success(f"\u2713 {detail['question']} \u2014 {detail['explanation']}")
