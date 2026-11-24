@@ -7,6 +7,9 @@ venv/
 # Streamlit: never commit secrets (config.toml *is* committed)
 .streamlit/secrets.toml
 
+# Local working notes
+qubitpath-redesign-prompt.md
+
 # OS / editor
 .DS_Store
 Thumbs.db
