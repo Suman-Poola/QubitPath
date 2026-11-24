@@ -95,8 +95,11 @@ export default function () {
 _CSS = """
 /* ---- page ---- */
 .stApp { background: radial-gradient(circle at 12% 0%, var(--qp-page-glow) 0%, var(--qp-bg) 55%); }
-.block-container { padding-top: 1.1rem; padding-bottom: 2rem; max-width: 100%; }
-[data-testid="stHeader"] { background: transparent; }
+/* Start below Streamlit's header (60px), and let its empty area pass clicks through: it's transparent, and
+   content scrolling under it would otherwise be unclickable. */
+.block-container { padding-top: 4rem; padding-bottom: 2rem; max-width: 100%; }
+[data-testid="stHeader"] { background: transparent; pointer-events: none; }
+[data-testid="stHeader"] :is(button, a, [role="button"]) { pointer-events: auto; }
 h1, h2, h3, h4, .qp-display { font-family: var(--qp-font-display); letter-spacing: -0.01em; }
 .qp-mono, .qp-ket { font-family: var(--qp-font-mono); }
 .qp-muted, [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] :is(p, span, li) {
@@ -126,6 +129,8 @@ div[data-testid="stMetric"] {
   color: var(--qp-accent-text); font-weight: 600; font-size: var(--qp-text-xs); margin-right: .3rem;
 }
 .qp-card h3 { margin-top: 0; }
+/* Streamlit adds a link icon to every Markdown heading; card titles aren't sections anyone links to. */
+:is(.qp-card, .qp-pagehead) [data-testid="stHeaderActionElements"] { display: none; }
 .qp-card p { color: var(--qp-text-soft); }
 .qp-card-tags { margin-bottom: var(--qp-space-2); }
 .qp-sr-only {
