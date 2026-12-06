@@ -3,25 +3,35 @@
 # promises no third-party tracking.
 gatherUsageStats = false
 
-# Ancillia has a light and a dark theme. Streamlit follows the device's setting (light when there is
-# none), and learners can switch in the menu under Settings. The colors come from ui/tokens.py:
-# change them there, then copy them here (tests/test_tokens.py fails until the two agree).
+# Security settings. Most repeat Streamlit's defaults so that a later edit can't quietly turn them off.
+# Which network address to listen on is set by run.ps1 (this computer only, unless you pass -Lan), not here,
+# because hosting services choose it themselves.
+[server]
+enableXsrfProtection = true          # rejects requests forged by other websites
+enableCORS = true                    # only this site's own pages may call the server
+enableStaticServing = false          # serve no files from a static/ folder
+maxUploadSize = 1                    # MB. Ancillia has no file uploads; keep the limit tiny anyway
+runOnSave = false
+
+[client]
+# Learners see a short "something went wrong" message instead of a Python traceback, which can reveal file
+# paths and code. Full details still print in the terminal; run.ps1 -Dev shows them in the browser too.
+showErrorDetails = "none"
+# Hide the developer menu items (rerun, clear cache) from learners.
+toolbarMode = "viewer"
+
+# Ancillia has one light look, from Suman's five-blue palette, on every device, dark-mode ones included
+# (docs/decisions.md D26). The colors come from ui/tokens.py: change them there, then copy them here
+# (tests/test_tokens.py fails until the two agree).
 
 [theme]
-showWidgetBorder = true              # inputs need a visible edge (3:1, WCAG 1.4.11) in both themes
-font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap, sans-serif"
-headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap, sans-serif"
-codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap, monospace"
-
-
-
-[theme.light]
-primaryColor = "#5B4BE0"
-backgroundColor = "#F6F6FA"
-secondaryBackgroundColor = "#EEEEF5"
-textColor = "#1F2133"
-linkColor = "#4A3BC9"
-borderColor = "#848599"
+base = "light"
+primaryColor = "#3D52A0"
+backgroundColor = "#EDE8F5"
+secondaryBackgroundColor = "#EDE8F5"
+textColor = "#161C3D"
+linkColor = "#3D52A0"
+borderColor = "#6E7BA6"
 redColor = "#B83246"
 redTextColor = "#B83246"
 redBackgroundColor = "#FBEAEC"
@@ -34,35 +44,13 @@ orangeBackgroundColor = "#FDF3DC"
 yellowColor = "#8A5300"
 yellowTextColor = "#8A5300"
 yellowBackgroundColor = "#FDF3DC"
-blueColor = "#2B5CC7"
-blueTextColor = "#2B5CC7"
-blueBackgroundColor = "#E9EFFC"
+blueColor = "#3D52A0"
+blueTextColor = "#3D52A0"
+blueBackgroundColor = "#FFFFFF"
+showWidgetBorder = true              # inputs need a visible edge (3:1, WCAG 1.4.11)
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap, sans-serif"
+headingFont = "Rajdhani:https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap, sans-serif"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap, monospace"
 
-[theme.light.sidebar]
+[theme.sidebar]
 backgroundColor = "#FFFFFF"
-
-[theme.dark]
-primaryColor = "#8B7FF5"
-backgroundColor = "#0E1330"
-secondaryBackgroundColor = "#1A2050"
-textColor = "#F4F3FF"
-linkColor = "#3DD6C9"
-borderColor = "#676CA1"
-redColor = "#F27D8E"
-redTextColor = "#F27D8E"
-redBackgroundColor = "#3A1B2E"
-greenColor = "#4CC98F"
-greenTextColor = "#4CC98F"
-greenBackgroundColor = "#13322F"
-orangeColor = "#F0B44C"
-orangeTextColor = "#F0B44C"
-orangeBackgroundColor = "#33291A"
-yellowColor = "#F0B44C"
-yellowTextColor = "#F0B44C"
-yellowBackgroundColor = "#33291A"
-blueColor = "#7FA6F5"
-blueTextColor = "#7FA6F5"
-blueBackgroundColor = "#18264D"
-
-[theme.dark.sidebar]
-backgroundColor = "#151A3F"

@@ -20,6 +20,11 @@ sys.path.insert(0, str(ROOT))
 from ui.activity_content import ACTIVITIES  # noqa: E402
 
 LEVELS = ["Elementary", "Proficient", "Erudite"]
+
+def url(at) -> dict[str, str]:
+    """The address bar's parameters. Streamlit's test runner gives each value as a list up to 1.60, a string after."""
+    return {k: v[-1] if isinstance(v, list) else v for k, v in at.query_params.items()}
+
 PAGES = ["Home", "Recorded Learning", "Quantum Lab", "Quiz & Games", "AI Professor", "Analytics", "Responsible AI"]
 
 
@@ -100,26 +105,26 @@ class TestUrls(AppTestCase):
             with self.subTest(params=params):
                 at = self.open_url(**params)
                 self.assertEqual(at.session_state["page"], "Welcome")
-                self.assertEqual(at.query_params, {})
+                self.assertEqual(url(at), {})
         at = self.open_url(page="home", level="nope", lesson="EL1")
         self.assertEqual(at.session_state["page"], "Home")
         self.assertEqual(at.session_state["learner_level_select"], "Elementary")
 
     def test_the_url_follows_navigation(self):
         at = self.app()
-        self.assertEqual(at.query_params, {})
+        self.assertEqual(url(at), {})
         at.button(key="pick_proficient").click()
         self.run_ok(at)
-        self.assertEqual(at.query_params, {"page": ["lessons"], "level": ["proficient"], "lesson": ["MS1"]})
+        self.assertEqual(url(at), {"page": "lessons", "level": "proficient", "lesson": "MS1"})
         at.selectbox(key="lesson_select_Proficient").set_value(at.selectbox(key="lesson_select_Proficient").options[2])
         self.run_ok(at)
-        self.assertEqual(at.query_params["lesson"], ["MS3"])
+        self.assertEqual(url(at)["lesson"], "MS3")
         at.sidebar.radio(key="page").set_value("Quantum Lab")
         self.run_ok(at)
-        self.assertEqual(at.query_params, {"page": ["lab"], "level": ["proficient"]})
+        self.assertEqual(url(at), {"page": "lab", "level": "proficient"})
         at.button(key="nav_back_to_landing").click()
         self.run_ok(at)
-        self.assertEqual(at.query_params, {})
+        self.assertEqual(url(at), {})
 
 
 class TestLessons(AppTestCase):

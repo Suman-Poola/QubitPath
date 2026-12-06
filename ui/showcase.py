@@ -1,7 +1,7 @@
-"""The design-system showcase: every token and component on one page, in the current theme.
+"""The design-system showcase: every token and component on one page.
 
 Open the app with ``?dev=components``. It stores nothing and isn't linked from the
-app. Switch light/dark in the ⋮ menu → Settings, and the pathway accent below.
+app. Switch the pathway accent below.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from ui.components import (
     progress_ring_html,
 )
 from ui.theme import apply_theme
-from ui.tokens import BRAND, DARK, LIGHT, SCALE
+from ui.tokens import BRAND, COLORS, PALETTE, SCALE
 
 
 def _swatches(tokens: dict[str, str]) -> str:
@@ -42,16 +42,15 @@ def _swatches(tokens: dict[str, str]) -> str:
 def render_showcase(levels: Sequence[str]) -> None:
     choice = st.segmented_control("Pathway accent", ["Brand", *levels], default="Brand", key="showcase_accent")
     apply_theme(None if choice in (None, "Brand") else choice)
-    st.caption("Design-system showcase. Switch light/dark in the ⋮ menu → Settings. Nothing here is saved.")
+    st.caption("Design-system showcase. Nothing here is saved.")
 
-    page_header("Page header", "The banner at the top of every course page, tinted with the pathway's accent.")
+    page_header("Page header", "The solid indigo banner at the top of every course page.")
 
     st.markdown("## Color tokens")
-    light, dark = st.columns(2)
-    light.markdown("**Light**")
-    light.markdown(_swatches(LIGHT), unsafe_allow_html=True)
-    dark.markdown("**Dark**")
-    dark.markdown(_swatches(DARK), unsafe_allow_html=True)
+    st.markdown("**The palette**")
+    st.markdown(_swatches(PALETTE), unsafe_allow_html=True)
+    st.markdown("**Roles**")
+    st.markdown(_swatches(COLORS), unsafe_allow_html=True)
     st.markdown("**Brand hues** (decoration only)")
     st.markdown(_swatches(BRAND), unsafe_allow_html=True)
 

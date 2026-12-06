@@ -25,6 +25,7 @@ from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 VIEWPORTS = {"375": (375, 812), "768": (768, 1024), "1280": (1280, 900)}
+# The device's color preference. Ancillia looks the same under both (D26); "dark" checks that it does.
 SCHEMES = ["light", "dark"]
 # (file name, level to start, nav pill to click after starting; None = stay on the lessons page)
 SCREENS = [

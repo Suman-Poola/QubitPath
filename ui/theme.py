@@ -1,28 +1,18 @@
-"""Ancillia's look: one stylesheet, built from ui/tokens.py, in a light and a dark theme.
+"""Ancillia's look: one stylesheet, built from ui/tokens.py.
 
-Light is the default. Streamlit picks the theme (it follows the device, and the
-⋮ menu → Settings lets a learner choose), and themes its own widgets from
-``.streamlit/config.toml``. The custom HTML (cards, page headers, the landing
-page) is styled here with ``--qp-*`` CSS variables, which need to know which
-theme Streamlit chose:
-
-* before any script runs, the device's ``prefers-color-scheme`` decides;
-* then a tiny component (``_THEME_JS``) watches Streamlit's text color and sets
-  ``<html data-qp-theme="light|dark">``, so a choice made in Streamlit's
-  settings applies instantly.
-
-Graphics drawn in Python (Graphviz diagrams, Plotly marker colors) can't use CSS
-variables; they call ``token()``, which follows the theme Streamlit reports with
-each rerun.
+There is one light look on every device (docs/decisions.md D26), in flat, solid colors from the five-blue palette.
+Streamlit themes its own widgets from ``.streamlit/config.toml``; the custom HTML (cards, page headers, the landing
+page) is styled here with ``--qp-*`` CSS variables. Graphics drawn in Python (Graphviz diagrams, Plotly marker
+colors) can't use CSS variables, so they call ``token()``.
 """
 
 from __future__ import annotations
 
 import streamlit as st
 
-from ui.tokens import BRAND, DARK, DEFAULT_ACCENT, LEVEL_ACCENTS, LIGHT, SCALE
+from ui.tokens import BRAND, COLORS, DEFAULT_ACCENT, LEVEL_ACCENTS, SCALE
 
-_DARK_TEXT = "#0E1330"
+_DARK_TEXT = "#161C3D"
 _LIGHT_TEXT = "#FFFFFF"
 
 
@@ -49,44 +39,58 @@ def readable_text_on(background: str) -> str:
 
 
 def token(name: str) -> str:
-    """A color token for the theme Streamlit last reported (light until it reports one)."""
-    return (DARK if st.context.theme.type == "dark" else LIGHT)[name]
+    """A color token, for graphics drawn in Python."""
+    return COLORS[name]
 
 
 def _declarations(tokens: dict[str, str]) -> str:
     return " ".join(f"--qp-{name}: {value};" for name, value in tokens.items())
 
 
-def _accent(level: str | None, theme: str) -> dict[str, str]:
+def _accent(level: str | None) -> dict[str, str]:
     accent = LEVEL_ACCENTS.get(level or "", DEFAULT_ACCENT)
-    shared = {"accent": accent["fill"], "on-accent": accent["on-fill"], "radius": accent["radius"]} if theme == "light" else {}
-    return shared | {"accent-text": accent[f"text-{theme}"], "accent-soft": accent[f"soft-{theme}"]}
+    return {"accent": accent["fill"], "on-accent": accent["on-fill"], "radius": accent["radius"],
+            "accent-text": accent["text"], "accent-soft": accent["soft"]}
 
 
 def _variables(level: str | None) -> str:
-    light = _declarations(SCALE | BRAND | LIGHT | _accent(level, "light"))
-    dark = _declarations(DARK | _accent(level, "dark"))
-    return (
-        f":root {{ {light} }}"
-        f' @media (prefers-color-scheme: dark) {{ :root:not([data-qp-theme="light"]) {{ {dark} }} }}'
-        f' :root[data-qp-theme="dark"] {{ {dark} }}'
-    )
+    return f":root {{ {_declarations(SCALE | BRAND | COLORS | _accent(level))} }}"
 
 
-# Streamlit sets the theme's text color on <body> and never on anything this file styles, so it's a
-# reliable signal; the emotion class on .stApp changes whenever the theme does.
-_THEME_JS = """
+# Runs on every page; registered once per session.
+_PAGE_JS = """
 export default function () {
-  if (window.__qpThemeSync) { window.__qpThemeSync(); return; }
-  const sync = () => {
-    const [r, g, b] = (getComputedStyle(document.body).color.match(/\\d+/g) || [0, 0, 0]).map(Number);
-    document.documentElement.dataset.qpTheme = 0.299 * r + 0.587 * g + 0.114 * b > 128 ? "dark" : "light";
-  };
-  window.__qpThemeSync = sync;
-  const app = document.querySelector(".stApp");
-  if (app) new MutationObserver(sync).observe(app, { attributes: true, attributeFilter: ["class"] });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(sync, 50));
-  sync();
+  // Landing-page chapter links (the dots and the hero's ring button). Scroll without touching the URL: a new
+  // #hash would fire popstate, which ui/storage.py treats as Back/Forward.
+  if (!window.__qpChapters) {
+    window.__qpChapters = true;
+    const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest && e.target.closest('a[href^="#qp-"]');
+      const target = link && document.querySelector(`[data-qp-section="${link.getAttribute("href").slice(1)}"]`);
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    });
+    let queued = false;
+    const markDot = () => {
+      queued = false;
+      const sections = [...document.querySelectorAll("[data-qp-section]")];
+      if (!sections.length) return;
+      const line = window.innerHeight * 0.4;
+      const current = sections.filter((s) => s.getBoundingClientRect().top <= line).pop() || sections[0];
+      document.querySelectorAll("[data-qp-dot]").forEach((dot) => {
+        if (dot.dataset.qpDot === current.dataset.qpSection) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    };
+    // The page scrolls inside Streamlit's main area, not the window; capture catches scrolls from any element.
+    document.addEventListener("scroll", () => {
+      if (!queued) { queued = true; requestAnimationFrame(markDot); }
+    }, { capture: true, passive: true });
+  }
 }
 """
 
@@ -94,7 +98,7 @@ export default function () {
 # sees "<" followed by a letter or "/".
 _CSS = """
 /* ---- page ---- */
-.stApp { background: radial-gradient(circle at 12% 0%, var(--qp-page-glow) 0%, var(--qp-bg) 55%); }
+.stApp { background: var(--qp-bg); }
 /* Start below Streamlit's header (60px), and let its empty area pass clicks through: it's transparent, and
    content scrolling under it would otherwise be unclickable. */
 .block-container { padding-top: 4rem; padding-bottom: 2rem; max-width: 100%; }
@@ -125,7 +129,7 @@ div[data-testid="stMetric"] {
 }
 .qp-pill {
   display: inline-block; padding: .22rem .68rem; border-radius: var(--qp-radius-pill);
-  background: var(--qp-accent-soft); border: 1px solid color-mix(in srgb, var(--qp-accent) 45%, transparent);
+  background: var(--qp-accent-soft); border: 1px solid var(--qp-accent);
   color: var(--qp-accent-text); font-weight: 600; font-size: var(--qp-text-xs); margin-right: .3rem;
 }
 .qp-card h3 { margin-top: 0; }
@@ -147,10 +151,10 @@ div[data-testid="stMetric"] {
   flex: 0 0 auto; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: inline-flex; align-items: center;
   justify-content: center; font-weight: 700; font-size: var(--qp-text-sm); color: var(--qp-surface);
 }
-.qp-feedback-success { background: var(--qp-success-bg); border-color: color-mix(in srgb, var(--qp-success) 35%, transparent); }
-.qp-feedback-error { background: var(--qp-error-bg); border-color: color-mix(in srgb, var(--qp-error) 35%, transparent); }
-.qp-feedback-warning { background: var(--qp-warning-bg); border-color: color-mix(in srgb, var(--qp-warning) 35%, transparent); }
-.qp-feedback-info { background: var(--qp-info-bg); border-color: color-mix(in srgb, var(--qp-info) 35%, transparent); }
+.qp-feedback-success { background: var(--qp-success-bg); border-color: var(--qp-success); }
+.qp-feedback-error { background: var(--qp-error-bg); border-color: var(--qp-error); }
+.qp-feedback-warning { background: var(--qp-warning-bg); border-color: var(--qp-warning); }
+.qp-feedback-info { background: var(--qp-info-bg); border-color: var(--qp-info); }
 .qp-feedback-success .qp-feedback-icon { background: var(--qp-success); }
 .qp-feedback-error .qp-feedback-icon { background: var(--qp-error); }
 .qp-feedback-warning .qp-feedback-icon { background: var(--qp-warning); }
@@ -205,13 +209,16 @@ div[data-testid="stMetric"] {
 }
 @media (prefers-reduced-motion: reduce) { .qp-ring-fill { transition: none; } }
 
+/* A small version of the landing hero: a solid indigo band over a cornflower stripe. */
 .qp-pagehead {
-  padding: 1.3rem 1.5rem; border-radius: var(--qp-radius); margin-bottom: 1rem;
-  background: linear-gradient(120deg, var(--qp-accent-soft) 0%, var(--qp-surface) 100%);
-  border: 1px solid var(--qp-border); border-bottom: 3px solid var(--qp-accent); box-shadow: var(--qp-shadow-2);
+  padding: 1.6rem 1.75rem; border-radius: var(--qp-radius); margin-bottom: 1rem;
+  background: var(--qp-ink); border-bottom: 6px solid var(--qp-brand-bright);
 }
-.qp-pagehead h1 { color: var(--qp-text); margin: 0; font-size: 2.05rem; }
-.qp-pagehead p { color: var(--qp-text-soft); margin: .4rem 0 0; font-size: 1.02rem; }
+.qp-pagehead h1 {
+  color: var(--qp-on-ink); margin: 0; padding: 0; font-size: 2.4rem; line-height: 1; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .02em;
+}
+.qp-pagehead p { color: var(--qp-on-ink-soft); margin: .6rem 0 0; font-size: 1.02rem; max-width: 46rem; }
 @media (max-width: 640px) {
   .qp-pagehead { padding: var(--qp-space-4); }
   .qp-pagehead h1 { font-size: var(--qp-text-xl); }
@@ -223,7 +230,7 @@ div[data-testid="stMetric"] {
 }
 .qp-avatar {
   width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  font-size: 1.9rem; background: linear-gradient(135deg, var(--qp-accent), var(--qp-primary)); flex-shrink: 0;
+  font-size: 1.9rem; background: var(--qp-accent); flex-shrink: 0;
 }
 
 /* ---- buttons: the pathway accent, with a label color that reads on it ---- */
@@ -257,10 +264,10 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
   display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--qp-text-sm);
   color: var(--qp-surface);
 }
-[class*="st-key-qp_fb_success_"] { background: var(--qp-success-bg); border-color: color-mix(in srgb, var(--qp-success) 35%, transparent); }
-[class*="st-key-qp_fb_error_"] { background: var(--qp-error-bg); border-color: color-mix(in srgb, var(--qp-error) 35%, transparent); }
-[class*="st-key-qp_fb_warning_"] { background: var(--qp-warning-bg); border-color: color-mix(in srgb, var(--qp-warning) 35%, transparent); }
-[class*="st-key-qp_fb_info_"] { background: var(--qp-info-bg); border-color: color-mix(in srgb, var(--qp-info) 35%, transparent); }
+[class*="st-key-qp_fb_success_"] { background: var(--qp-success-bg); border-color: var(--qp-success); }
+[class*="st-key-qp_fb_error_"] { background: var(--qp-error-bg); border-color: var(--qp-error); }
+[class*="st-key-qp_fb_warning_"] { background: var(--qp-warning-bg); border-color: var(--qp-warning); }
+[class*="st-key-qp_fb_info_"] { background: var(--qp-info-bg); border-color: var(--qp-info); }
 [class*="st-key-qp_fb_success_"]::before { content: "\\2714" / ""; background: var(--qp-success); }
 [class*="st-key-qp_fb_error_"]::before { content: "\\21BA" / ""; background: var(--qp-error); }
 [class*="st-key-qp_fb_warning_"]::before { content: "!" / ""; background: var(--qp-warning); }
@@ -274,7 +281,7 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
 
 /* ---- Home (ui/home.py): the Continue hero and the path of lessons ---- */
 .st-key-home_continue {
-  background: linear-gradient(120deg, var(--qp-accent-soft) 0%, var(--qp-surface) 70%);
+  background: var(--qp-surface);
   border: 1px solid var(--qp-border); border-left: 6px solid var(--qp-accent); border-radius: var(--qp-radius);
   padding: var(--qp-space-5) var(--qp-space-6); box-shadow: var(--qp-shadow-2); gap: var(--qp-space-3);
 }
@@ -303,6 +310,14 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
 /* ---- lesson player (ui/lesson_player.py): one column, nothing else on screen ---- */
 .st-key-lp_shell { max-width: 46rem; margin: 0 auto; scroll-margin-top: 4rem; }
 .st-key-lp_top { gap: var(--qp-space-3); }
+/* The way out of a lesson: top-right corner of the page, left of Streamlit's menu button. */
+.st-key-lp_dashboard { position: fixed; z-index: 999991; top: .65rem; right: 3.6rem; width: auto; }
+.st-key-lp_dashboard button {
+  border-radius: var(--qp-radius-pill); border: 1.5px solid var(--qp-border-strong); background: var(--qp-surface);
+  font-family: var(--qp-font-display); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: var(--qp-shadow-1);
+}
+.st-key-lp_dashboard button:hover { border-color: var(--qp-accent); color: var(--qp-accent-text); }
 .st-key-lp_top [data-testid="stElementContainer"]:has(.qp-progress) { flex: 1 1 auto; }
 .qp-progress {
   height: 10px; border-radius: var(--qp-radius-pill); background: var(--qp-surface-2); border: 1px solid var(--qp-border);
@@ -357,48 +372,129 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
 
 /* dot-grid texture used only for the Proficient lab/card accents */
 .qp-dotgrid {
-  background-image: radial-gradient(color-mix(in srgb, var(--qp-brand-teal) 30%, transparent) 1px, transparent 1px);
+  background-image: radial-gradient(var(--qp-brand-mist) 1px, transparent 1px);
   background-size: 14px 14px;
 }
 
-/* ---- landing hero: an ink band in both themes ---- */
-.qp-hero {
-  background: radial-gradient(circle at 20% 0%, var(--qp-ink-glow) 0%, var(--qp-ink) 62%); border-radius: 28px;
-  padding: 3rem 1.5rem 2rem; text-align: center; color: var(--qp-on-ink);
+/* ---- landing hero: a full-screen block of solid indigo (ui/landing_sections.py) ---- */
+/* The hero runs edge to edge, so the page mustn't scroll sideways by the width of a scrollbar. */
+[data-testid="stMain"]:has(.qp-cine) { overflow-x: hidden; }
+.qp-cine {
+  position: relative; overflow: hidden; isolation: isolate;
+  /* Up over the page's top padding (4rem) and the gap after the theme's own elements (1rem). */
+  margin: -5rem calc(50% - 50vw) 0; min-height: 100vh; padding: 7rem clamp(1rem, 7vw, 7rem) 4rem;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 2rem;
+  background: var(--qp-ink); color: var(--qp-on-ink);
 }
-.qp-wordmark {
-  font-family: var(--qp-font-display); font-weight: 600; letter-spacing: .02em; color: var(--qp-on-ink-accent);
-  margin: 0; font-size: 1.05rem;
+.qp-cine .qp-wordmark {
+  position: absolute; top: 1.4rem; left: clamp(1rem, 7vw, 7rem); margin: 0;
+  font-family: var(--qp-font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--qp-on-ink);
 }
-.qp-hero h1 { color: var(--qp-on-ink); font-size: 2.7rem; line-height: 1.12; margin: .6rem auto 0; max-width: 640px; }
-.qp-hero .qp-hero-sub {
-  color: var(--qp-on-ink-soft); max-width: 560px; margin: 1rem auto 0; font-size: 1.05rem; line-height: 1.55;
+.qp-cine-copy { position: relative; z-index: 1; max-width: 40rem; }
+.qp-cine h1 {
+  color: var(--qp-on-ink); font-family: var(--qp-font-display); font-weight: 700; text-transform: uppercase;
+  font-size: clamp(2.6rem, 6.4vw, 5.6rem); line-height: .95; letter-spacing: .01em; margin: 0; padding: 0;
 }
-
-.qp-orbit-wrap { display: flex; justify-content: center; margin: 1.6rem 0 .2rem; }
-.qp-orbit-svg { width: 168px; height: 168px; }
-.qp-orbit-ring { fill: none; stroke-width: 1.3; }
-.qp-ring-a {
-  stroke: color-mix(in srgb, var(--qp-brand-violet) 55%, transparent);
-  transform-origin: 110px 110px; transform: rotate(-22deg) scaleY(.52);
+.qp-cine .qp-hero-sub {
+  color: var(--qp-on-ink-soft); max-width: 30rem; margin: 1.6rem 0 0; font-size: 1.05rem; line-height: 1.6;
 }
-.qp-ring-b {
-  stroke: color-mix(in srgb, var(--qp-brand-teal) 50%, transparent);
-  transform-origin: 110px 110px; transform: rotate(58deg) scaleY(.52);
+.qp-cine [data-testid="stHeaderActionElements"] { display: none; }
+.qp-cine-art {
+  position: absolute; z-index: 0; top: -6%; bottom: -6%; left: 44%; width: min(34rem, 46vw);
+  display: flex; justify-content: center; pointer-events: none;
 }
-.qp-orbit-core, .qp-orbit-tip { fill: var(--qp-brand-coral); }
-.qp-orbit-spin { transform-origin: 110px 110px; animation: qp-spin 9s linear infinite; }
-.qp-orbit-axis { stroke: var(--qp-brand-coral); stroke-width: 2.6; stroke-linecap: round; }
+.qp-helix { height: 100%; width: auto; overflow: visible; }
+.qp-helix-twist {
+  transform-box: view-box; transform-origin: center; transform: rotate(-16deg);
+  animation: qp-twist 16s ease-in-out infinite alternate;
+}
+/* Solid palette colors only: the strands' front dots in lavender and mist, everything behind in cornflower. */
+.qp-helix-s0 { fill: var(--qp-on-ink-soft); }
+.qp-helix-s1 { fill: var(--qp-brand-mist); }
+.qp-helix-back { fill: var(--qp-brand-bright); }
+.qp-helix-rung { stroke: var(--qp-brand-bright); stroke-width: 1.5; }
+.qp-dust { fill: var(--qp-brand-bright); animation: qp-drift 6s ease-in-out infinite alternate; }
+@keyframes qp-twist {
+  from { transform: rotate(-16deg) scaleX(1); }
+  to { transform: rotate(-16deg) scaleX(-1); }
+}
+@keyframes qp-drift { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+/* The ring button: a solid lavender circle with a partly drawn ring turning around it. */
+.qp-ring-cta {
+  position: absolute; z-index: 2; right: clamp(1.5rem, 9vw, 9rem); top: 50%; translate: 0 -50%;
+  width: 9.5rem; height: 9.5rem; border-radius: 50%; display: grid; place-items: center; text-align: center;
+  border: none; background: var(--qp-on-ink-soft);
+  color: var(--qp-ink) !important; text-decoration: none !important;
+  font-family: var(--qp-font-display); font-weight: 700; font-size: .95rem; letter-spacing: .12em;
+  text-transform: uppercase; line-height: 1.25;
+  transition: transform var(--qp-duration-base) var(--qp-ease-out), background var(--qp-duration-base);
+}
+.qp-ring-cta span { max-width: 6.5rem; }
+.qp-ring-cta::before {
+  content: ""; position: absolute; inset: -14px; border-radius: 50%;
+  border: 2px solid transparent; border-top-color: var(--qp-brand-bright); border-left-color: var(--qp-brand-bright);
+  animation: qp-spin 7s linear infinite;
+}
+.qp-ring-cta:hover { transform: scale(1.06); background: var(--qp-on-ink); }
+.qp-ring-cta:focus-visible { outline: 3px solid var(--qp-on-ink-accent); outline-offset: 20px; }
 @keyframes qp-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .qp-orbit-spin { animation: none; } }
+/* Streamlit's menu button sits on top of the hero: give it the hero's light text. */
+.stApp:has(.qp-cine) [data-testid="stToolbar"] :is(button, a) { color: var(--qp-on-ink); }
+@media (max-width: 760px) {
+  .qp-cine { grid-template-columns: 1fr; min-height: 92vh; padding-top: 5.5rem; align-content: center; }
+  /* No room beside the headline: the helix moves below it, between the text and the ring button. */
+  .qp-cine-art { position: relative; inset: auto; width: 100%; height: 16rem; order: 2; }
+  .qp-ring-cta { order: 3; }
+  .qp-ring-cta { position: relative; right: auto; top: auto; translate: none; margin: 1.5rem 0 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qp-helix-twist, .qp-dust, .qp-ring-cta::before { animation: none; }
+}
 
-.qp-choose-label { color: var(--qp-text); font-family: var(--qp-font-display); font-size: 1.1rem; margin: 2rem 0 .9rem; }
+/* ---- landing chapters: a big number, then an uppercase title ---- */
+.qp-chapter { display: flex; align-items: baseline; gap: 1rem; margin: 3.5rem 0 1.2rem; scroll-margin-top: 4.5rem; }
+.qp-chapter-num {
+  font-family: var(--qp-font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: .14em;
+  color: var(--qp-brand-alt); border-top: 2px solid var(--qp-accent); padding-top: .3rem;
+}
+.qp-chapter h2 {
+  font-family: var(--qp-font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .02em;
+  font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1; margin: 0; padding: 0; color: var(--qp-text);
+}
+.qp-chapter [data-testid="stHeaderActionElements"] { display: none; }
+/* Chapters take focus after a dot or the ring button is used, so screen readers continue from there. They
+   aren't controls, so they show no focus ring. */
+[data-qp-section]:focus { outline: none; }
+
+/* ---- dot navigation down the right edge of the landing page ---- */
+.qp-dots {
+  position: fixed; z-index: 999991; right: 1.1rem; top: 50%; translate: 0 -50%;
+  display: flex; flex-direction: column; gap: .35rem; padding: .45rem .3rem; border-radius: var(--qp-radius-pill);
+  background: var(--qp-ink);
+}
+.qp-dots a { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; }
+.qp-dots a::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--qp-on-ink-accent);
+  transition: all var(--qp-duration-base) var(--qp-ease-out);
+}
+.qp-dots a[aria-current="true"]::before {
+  width: 14px; height: 14px; background: transparent; border: 2px solid var(--qp-on-ink);
+  box-shadow: inset 0 0 0 2.5px var(--qp-ink), inset 0 0 0 6px var(--qp-on-ink);
+}
+.qp-dots a:hover::before { background: var(--qp-on-ink); }
+.qp-dots a:focus-visible { outline: 2px solid var(--qp-on-ink-accent); outline-offset: 1px; }
+@media (max-width: 760px) { .qp-dots { display: none; } }
 
 .qp-pathcard {
   background: var(--qp-surface); border: 1px solid var(--qp-border); border-radius: var(--qp-radius-xl);
   padding: 1.3rem 1.1rem 1rem; text-align: left; min-height: 210px; box-shadow: var(--qp-shadow-1);
 }
 .qp-pathcard .qp-path-icon { font-size: 1.7rem; }
+/* Each pathway's card carries a solid band of its blue (the same blues as LEVEL_ACCENTS in ui/tokens.py). */
+.qp-band-elementary { border-top: 12px solid var(--qp-brand-bright); }
+.qp-band-proficient { border-top: 12px solid var(--qp-brand-soft); }
+.qp-band-erudite { border-top: 12px solid var(--qp-brand-deep); }
 .qp-pathcard h3 { color: var(--qp-text); margin: .4rem 0 0; }
 .qp-pathcard .qp-path-age { color: var(--qp-brand-alt); font-family: var(--qp-font-mono); font-size: var(--qp-text-xs); }
 .qp-pathcard p { color: var(--qp-text-soft); font-size: .92rem; line-height: 1.45; margin: .5rem 0 0; }
@@ -418,22 +514,22 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
 .qp-bloch { display: flex; flex-direction: column; align-items: center; }
 .qp-bloch svg { width: 100%; max-width: 250px; height: auto; }
 .qp-bloch-shell {
-  fill: color-mix(in srgb, var(--qp-brand-violet) 8%, transparent);
-  stroke: color-mix(in srgb, var(--qp-text-soft) 55%, transparent); stroke-width: 1.4;
+  fill: var(--qp-surface);
+  stroke: var(--qp-brand-deep); stroke-width: 1.4;
 }
 .qp-bloch-back {
-  fill: none; stroke: color-mix(in srgb, var(--qp-text-soft) 30%, transparent); stroke-width: 1.2; stroke-dasharray: 4 5;
+  fill: none; stroke: var(--qp-brand-mist); stroke-width: 1.2; stroke-dasharray: 4 5;
 }
 .qp-bloch-front {
-  fill: none; stroke: var(--qp-brand-teal); stroke-width: 1.6; stroke-dasharray: 6 6;
+  fill: none; stroke: var(--qp-brand-mist); stroke-width: 1.6; stroke-dasharray: 6 6;
   animation: qp-bloch-flow 5s linear infinite;
 }
-.qp-bloch-axis { stroke: color-mix(in srgb, var(--qp-text-soft) 45%, transparent); stroke-width: 1.2; stroke-dasharray: 3 4; }
-.qp-bloch-drop { stroke: color-mix(in srgb, var(--qp-brand-coral) 55%, transparent); stroke-width: 1.2; stroke-dasharray: 3 3; }
-.qp-bloch-state { stroke: var(--qp-brand-coral); stroke-width: 3; stroke-linecap: round; }
-.qp-bloch-tip { fill: var(--qp-brand-coral); }
+.qp-bloch-axis { stroke: var(--qp-brand-mist); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.qp-bloch-drop { stroke: var(--qp-brand-bright); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.qp-bloch-state { stroke: var(--qp-brand-bright); stroke-width: 3; stroke-linecap: round; }
+.qp-bloch-tip { fill: var(--qp-brand-bright); }
 .qp-bloch-halo {
-  fill: var(--qp-brand-coral); transform-box: fill-box; transform-origin: center;
+  fill: var(--qp-brand-bright); transform-box: fill-box; transform-origin: center;
   animation: qp-bloch-pulse 2.8s ease-in-out infinite;
 }
 .qp-bloch-pole { fill: var(--qp-text-soft); }
@@ -474,7 +570,7 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
 
 
 def apply_theme(level: str | None = None) -> None:
-    """Inject the stylesheet for ``level``'s accent (None: the landing page's brand violet). Call once per run."""
+    """Inject the stylesheet for ``level``'s accent (None: the landing page's indigo). Call once per run."""
     # st.html with only a <style> tag applies the CSS without adding an empty row to the page.
     st.html(f"<style>{_variables(level)}{_CSS}</style>")
-    st.components.v2.component("ancillia_theme_sync", js=_THEME_JS)(key="theme_sync", height=0)
+    st.components.v2.component("ancillia_page_script", js=_PAGE_JS)(key="page_script", height=0)

@@ -1,4 +1,8 @@
-"""Extra landing-page sections: intro + Bloch sphere, three steps, pathway overview, footer.
+"""Landing-page sections: the full-screen hero, intro + Bloch sphere, three steps, pathway overview, footer.
+
+The page reads as a run of numbered chapters, each with an anchor that the dot
+navigation on the right edge links to (``SECTIONS``). ui/theme.py scrolls to a
+chapter when one of those links is clicked, and marks the dot of the chapter in view.
 
 Everything shown to visitors is in the constants at the top of this file; edit
 any line marked ``# EDIT ME``. Lesson counts, times and titles are read from
@@ -10,6 +14,8 @@ Styling for these sections lives in ui/theme.py (look for "landing sections").
 from __future__ import annotations
 
 import html
+import math
+import random
 from collections.abc import Sequence
 from typing import Any
 
@@ -54,6 +60,22 @@ PATHWAY_COVERS = {  # EDIT ME
 
 FOOTER_NOTE = "Alpha preview · An educational prototype. Feedback is very welcome!"  # EDIT ME
 
+HERO_TITLE = "Quantum computing, explained at your speed."  # EDIT ME (shown in capitals)
+HERO_TEXT = (  # EDIT ME
+    "Lessons, a real Qiskit lab, quizzes, and an AI guide that adapts to how you learn, "
+    "for explorers from third grade through senior year."
+)
+HERO_CTA = "Choose your path"  # EDIT ME: the ring button, which scrolls to the pathway cards
+
+# The landing page's chapters, in order: (anchor, dot-navigation label). Anchors start with "qp-".
+SECTIONS = [
+    ("qp-top", "Welcome"),
+    ("qp-paths", "Choose your path"),
+    ("qp-about", f"What is {PRODUCT_NAME}?"),
+    ("qp-how", f"How {PRODUCT_NAME} works"),
+    ("qp-start", "Get started"),
+]
+
 
 # ---------------------------------------------------------------------------
 # Sections
@@ -85,15 +107,84 @@ def bloch_sphere() -> str:
     )
 
 
+def helix_svg(points: int = 54, seed: int = 7) -> str:
+    """The hero's artwork: two strands of solid dots twisting around each other, with drifting dust.
+
+    The strands are a pair of entangled qubits drawn as a helix. Every dot is a solid palette color: dots at the
+    front of the twist are larger and take their strand's color, and those behind it are smaller and mist, so the
+    flat drawing reads as 3-D. CSS turns it (ui/theme.py).
+    """
+    width, height, amplitude = 400, 640, 118
+    dots, rungs = [], []
+    for i in range(points):
+        y = 24 + i * (height - 48) / (points - 1)
+        phase = 4 * math.pi * i / (points - 1)
+        xs = []
+        for strand, offset in ((0, 0.0), (1, math.pi)):
+            x = width / 2 + amplitude * math.sin(phase + offset)
+            front = (math.cos(phase + offset) + 1) / 2  # 0 behind the twist, 1 in front of it
+            xs.append(x)
+            color = f"qp-helix-s{strand}" if front >= 0.5 else "qp-helix-back"
+            dots.append(f'<circle class="{color}" cx="{x:.1f}" cy="{y:.1f}" r="{2 + 3 * front:.2f}"/>')
+        if i % 3 == 0:
+            rungs.append(f'<line class="qp-helix-rung" x1="{xs[0]:.1f}" y1="{y:.1f}" x2="{xs[1]:.1f}" y2="{y:.1f}"/>')
+    rng = random.Random(seed)  # the same dust on every run
+    dust = [
+        f'<circle class="qp-dust" cx="{rng.uniform(0, width):.1f}" cy="{rng.uniform(0, height):.1f}" '
+        f'r="{rng.uniform(1, 2.2):.2f}" style="animation-delay:{-rng.uniform(0, 6):.2f}s"/>'
+        for _ in range(46)
+    ]
+    return (
+        f'<svg class="qp-helix" viewBox="0 0 {width} {height}" aria-hidden="true" focusable="false">'
+        f'<g class="qp-dust-field">{"".join(dust)}</g>'
+        f'<g class="qp-helix-twist">{"".join(rungs)}{"".join(dots)}</g></svg>'
+    )
+
+
+def render_hero() -> None:
+    """The full-screen opening: wordmark, a big headline, the helix, and a ring button down to the pathways."""
+    st.markdown(
+        f'<section class="qp-cine" id="qp-top" data-qp-section="qp-top">'
+        f'<p class="qp-wordmark">⚛ {PRODUCT_NAME}</p>'
+        f'<div class="qp-cine-art">{helix_svg()}</div>'
+        f'<div class="qp-cine-copy"><h1>{html.escape(HERO_TITLE)}</h1>'
+        f'<p class="qp-hero-sub">{html.escape(HERO_TEXT)}</p></div>'
+        f'<a class="qp-ring-cta" href="#qp-paths"><span>{html.escape(HERO_CTA)}</span></a>'
+        "</section>",
+        unsafe_allow_html=True,
+    )
+
+
+def section_heading(anchor: str, title: str) -> None:
+    """A chapter's numbered heading ("01", "02", ...), which the dot navigation links to."""
+    number = [a for a, _ in SECTIONS].index(anchor)
+    st.markdown(
+        f'<div class="qp-chapter" id="{anchor}" data-qp-section="{anchor}">'
+        f'<span class="qp-chapter-num" aria-hidden="true">{number:02d}</span><h2>{html.escape(title)}</h2></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_section_dots() -> None:
+    """Dots fixed to the right edge, one per chapter; the chapter in view is marked (ui/theme.py)."""
+    current = ' aria-current="true"'  # the first chapter, until the page scrolls
+    links = "".join(
+        f'<a href="#{anchor}" data-qp-dot="{anchor}"{current if i == 0 else ""}>'
+        f'<span class="qp-sr-only">{html.escape(label)}</span></a>'
+        for i, (anchor, label) in enumerate(SECTIONS)
+    )
+    st.markdown(f'<nav class="qp-dots" aria-label="Page sections">{links}</nav>', unsafe_allow_html=True)
+
+
 def render_about_section(levels: Sequence[str], curriculum: dict[str, list[dict[str, Any]]]) -> None:
     """'What is Ancillia?' intro, a few stats, and the Bloch-sphere figure."""
     lesson_count = sum(len(curriculum[level]) for level in levels)
     stats = [(str(len(levels)), "learning pathways"), (str(lesson_count), "lessons"), ("1", "AI tutor")]
 
     _spacer(2.4)
+    section_heading("qp-about", f"What is {PRODUCT_NAME}?")
     text_col, figure_col = st.columns([1.5, 1], gap="large", vertical_alignment="center")
     with text_col:
-        st.markdown(f"### What is {PRODUCT_NAME}?")
         st.markdown(f'<p class="qp-section-lead">{ABOUT_TEXT}</p>', unsafe_allow_html=True)
         st.markdown(
             '<div class="qp-stats">'
@@ -118,7 +209,7 @@ def render_get_started_section(
     level_list = ", ".join(levels[:-1]) + f", or {levels[-1]}" if len(levels) > 1 else levels[0]
 
     _spacer(2.4)
-    st.markdown("### Get started in three steps")
+    section_heading("qp-start", "Get started in three steps")
     for col, (number, (icon, title, text)) in zip(st.columns(len(STEPS)), enumerate(STEPS, start=1)):
         with col:
             st.markdown(
@@ -136,7 +227,7 @@ def render_get_started_section(
             titles += f'<li class="qp-inside-more">+ {len(lessons) - 3} more</li>'
         with col:
             st.markdown(
-                f'<div class="qp-pathcard qp-inside"><span class="qp-path-icon">{meta["icon"]}</span>'
+                f'<div class="qp-pathcard qp-inside qp-band-{level.lower()}"><span class="qp-path-icon">{meta["icon"]}</span>'
                 f'<h3>{level}</h3><p class="qp-path-age">{meta["age_range"]}</p>'
                 f'<p>{PATHWAY_COVERS.get(level, meta["blurb"])}</p>'
                 f'<p class="qp-inside-meta">{len(lessons)} lessons · {_duration(sum(l["duration"] for l in lessons))}</p>'

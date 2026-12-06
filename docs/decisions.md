@@ -100,3 +100,48 @@ wording: "Close" (with "Your progress is saved on this device."), "Check", "Cont
 answer.", "This question comes back once at the end of the lesson.", "One more look", "Lesson complete!", "What you
 practised", "Up next", "Almost there", "Done for now". Home: "Continue where you left off", "Up next". None of it
 changes what a lesson teaches.
+
+### D22. Security hardening (2026-12-06)
+- **Launcher (`run.ps1` / `run.bat`) listens on this computer only.** Streamlit listens on every network interface by
+  default, so anyone on the same Wi-Fi could open a running copy. `-Lan` opts back in, for testing on a phone.
+- **Server settings pinned in `.streamlit/config.toml`:** XSRF and CORS protection on, no static-file serving, a 1 MB
+  upload limit (there are no uploads), learners see a generic message instead of a traceback (`showErrorDetails =
+  "none"`; `run.ps1 -Dev` shows full errors), and the toolbar hides developer items (`toolbarMode = "viewer"`).
+- **Learners' chat messages are shown as typed** (`ui/safety.py`): Markdown in a question no longer renders, so a pasted
+  image can't make the browser contact a third-party site.
+- **Typing limits:** questions 500 characters, display name 60 (matching the saved-settings check), tutoring topics
+  1,000; the chat keeps its 40 newest messages. Professor Qubit itself is unchanged (D2): only a question longer than
+  500 characters reaches it shortened.
+- **The CSV learner report can't run formulas** (CSV injection): a cell starting with `= + - @` gets a leading `'`.
+- **Dependency floors** from a `pip-audit` run: `pillow>=13.0`, `urllib3>=2.8`. Streamlit 1.60 caps pillow below 13,
+  so this moves the app to Streamlit 1.68 (supersedes Q11's suggested 1.60 pin).
+- Checked and already sound: every custom HTML string escapes learner text, saved progress is validated key by key
+  before it's restored (ui/storage.py), URL parameters only select from known pages and lessons, and no secrets are
+  in the repository.
+
+### D23. Palette: five blues (2026-12-06)
+Suman chose `#3D52A0 #7091E6 #8697C4 #ADBBDA #EDE8F5` (`PALETTE` in ui/tokens.py): lavender pages, indigo actions and
+blocks, mist borders. The three pathways take indigo (Erudite), cornflower (Elementary) and periwinkle (Proficient)
+instead of violet, coral and teal, and still differ by card radius. Feedback colors and the |0⟩/|1⟩ chart colors keep
+distinct hues (|0⟩ is now indigo), because they carry meaning and must stay distinct with color-blindness. The paler
+blues fail text contrast on lavender, so body text is a near-black navy (#161C3D).
+
+### D24. A cinematic landing, after cornrevolution.resn.global (2026-12-06)
+Taken from the reference: a full-screen opening scene, huge uppercase headlines (Rajdhani replaces Space Grotesk), a
+particle illustration, a ring-shaped call to action, numbered chapters, and dot navigation on the right. The artwork is
+Ancillia's own: two entangled strands of particles. Page banners became small versions of the hero. Since D26 these
+are solid indigo, not the reference's dark glowing scene. Not taken: scroll-jacking and WebGL, which Streamlit can't host well and which hurt accessibility.
+Animations stop under `prefers-reduced-motion`.
+
+### D25. Lessons leave through a Dashboard button (2026-12-06)
+The lesson player keeps the whole page (no sidebar) and replaces the Close button with **Dashboard**, pinned to the
+top-right corner, which always opens Home. "Done" at the end of a lesson still returns to the page the lesson was
+opened from.
+
+### D26. One light look, in solid colors (2026-12-06; supersedes D6)
+Suman asked for more solid colors from the palette. The five blues include no dark color, so Suman chose a light look
+on every device: Ancillia no longer follows a device's dark mode (`base = "light"` in config.toml, and the dark tokens
+and theme detection are gone). Everything is flat: no gradients, glows, blur, see-through tints or shadows. The landing
+hero and page banners are solid indigo; the helix shows depth with palette colors instead of transparency; pathway
+cards carry a solid band of their blue, and the landing's Start buttons are solid indigo. tests/test_tokens.py keeps
+it that way.

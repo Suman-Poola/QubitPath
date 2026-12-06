@@ -150,6 +150,14 @@ def close_lesson(level: str, lesson: dict[str, Any]) -> None:
         select_lesson(level, lesson)
 
 
+def go_to_dashboard() -> None:
+    """Leave the lesson for the learner's dashboard (Home), wherever the lesson was opened from."""
+    state = st.session_state
+    state.pop(OPEN_KEY, None)
+    state.pop(RETURN_KEY, None)
+    state[PAGE_KEY] = HOME_PAGE
+
+
 def _go(lesson_id: str, to: int) -> None:
     state = st.session_state
     n_walk = len(_walk(lesson_id))
@@ -457,8 +465,9 @@ def _player(lesson: dict[str, Any], level: str, lessons: Sequence[dict[str, Any]
 
     with st.container(key="lp_shell"):
         with st.container(horizontal=True, vertical_alignment="center", key="lp_top"):
-            st.button("Close", key="lp_close", icon=":material/close:", type="tertiary",
-                      help="Your progress is saved on this device.", on_click=close_lesson, args=(level, lesson))
+            # Pinned to the page's top-right corner by ui/theme.py.
+            st.button("Dashboard", key="lp_dashboard", icon=":material/space_dashboard:",
+                      help="Your progress is saved on this device.", on_click=go_to_dashboard)
             st.markdown(progress_bar_html(pos / (len(sequence) - 1), "Lesson progress"), unsafe_allow_html=True,
                         width="stretch")
         st.markdown(f'<h1 class="qp-lp-lesson">{pill_html(lesson_id)} {escape(lesson["title"])}</h1>',

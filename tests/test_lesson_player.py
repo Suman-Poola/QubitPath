@@ -17,6 +17,11 @@ from ui.activity_content import ACTIVITIES  # noqa: E402
 from ui.lesson_player import NUDGE, first_sentence, hint, lesson_progress, resume_position, steps  # noqa: E402
 from ui.walkthrough_content import WALKTHROUGHS  # noqa: E402
 
+def url(at) -> dict[str, str]:
+    """The address bar's parameters. Streamlit's test runner gives each value as a list up to 1.60, a string after."""
+    return {k: v[-1] if isinstance(v, list) else v for k, v in at.query_params.items()}
+
+
 N_WALK = len(WALKTHROUGHS["EL2"])  # 4 steps; the last is a check
 N_PARTS = len(ACTIVITIES["EL2"]["parts"])  # a coin race, then a check
 
@@ -92,7 +97,7 @@ class TestPlayer(PlayerTestCase):
         self.assertEqual(len(at.sidebar), 0)  # no sidebar
         self.assertFalse(any(b.key == "nav_back_to_landing" for b in at.button))  # no page links
         self.assertEqual(self.heading(at), WALKTHROUGHS["EL2"][0]["title"])
-        self.assertEqual(at.query_params, {"page": ["lesson"], "level": ["elementary"], "lesson": ["EL2"]})
+        self.assertEqual(url(at), {"page": "lesson", "level": "elementary", "lesson": "EL2"})
 
     def test_unknown_lesson_link_falls_back_to_the_landing_page(self):
         at = self.open(lesson="ZZ9")
@@ -148,7 +153,7 @@ class TestPlayer(PlayerTestCase):
         self.assertEqual(at.button(key="lp_primary").label, "Next lesson")
         self.press(at)
         self.assertEqual(at.session_state["lesson_open"], "EL3")
-        self.assertEqual(at.query_params["lesson"], ["EL3"])
+        self.assertEqual(url(at)["lesson"], "EL3")
 
     def test_unfinished_part_can_be_skipped_and_is_listed_at_the_end(self):
         parts = ACTIVITIES["EL2"]["parts"]
@@ -167,7 +172,7 @@ class TestPlayer(PlayerTestCase):
         self.press(at, "lp_goto_part0")
         self.assertEqual(self.heading(at), parts[0]["title"])
 
-    def test_close_returns_to_the_page_it_came_from(self):
+    def test_dashboard_goes_home_from_wherever_the_lesson_opened(self):
         from streamlit.testing.v1 import AppTest
 
         at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=180)
@@ -178,16 +183,15 @@ class TestPlayer(PlayerTestCase):
         self.run_ok(at)
         self.press(at, "open_MS2")
         self.assertEqual(at.session_state["lesson_open"], "MS2")
-        self.assertEqual(at.query_params["page"], ["lesson"])
-        self.press(at, "lp_close")
+        self.assertEqual(url(at)["page"], "lesson")
+        self.press(at, "lp_dashboard")
         self.assertNotIn("lesson_open", at.session_state)
-        self.assertEqual(at.session_state["page"], "Recorded Learning")
-        self.assertTrue(at.selectbox(key="lesson_select_Proficient").value.startswith("MS2"))
-        self.assertEqual(at.query_params["page"], ["lessons"])
+        self.assertEqual(at.session_state["page"], "Home")
+        self.assertEqual(url(at)["page"], "home")
 
     def test_linked_lesson_closes_to_home(self):
         at = self.open()
-        self.press(at, "lp_close")
+        self.press(at, "lp_dashboard")
         self.assertEqual(at.session_state["page"], "Home")
 
     def test_every_lesson_opens(self):

@@ -60,7 +60,7 @@ class TestHomePage(unittest.TestCase):
         self.run_ok(at)
         self.assertEqual(at.session_state["lesson_open"], "EL2")
         self.assertEqual(at.header[0].value, "Spin the magic coin")  # step 3, where it was left
-        at.button(key="lp_close").click()
+        at.button(key="lp_dashboard").click()
         self.run_ok(at)
         self.assertEqual(at.session_state["page"], "Home")
 

@@ -24,3 +24,8 @@ matplotlib>=3.8,<4
 
 pandas>=2.1,<4
 numpy>=1.26,<3
+
+# Security floors for packages the ones above pull in. Each fixes known vulnerabilities in older releases
+# (found with pip-audit). pillow 13 needs a newer Streamlit than 1.60, which pip picks automatically.
+pillow>=13.0
+urllib3>=2.8

@@ -1,129 +1,89 @@
 """Ancillia's design tokens: the one place colors, spacing, type, radii, depth and motion are defined.
 
-ui/theme.py turns these into CSS custom properties (``--qp-<name>``) for the
-light and dark themes. ``.streamlit/config.toml`` themes Streamlit's own widgets
-and must agree with ``STREAMLIT_THEME`` below; tests/test_tokens.py checks that,
-and checks every text/background pair against WCAG AA in both themes.
+ui/theme.py turns these into CSS custom properties (``--qp-<name>``). Ancillia has one, light, look on every
+device (D26). ``.streamlit/config.toml`` themes Streamlit's own widgets and must agree with ``STREAMLIT_THEME``
+below; tests/test_tokens.py checks that, and checks every text/background pair against WCAG AA.
 
-Color roles (see docs/design-system.md):
+Colors are flat and solid: no gradients, glows or see-through tints. Color roles (see docs/design-system.md):
 
 * neutrals: ``bg`` (page), ``surface`` (cards), ``surface-2`` (inputs, wells),
   ``border``, ``text``/``text-soft``/``text-muted``
-* brand: ``primary`` (violet) and ``brand-alt`` (the wordmark's teal)
+* brand: ``primary`` (indigo) and ``brand-alt``
 * semantic, for feedback only: ``success``, ``error`` (a soft rose, so mistakes
   don't feel like alarms), ``warning``, ``info``, each with a ``-bg`` tint
 * quantum states: ``state0`` and ``state1``, the colors of |0⟩ and |1⟩ in every
-  chart and diagram (a blue/orange pair that stays distinct with color-blindness)
+  chart and diagram (an indigo/orange pair that stays distinct with color-blindness)
 * ``reward``: gold, for XP and celebrations only
-* ``ink``: the landing hero band, which stays dark in both themes (``on-ink*`` for its text)
-* ``BRAND``: the logo hues, for decoration only (never text, never meaning)
+* ``ink``: solid indigo blocks (the landing hero, page banners), with ``on-ink*`` for their text
+* ``BRAND``: the palette's hues for illustration only (never text, never meaning)
 """
 
 from __future__ import annotations
 
-LIGHT: dict[str, str] = {
-    "bg": "#F6F6FA",
+from typing import Any
+
+# The palette Suman chose: five blues, from the deepest to the palest. Every colored surface, button, border and
+# illustration is one of them. Only text, input edges and meaningful colors (feedback, |0⟩/|1⟩, rewards) use
+# other values, where none of the five is readable enough.
+PALETTE: dict[str, str] = {
+    "indigo": "#3D52A0", "cornflower": "#7091E6", "periwinkle": "#8697C4", "mist": "#ADBBDA", "lavender": "#EDE8F5",
+}
+
+COLORS: dict[str, str] = {
+    "bg": PALETTE["lavender"],
     "surface": "#FFFFFF",
-    "surface-2": "#EEEEF5",
-    "border": "#DEDEEA",
-    "border-strong": "#848599",  # input edges: 3:1 on every surface (WCAG 1.4.11)
-    "text": "#1F2133",
-    "text-soft": "#3B3E5C",
-    "text-muted": "#5D6080",
-    "primary": "#5B4BE0",
-    "primary-hover": "#4A3BC9",
-    "primary-soft": "#ECE9FD",
+    "surface-2": PALETTE["lavender"],
+    "border": PALETTE["mist"],
+    "border-strong": "#6E7BA6",  # input edges: 3:1 on every surface (WCAG 1.4.11); periwinkle is too pale
+    "text": "#161C3D",
+    "text-soft": PALETTE["indigo"],
+    "text-muted": "#4A5480",
+    "primary": PALETTE["indigo"],
+    "primary-hover": "#2F4185",
+    "primary-soft": PALETTE["lavender"],
     "on-primary": "#FFFFFF",
-    "link": "#4A3BC9",
-    "brand-alt": "#0A7067",
+    "link": PALETTE["indigo"],
+    "brand-alt": PALETTE["indigo"],
     "success": "#17784F",
     "success-bg": "#E5F4EC",
     "error": "#B83246",
     "error-bg": "#FBEAEC",
     "warning": "#8A5300",
     "warning-bg": "#FDF3DC",
-    "info": "#2B5CC7",
-    "info-bg": "#E9EFFC",
-    "state0": "#2F6FDB",
+    "info": PALETTE["indigo"],
+    "info-bg": "#FFFFFF",  # Streamlit's st.info has no border, so a lavender box would vanish into the page
+    "state0": PALETTE["indigo"],
     "state1": "#B35A00",
     "reward": "#A86F00",
-    "page-glow": "#EFEDFB",
-    "ink": "#0E1330",
-    "ink-glow": "#262C66",
-    "on-ink": "#F4F3FF",
-    "on-ink-soft": "#C9C8F0",
-    "on-ink-accent": "#3DD6C9",
-    "shadow-1": "0 1px 2px rgba(20, 22, 50, 0.06), 0 1px 3px rgba(20, 22, 50, 0.08)",
-    "shadow-2": "0 4px 14px rgba(20, 22, 50, 0.08)",
-    "shadow-3": "0 14px 36px rgba(20, 22, 50, 0.12)",
+    "ink": PALETTE["indigo"],
+    "on-ink": "#FFFFFF",
+    "on-ink-soft": PALETTE["lavender"],
+    "on-ink-accent": PALETTE["mist"],  # outlines and marks on indigo only (3:1), never text
+    # Flat: depth comes from borders, not shadows.
+    "shadow-1": "none",
+    "shadow-2": "none",
+    "shadow-3": "none",
 }
 
-DARK: dict[str, str] = {
-    "bg": "#0E1330",
-    "surface": "#151A3F",
-    "surface-2": "#1A2050",
-    "border": "#2A3060",
-    "border-strong": "#676CA1",
-    "text": "#F4F3FF",
-    "text-soft": "#C9C8F0",
-    "text-muted": "#A6A9D6",
-    "primary": "#8B7FF5",
-    "primary-hover": "#A196F8",
-    "primary-soft": "#221F50",
-    "on-primary": "#0E1330",
-    "link": "#3DD6C9",
-    "brand-alt": "#3DD6C9",
-    "success": "#4CC98F",
-    "success-bg": "#13322F",
-    "error": "#F27D8E",
-    "error-bg": "#3A1B2E",
-    "warning": "#F0B44C",
-    "warning-bg": "#33291A",
-    "info": "#7FA6F5",
-    "info-bg": "#18264D",
-    "state0": "#6EA0F5",
-    "state1": "#F5A04A",
-    "reward": "#F2C14E",
-    "page-glow": "#1A2050",
-    "ink": "#0E1330",
-    "ink-glow": "#262C66",
-    "on-ink": "#F4F3FF",
-    "on-ink-soft": "#C9C8F0",
-    "on-ink-accent": "#3DD6C9",
-    # On dark, depth comes from lighter surfaces, so shadows stay faint.
-    "shadow-1": "0 1px 2px rgba(0, 0, 0, 0.25)",
-    "shadow-2": "0 4px 14px rgba(0, 0, 0, 0.3)",
-    "shadow-3": "0 14px 36px rgba(0, 0, 0, 0.4)",
+# The palette's hues for illustration (the helix, the Bloch sphere, the pathway cards' bands). Never text.
+BRAND: dict[str, str] = {
+    "brand-deep": PALETTE["indigo"], "brand-bright": PALETTE["cornflower"], "brand-soft": PALETTE["periwinkle"],
+    "brand-mist": PALETTE["mist"],
 }
 
-# The logo's hues, identical in both themes. Decoration only: they don't reach text contrast on light.
-BRAND: dict[str, str] = {"brand-violet": "#7C6FF2", "brand-teal": "#1FBFB2", "brand-coral": "#FF8A65"}
-
-# Each pathway's personality: an accent for buttons, borders and highlights, and a card radius
-# (rounder for younger learners). "fill" is the same in both themes; text and tints differ.
+# Each pathway's personality: one of the palette's blues for buttons, borders and highlights, and a card radius
+# (rounder for younger learners). "on-fill" labels the fill; "text" is the accent as readable text, and "soft" a
+# background behind it.
 LEVEL_ACCENTS: dict[str, dict[str, str]] = {
-    "Elementary": {
-        "fill": "#FF8A65", "on-fill": "#0E1330", "radius": "24px",
-        "text-light": "#A8401C", "soft-light": "#FFEDE6",
-        "text-dark": "#FFA285", "soft-dark": "#3A2233",
-    },
-    "Proficient": {
-        "fill": "#1FBFB2", "on-fill": "#0E1330", "radius": "16px",
-        "text-light": "#0A7067", "soft-light": "#E1F6F4",
-        "text-dark": "#3DD6C9", "soft-dark": "#12343F",
-    },
-    "Erudite": {
-        "fill": "#6F4BF2", "on-fill": "#FFFFFF", "radius": "12px",
-        "text-light": "#5634D6", "soft-light": "#EEEAFE",
-        "text-dark": "#A99CFF", "soft-dark": "#262457",
-    },
+    "Elementary": {"fill": PALETTE["cornflower"], "on-fill": "#161C3D", "radius": "24px",
+                   "text": PALETTE["indigo"], "soft": PALETTE["lavender"]},
+    "Proficient": {"fill": PALETTE["periwinkle"], "on-fill": "#161C3D", "radius": "16px",
+                   "text": PALETTE["indigo"], "soft": PALETTE["lavender"]},
+    "Erudite": {"fill": PALETTE["indigo"], "on-fill": "#FFFFFF", "radius": "12px",
+                "text": PALETTE["indigo"], "soft": PALETTE["lavender"]},
 }
-# The landing page and anything outside a pathway use the brand violet.
-DEFAULT_ACCENT: dict[str, str] = {
-    "fill": "#5B4BE0", "on-fill": "#FFFFFF", "radius": "16px",
-    "text-light": "#4A3BC9", "soft-light": "#ECE9FD",
-    "text-dark": "#A196F8", "soft-dark": "#262457",
-}
+# The landing page and anything outside a pathway use the palette's indigo.
+DEFAULT_ACCENT: dict[str, str] = LEVEL_ACCENTS["Erudite"] | {"radius": "16px"}
 
 # Theme-independent scales. Spacing is a 4px grid; type is a 1.25 ratio from a 16px base
 # (lesson prose uses "md", 17px); weights are 400 / 600 / 700.
@@ -135,7 +95,7 @@ SCALE: dict[str, str] = {
     "leading-body": "1.6", "leading-tight": "1.2",
     "radius-sm": "8px", "radius-md": "12px", "radius-lg": "16px", "radius-xl": "24px", "radius-pill": "999px",
     "font-body": "'IBM Plex Sans', sans-serif",
-    "font-display": "'Space Grotesk', sans-serif",
+    "font-display": "'Rajdhani', sans-serif",
     "font-mono": "'IBM Plex Mono', monospace",
     "duration-fast": "150ms", "duration-base": "220ms", "duration-slow": "300ms", "duration-celebrate": "600ms",
     "ease-out": "cubic-bezier(0.2, 0.8, 0.2, 1)", "ease-in": "cubic-bezier(0.4, 0, 1, 1)",
@@ -144,18 +104,16 @@ SCALE: dict[str, str] = {
 # Streamlit's alert hues (st.error, st.success, st.warning, st.info) take the semantic colors.
 _ALERT_HUES = {"red": "error", "green": "success", "orange": "warning", "yellow": "warning", "blue": "info"}
 
-# What .streamlit/config.toml must say, so Streamlit's widgets match the custom HTML.
-STREAMLIT_THEME: dict[str, dict[str, str]] = {
-    theme_name: {
-        "primaryColor": tokens["primary"],
-        "backgroundColor": tokens["bg"],
-        "secondaryBackgroundColor": tokens["surface-2"],
-        "textColor": tokens["text"],
-        "linkColor": tokens["link"],
-        "borderColor": tokens["border-strong"],
-        **{f"{hue}{part}": tokens[role + suffix] for hue, role in _ALERT_HUES.items()
-           for part, suffix in (("Color", ""), ("TextColor", ""), ("BackgroundColor", "-bg"))},
-        "sidebar": {"backgroundColor": tokens["surface"]},
-    }
-    for theme_name, tokens in (("light", LIGHT), ("dark", DARK))
+# What .streamlit/config.toml's [theme] must say, so Streamlit's widgets match the custom HTML.
+STREAMLIT_THEME: dict[str, Any] = {
+    "base": "light",
+    "primaryColor": COLORS["primary"],
+    "backgroundColor": COLORS["bg"],
+    "secondaryBackgroundColor": COLORS["surface-2"],
+    "textColor": COLORS["text"],
+    "linkColor": COLORS["link"],
+    "borderColor": COLORS["border-strong"],
+    **{f"{hue}{part}": COLORS[role + suffix] for hue, role in _ALERT_HUES.items()
+       for part, suffix in (("Color", ""), ("TextColor", ""), ("BackgroundColor", "-bg"))},
+    "sidebar": {"backgroundColor": COLORS["surface"]},
 }

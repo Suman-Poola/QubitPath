@@ -1,73 +1,73 @@
 # Ancillia design system
 
-Ancillia has a light theme, which is the default, and a dark theme. Both are built from one set of tokens. Open the app
-with `?dev=components` to see every token and component in whichever theme is active, with a switch for each pathway's
-accent.
+Ancillia has one look on every device: flat, solid colors from Suman's five-blue palette on a lavender page (D23, D26).
+Devices set to dark mode get the same light look. Open the app with `?dev=components` to see every token and
+component, with a switch for each pathway's accent.
 
 ## Where things live
 
 | File | What it holds |
 |---|---|
 | `ui/tokens.py` | Every color, size, radius, shadow and timing. The only place a hex value is defined. |
-| `.streamlit/config.toml` | Streamlit's own widget theme (`[theme.light]`, `[theme.dark]`), copied from `STREAMLIT_THEME` in tokens. |
+| `.streamlit/config.toml` | Streamlit's own widget theme (`[theme]`, `base = "light"`), copied from `STREAMLIT_THEME` in tokens. |
 | `ui/theme.py` | The stylesheet. It uses tokens only, through `--qp-*` CSS variables. `token()` gives Python-drawn graphics their colors. |
 | `ui/components.py` | Helpers for the components below. Use these instead of writing new HTML blocks. |
 | `ui/showcase.py` | The `?dev=components` page. |
-| `tests/test_tokens.py` | Fails if config.toml and the tokens disagree, if any text/background pair drops below WCAG AA in either theme, or if the stylesheet uses a raw color or an undefined variable. |
+| `tests/test_tokens.py` | Fails if config.toml and the tokens disagree, if any text/background pair drops below WCAG AA, if the palette or a surface strays from the five blues, if the stylesheet uses a gradient, blur or see-through blend, or if it uses a raw color or an undefined variable. |
 
 **To change a color:** edit `ui/tokens.py`, copy the changed values into `config.toml`, and run
 `python -m unittest tests.test_tokens`.
 
-## How the theme is chosen
+## The palette
 
-Streamlit picks the theme. It follows the device's light/dark setting (light when there isn't one), and a learner can
-override it in the ⋮ menu under Settings. The custom styling follows that choice in two steps:
+| Name | Hex | Used for |
+|---|---|---|
+| indigo | #3D52A0 | Primary buttons, links, the landing hero, page banners, Erudite's accent |
+| cornflower | #7091E6 | Banner stripes, the helix, Elementary's accent |
+| periwinkle | #8697C4 | Proficient's accent |
+| mist | #ADBBDA | Card and divider borders, illustration |
+| lavender | #EDE8F5 | The page, inputs, text on indigo, the ring button |
 
-1. On first paint, `@media (prefers-color-scheme: dark)` chooses the token set.
-2. A tiny component in `ui/theme.py` reads the text color Streamlit puts on `<body>` and sets
-   `<html data-qp-theme="light|dark">`. It runs again whenever Streamlit's theme changes, so choosing a theme in
-   Settings takes effect immediately.
-
-Graphics drawn in Python can't use CSS variables. That covers Graphviz diagrams and Plotly marker colors, which call
-`token("state0")` and similar. They follow the theme that Streamlit reports with each rerun, so after a learner switches
-themes, they update on the next interaction. The landing hero is an ink band in both themes and uses the `on-ink*` tokens.
+White is used for cards and inputs. Other values appear only where none of the five is readable enough: body text
+(#161C3D), input edges (#6E7BA6, 3:1), and colors that carry meaning (feedback, |0⟩/|1⟩, rewards).
 
 ## Color roles
 
-| Role | Light | Dark | Use for |
-|---|---|---|---|
-| `bg` / `surface` / `surface-2` | #F6F6FA / #FFFFFF / #EEEEF5 | #0E1330 / #151A3F / #1A2050 | Page, cards, inputs and wells |
-| `border` / `border-strong` | #DEDEEA / #848599 | #2A3060 / #676CA1 | Card edges (decorative) / input edges and dividers that must be seen (3:1) |
-| `text` / `text-soft` / `text-muted` | #1F2133 / #3B3E5C / #5D6080 | #F4F3FF / #C9C8F0 / #A6A9D6 | Body text / secondary text / captions and metadata. All ≥ 4.5:1 on every surface. |
-| `primary` | #5B4BE0 | #8B7FF5 | Brand violet: Streamlit's primary color, selected states, links in UI chrome |
-| `brand-alt` | #0A7067 | #3DD6C9 | The wordmark's teal, as text (ages, stats, footer brand) |
-| `success` / `error` / `warning` / `info` (+ `-bg`) | | | Feedback only. `error` is a soft rose, deliberately far from Elementary's coral, and is paired with a retry arrow. |
-| `state0` / `state1` | #2F6FDB / #B35A00 | #6EA0F5 / #F5A04A | The colors of \|0⟩ and \|1⟩ in every chart and diagram. Blue and orange stay distinct with common color-blindness. |
-| `reward` | #A86F00 | #F2C14E | XP and celebrations only |
-| `ink`, `on-ink*` | same in both themes | | The landing hero band |
-| `brand-violet/teal/coral` | same in both themes | | Logo hues for decoration (orbit, Bloch sphere). Never text, never meaning. |
+| Role | Color | Use for |
+|---|---|---|
+| `bg` / `surface` / `surface-2` | #EDE8F5 / #FFFFFF / #EDE8F5 | Page, cards, inputs and wells |
+| `border` / `border-strong` | #ADBBDA / #6E7BA6 | Card edges (decorative) / input edges and dividers that must be seen (3:1) |
+| `text` / `text-soft` / `text-muted` | #161C3D / #3D52A0 / #4A5480 | Body text / secondary text / captions and metadata. All ≥ 4.5:1 on every surface. |
+| `primary` | #3D52A0 | Streamlit's primary color, selected states, links in UI chrome |
+| `brand-alt` | #3D52A0 | Brand text (ages, stats, chapter numbers, footer brand) |
+| `success` / `error` / `warning` (+ `-bg`) | | Feedback only. `error` is a soft rose and is paired with a retry arrow. |
+| `info` / `info-bg` | #3D52A0 / #FFFFFF | Notes. White, because Streamlit's `st.info` has no border and lavender would vanish into the page. |
+| `state0` / `state1` | #3D52A0 / #B35A00 | The colors of \|0⟩ and \|1⟩ in every chart and diagram. Indigo and orange stay distinct with common color-blindness. |
+| `reward` | #A86F00 | XP and celebrations only |
+| `ink`, `on-ink`, `on-ink-soft` | #3D52A0, #FFFFFF, #EDE8F5 | Solid indigo blocks (landing hero, page banners, dot navigation) and their text |
+| `on-ink-accent` | #ADBBDA | Outlines and marks on indigo (3:1); never text |
+| `brand-deep/bright/soft/mist` | the palette | Illustration (helix, Bloch sphere, pathway card bands). Never text, never meaning. |
 
-Each pathway has an **accent** (`LEVEL_ACCENTS`). Its `fill` colors buttons, card edges and progress. `on-fill` is the
-label color on top of it. `text-light` and `text-dark` are versions that read as text, and `soft-*` are tints for
-headers and pills. Rounder corners suit younger learners:
+Each pathway has an **accent** (`LEVEL_ACCENTS`). Its `fill` colors buttons, card edges and progress, and `on-fill` is
+the label color on top of it. `text` is the accent as readable text and `soft` the background behind it (lavender for
+every pathway). Rounder corners suit younger learners:
 
 | Pathway | Fill | Label on fill | Card radius |
 |---|---|---|---|
-| Elementary | coral #FF8A65 | ink | 24px |
-| Proficient | teal #1FBFB2 | ink | 16px |
-| Erudite | violet #6F4BF2 | white | 12px |
-| Landing (brand) | violet #5B4BE0 | white | 16px |
+| Elementary | cornflower #7091E6 | #161C3D | 24px |
+| Proficient | periwinkle #8697C4 | #161C3D | 16px |
+| Erudite | indigo #3D52A0 | white | 12px |
+| Landing (brand) | indigo #3D52A0 | white | 16px |
 
 ## Type, space, shape, motion
 
-- **Fonts:** IBM Plex Sans (body), Space Grotesk (headings), IBM Plex Mono (code, kets). config.toml loads each one
+- **Fonts:** IBM Plex Sans (body), Rajdhani (headings; page banners, the hero and landing chapters in capitals), IBM Plex Mono (code, kets). config.toml loads each one
   once, with only the weights used (400, 600, 700).
 - **Type scale:** ratio 1.25 from 16px: `text-xs` 12.8px, `text-sm` 14px, `text-base` 16px, `text-md` 17px (lesson
   prose), `text-lg` 20px, `text-xl` 25px, `text-2xl` 31px, `text-3xl` 39px. Body line height is 1.6.
 - **Spacing:** a 4px grid: `space-1` (4px) to `space-8` (64px).
 - **Radii:** `radius-sm` 8, `md` 12, `lg` 16, `xl` 24, `pill` 999. `--qp-radius` is the current pathway's card radius.
-- **Elevation:** flat, `shadow-1` (resting cards), `shadow-2` (raised cards and headers), `shadow-3` (sticky bars). In
-  dark mode, lighter surfaces show depth, so the shadows are faint.
+- **Elevation:** none. The look is flat: cards are set apart by mist borders, and the `shadow-*` tokens are `none`.
 - **Motion:** `duration-fast` 150ms, `base` 220ms, `slow` 300ms, `celebrate` 600ms, with `ease-out`. Every animation
   stops under `prefers-reduced-motion`.
 
@@ -75,7 +75,7 @@ headers and pills. Rounder corners suit younger learners:
 
 | Component | Call | When |
 |---|---|---|
-| Page header | `page_header(title, subtitle)` | The top of every course page. It's tinted with the pathway accent. |
+| Page header | `page_header(title, subtitle)` | The top of every course page: a solid indigo band with a cornflower stripe. |
 | Card | `card(title, text, icon=, tags=, meta=)` | A self-contained item such as a lesson suggestion or a strategy. |
 | Pill | `pill_html(text)` | Tags inside other markup: lesson id, track, level. |
 | Feedback | `feedback(kind, message, title=)` | Responding to something the learner just did. It has an icon, a spoken label ("Correct:", "Not quite:") and `role="status"`, so it never relies on color alone. For system messages, use Streamlit's `st.info`/`st.warning`, which share the same colors. |

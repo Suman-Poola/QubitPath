@@ -25,10 +25,18 @@ from ui.activities import activity_done, render_activity
 from ui.components import feedback, page_header, progress_ring
 from ui.home import continue_target, render_continue, render_path
 from ui.lab import BALANCED_HELP, PREDICTIONS, expected_prediction, ry_probability_of_one
-from ui.landing_sections import render_about_section, render_footer, render_get_started_section
+from ui.landing_sections import (
+    render_about_section,
+    render_footer,
+    render_get_started_section,
+    render_hero,
+    render_section_dots,
+    section_heading,
+)
 from ui.lesson_player import lesson_progress, open_lesson, render_player
 from ui.navigation import OPEN_KEY, PAGE_SLUGS, lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
 from ui.rewards import AWARDED_KEY, COIN_XP, LAB_XP, LESSON_XP, QUIZ_XP, award_once, complete_if_mastered, complete_mastered
+from ui.safety import as_plain_text, spreadsheet_safe
 from ui.storage import reset_progress, restore_progress, save_progress, storage_available
 from ui.theme import apply_theme
 from ui.walkthroughs import render_walkthrough, walkthrough_done
@@ -133,17 +141,6 @@ if st.query_params.get("dev") == "components":
 
     render_showcase(LEVELS)
     st.stop()
-
-
-def orbit_mark() -> str:
-    return (
-        '<div class="qp-orbit-wrap" aria-hidden="true"><svg viewBox="0 0 220 220" class="qp-orbit-svg">'
-        '<circle cx="110" cy="110" r="92" class="qp-orbit-ring qp-ring-a"/>'
-        '<circle cx="110" cy="110" r="92" class="qp-orbit-ring qp-ring-b"/>'
-        '<circle cx="110" cy="110" r="6" class="qp-orbit-core"/>'
-        '<g class="qp-orbit-spin"><line x1="110" y1="110" x2="110" y2="18" class="qp-orbit-axis"/>'
-        '<circle cx="110" cy="18" r="9" class="qp-orbit-tip"/></g></svg></div>'
-    )
 
 
 # ============================================================================
@@ -543,6 +540,11 @@ NO_MATCH = {
     "Erudite": "No concept in the built-in knowledge base matches that question.",
 }
 
+# Limits on what a learner can type, so one oversized paste can't slow the server down for everyone.
+MAX_QUESTION_CHARS = 500
+MAX_CHAT_MESSAGES = 40  # oldest messages are dropped after this; the welcome message always stays
+MAX_NAME_CHARS = 60  # the saved-settings check below allows the same length
+
 
 def professor_answer(question: str, learner_level: str, strategy: str) -> str:
     vectorizer, matrix = build_retriever()
@@ -638,7 +640,7 @@ def score_quiz(items: list[dict[str, Any]], selected: list[str]) -> tuple[int, l
 # walkthrough/activity flags, and these sidebar settings, each with the check a restored value must pass.
 # Professor Qubit's chat and the teaching-strategy bandit stay per-visit (docs/decisions.md, D3).
 SAVED_SETTINGS = {
-    "learner_name": lambda v: isinstance(v, str) and 0 < len(v) <= 60,
+    "learner_name": lambda v: isinstance(v, str) and 0 < len(v) <= MAX_NAME_CHARS,
     "learner_level_select": lambda v: v in LEVELS,
     "weekly_hours": lambda v: isinstance(v, (int, float)) and 1.0 <= v <= 12.0,
     "math_comfort": lambda v: isinstance(v, int) and 1 <= v <= 5,
@@ -675,7 +677,8 @@ if current_page != "Welcome":
         st.markdown(f'<p class="qp-sidebar-title">\u269B\uFE0F {APP_TITLE}</p>', unsafe_allow_html=True)
         st.caption("Adaptive quantum-computing education prototype")
         # persist_state keeps these settings while the landing page (which has no sidebar) is showing.
-        learner_name = st.text_input("Learner display name", value="Quantum Explorer", key="learner_name", persist_state="session")
+        learner_name = st.text_input("Learner display name", value="Quantum Explorer", key="learner_name", persist_state="session",
+                                     max_chars=MAX_NAME_CHARS)
         learner_level = st.selectbox("Current pathway", LEVELS, key="learner_level_select", persist_state="session")
         weekly_hours = st.slider("Planned study hours per week", 1.0, 12.0, 4.0, 0.5, key="weekly_hours", persist_state="session")
         math_comfort = st.slider("Math comfort", 1, 5, 3, help="1 = developing; 5 = very comfortable", key="math_comfort",
@@ -743,15 +746,9 @@ if page != "Welcome":
 # ============================================================================
 
 if page == "Welcome":
-    st.markdown(
-        '<div class="qp-hero"><p class="qp-wordmark">\u269B Ancillia</p>'
-        "<h1>Quantum computing,<br>explained at your speed.</h1>"
-        '<p class="qp-hero-sub">Lessons, a real Qiskit lab, quizzes, and an AI guide that adapts to how '
-        "you learn \u2014 for explorers from third grade through senior year.</p></div>",
-        unsafe_allow_html=True,
-    )
-    st.markdown(orbit_mark(), unsafe_allow_html=True)
-    st.markdown('<p class="qp-choose-label" style="text-align:center;">Choose your path</p>', unsafe_allow_html=True)
+    render_hero()
+    render_section_dots()
+    section_heading("qp-paths", "Choose your path")
 
     cols = st.columns(3)
     button_keys = {"Elementary": "pick_elementary", "Proficient": "pick_proficient", "Erudite": "pick_erudite"}
@@ -759,18 +756,18 @@ if page == "Welcome":
         meta = LEVEL_META[level]
         with col:
             st.markdown(
-                f'<div class="qp-pathcard"><span class="qp-path-icon">{meta["icon"]}</span>'
+                f'<div class="qp-pathcard qp-band-{level.lower()}"><span class="qp-path-icon">{meta["icon"]}</span>'
                 f'<h3>{level}</h3><p class="qp-path-age">{meta["age_range"]}</p>'
                 f'<p>{meta["blurb"]}</p></div>',
                 unsafe_allow_html=True,
             )
-            if st.button(f"Start {level}", key=button_keys[level], width="stretch"):
+            if st.button(f"Start {level}", key=button_keys[level], type="primary", width="stretch"):
                 go_to(level)
 
     render_about_section(LEVELS, CURRICULUM)
 
     st.markdown("<div style='height:2.4rem'></div>", unsafe_allow_html=True)
-    st.markdown("### How Ancillia works")
+    section_heading("qp-how", f"How {APP_TITLE} works")
     how = [
         ("\U0001F4D8", "Guided lessons", "Step-by-step walkthroughs and a hands-on activity in every lesson. Finish both to complete the lesson and earn XP."),
         ("\U0001F3AE", "Quizzes & games", "Check what you've learned with quick quizzes and mini-games, with the reason behind every answer."),
@@ -932,7 +929,8 @@ elif page == "Live Tutoring":
         platform = c2.selectbox("Meeting platform", ["Zoom", "Microsoft Teams", "Google Meet"])
         session_date = c1.date_input("Preferred date", value=today + timedelta(days=2), min_value=today)
         session_time = c2.time_input("Preferred time", value=datetime.strptime("18:00", "%H:%M").time())
-        topic = st.text_area("Topic or question you want help with", placeholder="Example: I understand H and CNOT separately, but I need help interpreting Bell-state measurement results.")
+        topic = st.text_area("Topic or question you want help with", placeholder="Example: I understand H and CNOT separately, but I need help interpreting Bell-state measurement results.",
+                             max_chars=1000)
         submitted = st.form_submit_button("Book demo session", width="stretch")
     if submitted:
         booking = {
@@ -1119,13 +1117,17 @@ elif page == "AI Professor":
 
     for message in st.session_state.chat_history:
         with st.chat_message(message["role"]):
-            st.markdown(message["content"])
+            st.markdown(as_plain_text(message["content"]) if message["role"] == "user" else message["content"])
 
-    prompt = st.chat_input("Ask Professor Qubit a question\u2026")
+    prompt = st.chat_input("Ask Professor Qubit a question\u2026", max_chars=MAX_QUESTION_CHARS)
     if prompt:
-        st.session_state.chat_history.append({"role": "user", "content": prompt})
+        prompt = prompt[:MAX_QUESTION_CHARS]  # max_chars limits typing; this also covers a hand-made request
+        history = st.session_state.chat_history
+        history.append({"role": "user", "content": prompt})
         answer = professor_answer(prompt, learner_level, st.session_state.current_strategy)
-        st.session_state.chat_history.append({"role": "assistant", "content": answer})
+        history.append({"role": "assistant", "content": answer})
+        if len(history) > MAX_CHAT_MESSAGES:
+            del history[1 : len(history) - MAX_CHAT_MESSAGES + 1]
         st.rerun()
 
     if len(st.session_state.chat_history) > 1:
@@ -1224,7 +1226,8 @@ elif page == "Analytics":
     }
     r1, r2 = st.columns(2)
     r1.download_button("Download learner report (JSON)", json.dumps(report, indent=2), file_name="ancillia_learner_report.json", mime="application/json", width="stretch")
-    csv_report = pd.DataFrame([report | {"lessons_completed": ",".join(report["lessons_completed"])}]).to_csv(index=False)
+    csv_row = report | {"lessons_completed": ",".join(report["lessons_completed"])}
+    csv_report = pd.DataFrame([{k: spreadsheet_safe(v) for k, v in csv_row.items()}]).to_csv(index=False)
     r2.download_button("Download learner report (CSV)", csv_report, file_name="ancillia_learner_report.csv", mime="text/csv", width="stretch")
 
 else:  # Responsible AI
