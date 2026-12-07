@@ -1,31 +1,34 @@
 # Python packages Render installs for app.py (render.yaml).
-# Last tested locally with: streamlit 1.68.0, qiskit 2.5.0, pylatexenc 2.11,
-# scikit-learn 1.9.0, plotly 6.9.0, matplotlib 3.11.0, pandas 3.0.3, numpy 2.5.1.
+# Every version is pinned to the one the tests last passed with, so a rebuild on Render installs exactly what was
+# tested (D31). To upgrade, change a pin here, reinstall, run the tests, and check ?dev=components and the
+# screenshot run (tools/ux_snapshots.py): the styling relies on Streamlit internals that can change in any release.
 
-# 1.60+ is required: the app uses width="stretch" on buttons/charts/tables
-# and st.tabs(default=...). [auth] adds sign-in (st.login): Authlib and httpx.
-streamlit[auth]>=1.60,<2
+# The app uses width="stretch" on buttons/charts/tables and st.tabs(default=...).
+# [auth] adds sign-in (st.login): Authlib and httpx, pinned below too.
+streamlit[auth]==1.68.0
+authlib==1.9.11
+httpx==0.28.1
 
 # Quantum Lab: circuits + statevector simulation.
-qiskit>=2.0,<3
+qiskit==2.5.0
 # Needed by qiskit's circuit.draw(output="mpl"); without it the
 # Proficient/Erudite Quantum Lab pages crash.
-pylatexenc>=2.10
+pylatexenc==2.11
 
 # AI components (progress forecast, support-risk model, retrieval tutor).
-scikit-learn>=1.4,<2
+scikit-learn==1.9.0
 # COBYLA optimizer for the VQE and QAOA lesson experiments (imported directly,
-# so don't rely on scikit-learn pulling it in). 1.11+ for COBYLA bounds.
-scipy>=1.11,<2
+# so don't rely on scikit-learn pulling it in). Needs 1.11+ for COBYLA bounds.
+scipy==1.18.0
 
 # Charts.
-plotly>=5.20,<7
-matplotlib>=3.8,<4
+plotly==6.9.0
+matplotlib==3.11.0
 
-pandas>=2.1,<4
-numpy>=1.26,<3
+pandas==3.0.3
+numpy==2.5.1
 
 # Security floors for packages the ones above pull in. Each fixes known vulnerabilities in older releases
-# (found with pip-audit). pillow 13 needs a newer Streamlit than 1.60, which pip picks automatically.
-pillow>=13.0
-urllib3>=2.8
+# (found with pip-audit).
+pillow==13.0.0
+urllib3==2.8.0
