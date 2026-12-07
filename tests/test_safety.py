@@ -42,9 +42,26 @@ class TestServerConfig(unittest.TestCase):
         config = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
         self.assertTrue(config["server"]["enableXsrfProtection"])
         self.assertTrue(config["server"]["enableCORS"])
-        self.assertFalse(config["server"]["enableStaticServing"])
         self.assertEqual(config["client"]["showErrorDetails"], "none")
         self.assertFalse(config["browser"]["gatherUsageStats"])
+
+    def test_static_folder_serves_only_fonts(self):
+        # enableStaticServing publishes everything in static/, so nothing but fonts and their licences may go there.
+        files = [p for p in (ROOT / "static").rglob("*") if p.is_file()]
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(path=path.name):
+                self.assertEqual(path.parent, ROOT / "static" / "fonts")
+                self.assertIn(path.suffix, {".woff2", ".txt"})
+
+    def test_fonts_load_from_this_site(self):
+        # Learners' browsers must not contact Google Fonts or any other outside server for the theme.
+        text = (ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+        self.assertNotIn("http", text.split("[theme]", 1)[1])
+        for face in tomllib.loads(text)["theme"]["fontFaces"]:
+            with self.subTest(url=face["url"]):
+                self.assertTrue(face["url"].startswith("app/static/fonts/"))
+                self.assertTrue((ROOT / face["url"].removeprefix("app/")).is_file())
 
 
 class TestProfessorChat(unittest.TestCase):

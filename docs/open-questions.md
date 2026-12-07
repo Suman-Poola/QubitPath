@@ -81,10 +81,12 @@ Google, which some EU regulators treat as a privacy problem, and Ancillia's lear
 download the three open-source (OFL) families from Google Fonts' GitHub repository (about 300 KB, only the weights
 used) into `static/fonts/` and serve them from the app itself. This needs your OK because it downloads files into the
 repository.
+Yes (in chat, 2026-12-06). See D31.
 
 **Q11. Pin Streamlit to 1.60.x?** The styling and the browser bridge rely on Streamlit internals (`data-testid`,
 `.st-key-*`, `components.v2`), which can change in any release. *Recommend: yes.* Change `requirements.txt` to
 `streamlit>=1.60,<1.61`, and upgrade on purpose after checking `?dev=components` and the screenshot run.
+Yes, pinning every package to the tested version (in chat, 2026-12-06). See D31.
 
 **Q12. Professor Qubit's live-session text (D11).** The tutor still offers "Tutor session" wording that points to live
 sessions, which are hidden. *Recommend: leave it until the GPT integration, and reword it then.* Or may I change that
@@ -94,7 +96,7 @@ one string now?
 
 # Open questions for Checkpoint 3
 
-Q10–Q12 above are still open. My recommendation comes first.
+Q12 above is still open. My recommendation comes first.
 
 **Q13. Retire the inline lesson on the Guided Lessons page?** Each lesson now opens in the focus-mode player, and the old
 inline walkthrough and activity still sit below the new button (D19). *Recommend: yes, once you've tried the player.*

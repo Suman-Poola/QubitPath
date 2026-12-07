@@ -173,3 +173,12 @@ Suman chose Render: a Python web service deployed from the GitHub repo, with anc
 Cloudflare. It needs at least 1 GB of memory (the app peaks around 300 MB with one visitor). The first launch is
 guests-only: no secrets file on Render, so there's no Sign in button until accounts save progress and parent consent
 is in place. Settings are in README.md.
+
+### D31. Fonts served by Ancillia, package versions pinned (2026-12-06)
+Before launch Suman agreed to Q10 and Q11. The three fonts (IBM Plex Sans, Rajdhani, IBM Plex Mono) now come from
+`static/fonts/` instead of Google Fonts, so learners' browsers contact no one but ancillia.org. They are Fontsource's
+woff2 files of the same OFL fonts: Latin and Latin Extended for each family and Greek for Plex Sans, 320 KB with the
+licences. `enableStaticServing` is on to serve them; `tests/test_safety.py` checks that `static/` holds only fonts and
+licences and that the theme names no outside URL. Every package in `requirements.txt` is pinned to the version the
+tests passed with, so a Render rebuild can't pick up an untested Streamlit (a fresh install would already have taken
+newer qiskit and pandas). Upgrades happen on purpose, after the tests and the screenshot run.
