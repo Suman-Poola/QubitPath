@@ -137,6 +137,15 @@ class TestWebContent(unittest.TestCase):
                 expected = json.dumps(export_web.plain(export_web.content()[name]), ensure_ascii=False, indent=1)
                 self.assertIn(f"export const {name} = {expected};", text)
 
+    def test_web_wording_still_applies(self):
+        """Each phrase export_web.py rewords for the browser is still in the Python content (else it went stale)."""
+        import export_web
+        from ui.activity_content import ACTIVITIES
+        raw = json.dumps(export_web.plain({"w": WALKTHROUGHS, "a": ACTIVITIES}), ensure_ascii=False)
+        for old, _ in export_web.WEB_WORDING:
+            with self.subTest(phrase=old):
+                self.assertIn(old, raw)
+
 
 if __name__ == "__main__":
     unittest.main()

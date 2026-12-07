@@ -182,3 +182,11 @@ licences. `enableStaticServing` is on to serve them; `tests/test_safety.py` chec
 licences and that the theme names no outside URL. Every package in `requirements.txt` is pinned to the version the
 tests passed with, so a Render rebuild can't pick up an untested Streamlit (a fresh install would already have taken
 newer qiskit and pandas). Upgrades happen on purpose, after the tests and the screenshot run.
+
+### D32. A static JavaScript version for Cloudflare Pages (2026-12-06)
+Suman asked whether Ancillia could run on Cloudflare directly. Streamlit needs a Python server, so `web/` rebuilds the
+site as plain HTML, CSS and JavaScript modules with no build step, hosted free on Cloudflare Pages. The lesson content
+isn't copied by hand: `tools/export_web.py` exports it from the Python app. Qiskit is replaced by a small statevector
+simulator (`web/js/quantum.js`) that tests/test_web.py checks against Qiskit, and SciPy's COBYLA by Nelder–Mead. The
+AI parts are left out until their future is decided with the mentor (Q2), so the site's copy no longer promises
+Professor Qubit. Fonts, KaTeX and marked are served from the site itself. The Python app stays the reference.

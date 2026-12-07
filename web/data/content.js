@@ -714,7 +714,7 @@ export const WALKTHROUGHS = {
     "api-h",
     "boqi-quantum"
    ],
-   "checked": "Results come from Qiskit's simulator each time you press Run.",
+   "checked": "Results come from the simulator in your browser (tested against Qiskit) each time you press Run.",
    "try": {
     "kind": "circuit",
     "qubits": 1,
@@ -815,7 +815,7 @@ export const WALKTHROUGHS = {
    "sources": [
     "boqi-limitations"
    ],
-   "checked": "Every recipe is run on Qiskit's simulator; the Maybe → Maybe result is 0 every time.",
+   "checked": "Every recipe is run on the simulator in your browser; the Maybe → Maybe result is 0 every time.",
    "try": {
     "kind": "circuit",
     "qubits": 1,
@@ -880,7 +880,7 @@ export const WALKTHROUGHS = {
     "boqi-multi-quantum",
     "qiskit-hello"
    ],
-   "checked": "Results come from Qiskit's simulator each time you press Run: only 00 and 11 appear.",
+   "checked": "Results come from the simulator in your browser (tested against Qiskit) each time you press Run: only 00 and 11 appear.",
    "try": {
     "kind": "circuit",
     "qubits": 2,
@@ -1049,7 +1049,7 @@ export const WALKTHROUGHS = {
    "sources": [
     "api-sampler"
    ],
-   "checked": "Both sets of runs are sampled live on Qiskit's simulator.",
+   "checked": "Both sets of runs are sampled live on the simulator in your browser.",
    "try": {
     "kind": "widget",
     "name": "shot_spread"
@@ -1164,7 +1164,7 @@ export const WALKTHROUGHS = {
   },
   {
    "title": "The same circuit in Qiskit code",
-   "body": "Here is the Qiskit code for the H-gate circuit. It builds a `QuantumCircuit`, adds the gate and a measurement, and samples it with Qiskit's `StatevectorSampler`. Pressing Run below runs exactly this program.",
+   "body": "Here is the Qiskit code for the H-gate circuit. It builds a `QuantumCircuit`, adds the gate and a measurement, and samples it with Qiskit's `StatevectorSampler`. Pressing Run below simulates this program in your browser.",
    "sources": [
     "qiskit-hello",
     "api-sampler"
@@ -1880,7 +1880,7 @@ export const WALKTHROUGHS = {
     "boqi-eia",
     "gfqi-convex"
    ],
-   "checked": "Both cases are computed exactly with Qiskit's DensityMatrix class.",
+   "checked": "Both cases are computed exactly in your browser.",
    "try": {
     "kind": "widget",
     "name": "correlation_vs_entanglement"
@@ -1933,7 +1933,7 @@ export const WALKTHROUGHS = {
    "sources": [
     "boqi-teleport"
    ],
-   "checked": "Fidelity is computed with Qiskit's quantum_info module for the state you choose.",
+   "checked": "Fidelity is computed in your browser for the state you choose.",
    "try": {
     "kind": "widget",
     "name": "teleport"
@@ -2076,7 +2076,7 @@ export const WALKTHROUGHS = {
     "gfqi-channels",
     "api-densitymatrix"
    ],
-   "checked": "Every matrix, purity and probability is computed with Qiskit's DensityMatrix.",
+   "checked": "Every matrix, purity and probability is computed in your browser.",
    "try": {
     "kind": "widget",
     "name": "noise"
@@ -2250,7 +2250,7 @@ export const WALKTHROUGHS = {
    "sources": [
     "qec-repetition"
    ],
-   "checked": "Simulated with Qiskit; the tests check every syndrome against the course's table.",
+   "checked": "Simulated in your browser; the Python app's tests check every syndrome against the course's table.",
    "try": {
     "kind": "widget",
     "name": "repetition_code"
@@ -2950,7 +2950,7 @@ export const ACTIVITIES = {
     "kind": "widget",
     "name": "noise_detective",
     "title": "What does the noise erase?",
-    "prompt": "For each case, look at the ideal density matrix and predict what the channel does. A correct answer reveals the noisy matrix, computed with Qiskit's DensityMatrix."
+    "prompt": "For each case, look at the ideal density matrix and predict what the channel does. A correct answer reveals the noisy matrix, computed in your browser."
    }
   ]
  },

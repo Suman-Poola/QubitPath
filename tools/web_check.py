@@ -29,8 +29,28 @@ from playwright.sync_api import sync_playwright
 WEB = Path(__file__).resolve().parent.parent / "web"
 
 
+def site_headers() -> list[tuple[str, str]]:
+    """The headers web/_headers gives every page on Cloudflare (its "/*" block), so local checks see the same CSP."""
+    out, in_block = [], False
+    for line in (WEB / "_headers").read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line[0].isspace():
+            in_block = line.strip() == "/*"
+        elif in_block and ":" in line:
+            name, value = line.strip().split(":", 1)
+            out.append((name.strip(), value.strip()))
+    return out
+
+
 class _Quiet(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".woff2": "font/woff2"}
+    headers_for_site = site_headers()
+
+    def end_headers(self):
+        for name, value in self.headers_for_site:
+            self.send_header(name, value)
+        super().end_headers()
 
     def log_message(self, *args):
         pass
@@ -45,6 +65,36 @@ def serve() -> tuple[http.server.ThreadingHTTPServer, int]:
     return server, port
 
 
+# Uses each control inside <main> once, in document order, re-querying as the page changes. Buttons go last so
+# choices are made before "Run" or "Check". Returns how many controls it used.
+POKE_JS = """async () => {
+  const main = document.querySelector('#qp-main');
+  const pause = () => new Promise(r => setTimeout(r, 30));
+  const seen = new WeakSet();
+  let used = 0;
+  const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
+  for (const sel of ['input[type=radio]', 'input[type=checkbox]', 'select', 'input[type=range]',
+                     'input[type=text], input[type=number], textarea', 'button']) {
+    for (let round = 0; round < 3; round++) {
+      const els = [...main.querySelectorAll(sel)].filter(e => !seen.has(e) && !e.disabled && e.offsetParent !== null);
+      if (!els.length) break;
+      for (const el of els.slice(0, 80)) {
+        seen.add(el);
+        if (!el.isConnected) continue;
+        used++;
+        if (el.type === 'radio' || el.type === 'checkbox') el.click();
+        else if (el.tagName === 'SELECT') { for (const o of [...el.options].slice(1)) { el.value = o.value; fire(el, 'change'); await pause(); } }
+        else if (el.type === 'range') { for (const v of [el.min, el.max, (Number(el.min) + Number(el.max)) / 2]) { el.value = v; fire(el, 'input'); fire(el, 'change'); } }
+        else if (el.tagName === 'BUTTON') { if (!/dashboard|reset|start over/i.test(el.textContent)) el.click(); }
+        else { el.value = el.type === 'number' ? '0.5' : '1'; fire(el, 'input'); fire(el, 'change'); }
+        await pause();
+      }
+    }
+  }
+  return used;
+}"""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("routes", nargs="+", help='routes without "#/", e.g. landing, home, dev/walk/grover')
@@ -56,6 +106,8 @@ def main() -> int:
     ap.add_argument("--width", type=int, default=1280)
     ap.add_argument("--height", type=int, default=900)
     ap.add_argument("--wait", type=int, default=600, help="ms to wait after load (animations, async renders)")
+    ap.add_argument("--poke", action="store_true", help="use every control once (radios, selects, sliders, inputs, "
+                    "then buttons) and report errors it causes; links are left alone")
     args = ap.parse_args()
 
     server, port = serve()
@@ -82,6 +134,9 @@ def main() -> int:
                     page.wait_for_timeout(400)
                 except Exception as e:  # noqa: BLE001
                     issues.append(f"click {sel!r} failed: {str(e).splitlines()[0]}")
+            if args.poke:
+                print(f"   poked {page.evaluate(POKE_JS)} controls")
+                page.wait_for_timeout(1500)
             print(f"== {route}: {len(issues)} issue(s)")
             for i in issues:
                 print("  ", i)

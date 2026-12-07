@@ -153,10 +153,10 @@ export function progressRing(fraction, label, size = 72) {
 // Form controls (labelled, keyboard-friendly)
 // ---------------------------------------------------------------------------
 
-// A group of radio buttons. options: strings, or {label, value}. Labels are Markdown.
-// onChange(value, index). Returns the <fieldset>; its .value / .index give the current choice.
+// A group of radio buttons. options: plain values (each is its own label and value) or {label, value}. Labels are
+// Markdown. onChange(value, index). Returns the <fieldset>; its .value / .index give the current choice.
 export function radioGroup({ legend, options, onChange, value = null, horizontal = false, name = uniqueId("radio") }) {
-  const opts = options.map((o, k) => (typeof o === "object" && o !== null && "label" in o ? o : { label: String(o), value: k }));
+  const opts = options.map((o) => (typeof o === "object" && o !== null && "label" in o ? o : { label: String(o), value: o }));
   const fs = h("fieldset", { class: `qp-radio${horizontal ? " qp-radio-row" : ""}` },
     legend ? h("legend", {}, md(legend, { tag: "span", inline: true })) : null);
   fs.value = value;

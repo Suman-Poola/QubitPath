@@ -39,3 +39,19 @@ learns as a guest; add one only when accounts are ready (D29).
    **SSL/TLS** to **Full (strict)**; "Flexible" makes an endless redirect loop. Streamlit needs WebSockets, which
    Cloudflare allows by default (**Network > WebSockets**).
 4. Check `https://ancillia.org/_stcore/health` returns `ok`, then open the site and run through one lesson.
+
+## The JavaScript site (Cloudflare Pages)
+
+`web/` is a second version of Ancillia that runs entirely in the browser, so it can be hosted for free on Cloudflare
+Pages with no server (D32). It has the landing page, lessons, activities, lab, quizzes and the grown-ups page; it
+leaves out the AI parts (Professor Qubit, forecasts, Analytics) and sign-in for now. Progress is saved in the
+learner's browser.
+
+- **Content comes from the Python app.** After changing lessons, quizzes or landing copy in Python, run
+  `python tools/export_web.py` to regenerate `web/data/content.js` (tests/test_web.py fails until you do).
+- **Try it locally:** `python -m http.server -d web 8000`, then open http://localhost:8000.
+- **Check pages:** `python tools/web_check.py landing lessons lesson/EL1 --level Elementary` reports JavaScript
+  errors and failed requests; `dev/widgets` shows every interactive widget with its real content.
+- **Deploy:** in Cloudflare, **Workers & Pages > Create > Pages > Connect to Git**, pick this repo, leave the build
+  command empty and set the **build output directory** to `web`. Then add `ancillia.org` under **Custom domains**.
+  `web/_headers` sets the security headers (only ancillia.org itself may supply scripts, styles and fonts).

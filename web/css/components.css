@@ -17,7 +17,6 @@ h1, h2, h3, h4, .qp-display { font-family: var(--qp-font-display); letter-spacin
   color: var(--qp-accent-text); font-weight: 600; font-size: var(--qp-text-xs); margin-right: .3rem;
 }
 .qp-card h3 { margin-top: 0; }
-:is(.qp-card { display: none; }
 .qp-card p { color: var(--qp-text-soft); }
 .qp-card-tags { margin-bottom: var(--qp-space-2); }
 .qp-sr-only {

@@ -1,1 +1,28 @@
-/* widgets-ab styles */
+/* widgets-ab styles: teleport_flow, grover_trace, noise_detective, vqe_failure_lab, maxcut_builder, break_the_code */
+.qpab-figure { margin: 0 0 var(--qp-space-3); }
+.qpab-figure figcaption { font-weight: 600; margin-bottom: 4px; }
+.qpab-figure svg { display: block; max-width: 100%; height: auto; }
+.qpab-flow svg { max-height: 300px; }
+.qpab-graph { text-align: center; }
+.qpab-graph svg { margin: 0 auto; }
+.qpab-selects { display: grid; gap: var(--qp-space-3); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.qpab-selects .qp-field select { max-width: 100%; }
+.qpab-node { fill: var(--qp-surface); stroke: var(--qp-border-strong); stroke-width: 2; }
+.qpab-node-text { fill: var(--qp-text); font: 600 14px var(--qp-font-sans, sans-serif); }
+.qpab-flow-text { font: 600 14px var(--qp-font-sans, sans-serif); }
+.qpab-flow-sub { font: 13px var(--qp-font-sans, sans-serif); fill: var(--qp-text-soft); }
+.qpab-grid { stroke: var(--qp-border); stroke-width: 1; opacity: .6; }
+.qpab-tick { text-anchor: end; }
+.qpab-average { stroke: var(--qp-text-soft); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.qpab-average-text { fill: var(--qp-text-soft); font: 12px var(--qp-font-mono, monospace); }
+.qpab-log { list-style: none; margin: 0 0 var(--qp-space-3); padding: 0; display: grid; gap: 4px; }
+.qpab-legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--qp-space-4); margin: 0 0 var(--qp-space-3); padding: 0; }
+.qpab-note { font-size: var(--qp-text-sm); color: var(--qp-text-soft); margin: -4px 0 var(--qp-space-3); }
+.qpab-table-wrap { overflow-x: auto; margin: 0 0 var(--qp-space-3); }
+.qpab-edges { border: 0; padding: 0; margin: 0 0 var(--qp-space-3); display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.qpab-edges legend { grid-column: 1 / -1; font-weight: 600; margin-bottom: 4px; padding: 0; }
+.qpab-edges .qp-radio-option { margin: 0; align-items: center; }
+.qpab-edges .qp-radio-option input { margin-top: 0; }
+.qpab-predict input { max-width: 8em; }
+.qpab-result { outline-offset: 4px; }
+.qpab-builder .qp-btn, .qpab-builder + .qp-btn { max-width: 100%; white-space: normal; }

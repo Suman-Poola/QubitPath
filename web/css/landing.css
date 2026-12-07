@@ -1,1 +1,19 @@
-/* landing styles */
+/* Landing page: what the Streamlit theme did with columns and the page padding. */
+.qp-main.qp-full .qp-cine { margin: 0; }
+.qp-landing { max-width: 76rem; margin: 0 auto; padding: 0 clamp(1rem, 5vw, 3rem) 2rem; }
+.qp-landing-cols { display: grid; gap: var(--qp-space-4); grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+.qp-landing-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.qp-landing-col { display: flex; flex-direction: column; gap: var(--qp-space-3); }
+.qp-landing-col .qp-pathcard { flex: 1; }
+.qp-block { width: 100%; }
+.qp-landing-sub { margin: 2.4rem 0 1rem; }
+.qp-landing-links { margin-top: 1.2rem; }
+.qp-landing-links .qp-btn { flex: 1 1 14rem; text-align: center; text-decoration: none; }
+.qp-about { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; align-items: center; }
+button.qp-ring-cta { cursor: pointer; }
+@media (max-width: 760px) {
+  .qp-landing-cols, .qp-landing-cols-4, .qp-about { grid-template-columns: 1fr; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .qp-landing-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,1 +1,11 @@
-/* widgets-wa styles */
+/* widgets-wa styles (walkthrough widgets, group A) */
+.qp-wa-switches { display: flex; flex-wrap: wrap; gap: var(--qp-space-4); margin-bottom: var(--qp-space-3); }
+.qp-wa-switch { display: flex; flex-direction: column; align-items: center; gap: var(--qp-space-2); min-width: 90px; }
+.qp-wa-toggle { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.qp-wa-toggle input { width: 22px; height: 22px; accent-color: var(--qp-primary); }
+.qp-wa-bulb { font-size: 2rem; text-align: center; }
+.qp-wa-result { margin: var(--qp-space-3) 0; overflow-wrap: anywhere; }
+.qp-wa-scroll { overflow-x: auto; margin: var(--qp-space-3) 0; }
+.qp-wa-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--qp-space-3); }
+.qp-wa-caption { font-weight: 600; margin: 0 0 var(--qp-space-2); }
+.qp-wa-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--qp-space-4); }

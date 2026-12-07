@@ -72,6 +72,32 @@ def plain(value: Any) -> Any:
     raise TypeError(f"can't export {type(value).__name__}: {value!r}")
 
 
+# Lesson notes that say Qiskit computes a result are true in the Python app. In the browser the same results come
+# from web/js/quantum.js (tested against Qiskit in tests/test_web.py), so the site says that instead.
+WEB_WORDING = [
+    ("Results come from Qiskit's simulator each time you press Run",
+     "Results come from the simulator in your browser (tested against Qiskit) each time you press Run"),
+    ("Every recipe is run on Qiskit's simulator", "Every recipe is run on the simulator in your browser"),
+    ("sampled live on Qiskit's simulator", "sampled live on the simulator in your browser"),
+    ("computed exactly with Qiskit's DensityMatrix class", "computed exactly in your browser"),
+    ("computed with Qiskit's DensityMatrix", "computed in your browser"),
+    ("Fidelity is computed with Qiskit's quantum_info module", "Fidelity is computed in your browser"),
+    ("Simulated with Qiskit; the tests check", "Simulated in your browser; the Python app's tests check"),
+    ("Pressing Run below runs exactly this program.", "Pressing Run below simulates this program in your browser."),
+]
+
+
+def web_wording(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: web_wording(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [web_wording(v) for v in value]
+    if isinstance(value, str):
+        for old, new in WEB_WORDING:
+            value = value.replace(old, new)
+    return value
+
+
 def content() -> dict[str, Any]:
     return {
         "APP_TITLE": app.APP_TITLE,
@@ -82,8 +108,8 @@ def content() -> dict[str, Any]:
         "CURRICULUM": app.CURRICULUM,
         "ERUDITE_TRACKS": app.ERUDITE_TRACKS,
         "QUIZZES": app.QUIZZES,
-        "WALKTHROUGHS": WALKTHROUGHS,
-        "ACTIVITIES": ACTIVITIES,
+        "WALKTHROUGHS": web_wording(WALKTHROUGHS),
+        "ACTIVITIES": web_wording(ACTIVITIES),
         "SOURCES": {k: {"title": t, "url": u} for k, (t, u) in SOURCES.items()},
         "XP": {"lesson": rewards.LESSON_XP, "activity": rewards.ACTIVITY_XP, "quiz": rewards.QUIZ_XP,
                "lab": rewards.LAB_XP, "coin": rewards.COIN_XP},
