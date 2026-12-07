@@ -103,7 +103,7 @@ function pathCard(level, extra, inner) {
 // A pathway card with its button underneath.
 function pathColumn(card, level, label) {
   const btn = h("button", { type: "button", class: "qp-btn qp-btn-primary qp-block" }, label);
-  btn.addEventListener("click", () => startPathway(level));
+  btn.addEventListener("click", () => startPathway(level, "lessons", card));
   return h("div", { class: "qp-landing-col" }, card, btn);
 }
 

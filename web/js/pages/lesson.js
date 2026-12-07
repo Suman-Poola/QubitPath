@@ -7,6 +7,7 @@ import { h, mount, md, button, pill, feedback, progressBar, progressRing, radioG
   codeBlock, countsChart, pct, NUDGE, uniqueId } from "../ui.js";
 import { idealProbabilities, sampleCounts, byOutcome } from "../quantum.js";
 import * as store from "../state.js";
+import { transition } from "../transitions.js";
 import { WALK_WIDGETS, partRenderer } from "../widgets/index.js";
 
 const WRONG_TRIES_BEFORE_ANSWER = 2;
@@ -200,9 +201,10 @@ export function render(root, { rest }) {
     if (pos === nWalk - 1 && to === nWalk) store.finishWalk(id); // moving on from the last walkthrough step finishes it
     if (to < nWalk) store.setWalkStep(id, to);
     checkLesson(before);
+    const kind = to >= pos ? "step-forward" : "step-back";
     pos = to;
     furthest = Math.max(furthest, to);
-    draw(true);
+    transition(() => draw(true), kind);
   }
 
   // ---- questions ---------------------------------------------------------

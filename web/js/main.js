@@ -5,6 +5,7 @@ import { APP_TITLE, LEVELS, LEVEL_META, NAV_LABELS } from "../data/content.js";
 import { h, mount } from "./ui.js";
 import * as store from "./state.js";
 import { startSmoothScroll } from "./smooth-scroll.js";
+import { transition } from "./transitions.js";
 
 const PAGES = {
   "": () => import("./pages/landing.js"),
@@ -39,8 +40,13 @@ export function go(path) {
   location.hash = `#/${path}`;
 }
 
-// Choose a pathway (from the landing page) and open its first page.
-export function startPathway(level, page = "lessons") {
+// The next route's transition: {kind, from} (from = an element that grows into the new page's header).
+let next = null;
+
+// Choose a pathway (from the landing page) and open its first page. `from` is the pathway card that was picked.
+export function startPathway(level, page = "lessons", from = null) {
+  next = { kind: "pathway", from };
+  lastLevel = level; // the hashchange below renders the new pathway; don't render it twice
   store.set("level", level);
   go(page);
 }
@@ -68,14 +74,15 @@ function renderTopbar(page) {
 
 let cleanup = null;
 let renderId = 0;
+let firstRender = true;
 
 async function route() {
   const id = ++renderId;
   const { page, rest, query } = parseRoute();
   const load = PAGES[page];
   const root = document.getElementById("qp-main");
-  if (typeof cleanup === "function") cleanup();
-  cleanup = null;
+  const { kind = page === "lesson" ? "lesson" : "page", from = null } = next ?? {};
+  next = null;
 
   // Course pages need a pathway; without one, start on the landing page.
   const level = store.get("level");
@@ -84,25 +91,39 @@ async function route() {
     return;
   }
 
-  document.body.classList.toggle("qp-no-shell", NO_SHELL.has(page));
-  root.classList.toggle("qp-full", NO_SHELL.has(page));
-  document.documentElement.dataset.level = level ?? "";
-  if (!NO_SHELL.has(page)) renderTopbar(page);
+  // Load the page's code first, so the old page stays on screen (and animates out) only while the new one draws.
+  let mod = null, failed = null;
+  try { mod = await load(); } catch (err) { failed = err; }
+  if (id !== renderId) return; // a newer navigation started meanwhile
 
-  try {
-    const mod = await load();
-    if (id !== renderId) return; // a newer navigation started meanwhile
-    mount(root);
-    cleanup = await mod.render(root, { rest, query, level });
-  } catch (err) {
-    console.error(err);
-    mount(root, h("div", { class: "qp-narrow qp-panel" },
-      h("h1", {}, "Something went wrong"),
-      h("p", {}, "This page couldn't load. Try going back to the start."),
-      h("a", { class: "qp-btn qp-btn-primary", href: "#/" }, "Back to the start")));
-  }
-  document.title = page ? `${titleFor(page)} · ${APP_TITLE}` : `${APP_TITLE} | Quantum Learning`;
-  if (page !== "") window.scrollTo({ top: 0, behavior: "instant" }); // a new page starts at the top, without gliding
+  if (from) from.style.viewTransitionName = "qp-pathway";
+  let header = null;
+  const done = transition(async () => {
+    if (typeof cleanup === "function") cleanup();
+    cleanup = null;
+    document.body.classList.toggle("qp-no-shell", NO_SHELL.has(page));
+    root.classList.toggle("qp-full", NO_SHELL.has(page));
+    document.documentElement.dataset.level = level ?? "";
+    if (!NO_SHELL.has(page)) renderTopbar(page);
+    try {
+      if (failed) throw failed;
+      mount(root);
+      cleanup = await mod.render(root, { rest, query, level });
+    } catch (err) {
+      console.error(err);
+      mount(root, h("div", { class: "qp-narrow qp-panel" },
+        h("h1", {}, "Something went wrong"),
+        h("p", {}, "This page couldn't load. Try going back to the start."),
+        h("a", { class: "qp-btn qp-btn-primary", href: "#/" }, "Back to the start")));
+    }
+    document.title = page ? `${titleFor(page)} · ${APP_TITLE}` : `${APP_TITLE} | Quantum Learning`;
+    if (page !== "") window.scrollTo({ top: 0, behavior: "instant" }); // a new page starts at the top, without gliding
+    header = from ? root.querySelector(".qp-pagehead") : null;
+    if (header) header.style.viewTransitionName = "qp-pathway";
+  }, firstRender ? null : kind);
+  firstRender = false;
+  await done;
+  if (header) header.style.viewTransitionName = "";
 }
 
 function titleFor(page) {

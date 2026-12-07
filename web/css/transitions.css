@@ -1,0 +1,52 @@
+/* Page and step transitions (js/transitions.js sets html[data-transition] to the kind while one runs).
+   Pages animate the whole visible screen ("root"), so what moves is exactly what the learner was looking at. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-transition] .qp-topbar { view-transition-name: qp-topbar; }
+  html[data-transition^="step"] .qp-lesson-step { view-transition-name: qp-step; }
+  html[data-transition^="step"] .qp-lesson-top { view-transition-name: qp-lesson-top; }
+
+  /* page: the old screen fades out quickly, the new one fades in */
+  ::view-transition-old(root) { animation: qp-vt-out 180ms ease-in both; }
+  ::view-transition-new(root) { animation: qp-vt-fade 300ms ease-out 60ms both; }
+
+  /* the top bar slides down when it first appears (coming from the landing page) */
+  ::view-transition-new(qp-topbar):only-child { animation: qp-vt-drop 420ms cubic-bezier(.2, .8, .2, 1) 200ms both; }
+  ::view-transition-old(qp-topbar):only-child { animation: qp-vt-out 160ms ease-in both; }
+
+  /* pathway: the chosen card's outline grows into the new page's header as a solid shape, while the landing page
+     falls away behind it; the header's text fades in once it's in place, then the rest of the page */
+  ::view-transition-group(qp-pathway) {
+    animation-duration: 520ms; animation-timing-function: cubic-bezier(.3, .9, .2, 1);
+    background: var(--qp-ink); border-radius: var(--qp-radius, 16px); overflow: clip;
+  }
+  ::view-transition-image-pair(qp-pathway) { isolation: auto; }
+  ::view-transition-old(qp-pathway), ::view-transition-new(qp-pathway) { width: 100%; height: 100%; object-fit: none; object-position: left top; }
+  ::view-transition-old(qp-pathway) { animation: qp-vt-out 140ms ease-in both; }
+  ::view-transition-new(qp-pathway) { animation: qp-vt-fade 260ms ease-out 380ms both; }
+  html[data-transition="pathway"]::view-transition-old(root) { animation: qp-vt-recede 360ms ease-in both; }
+  html[data-transition="pathway"]::view-transition-new(root) { animation: qp-vt-rise 420ms cubic-bezier(.2, .8, .2, 1) 320ms both; }
+
+  /* lesson: opening one, the new screen rises into place */
+  html[data-transition="lesson"]::view-transition-new(root) { animation: qp-vt-rise 360ms cubic-bezier(.2, .8, .2, 1) 60ms both; }
+
+  /* lesson steps slide sideways: forward goes left, back goes right */
+  ::view-transition-old(qp-step) { animation: qp-vt-step-out 140ms ease-in both; }
+  ::view-transition-new(qp-step) { animation: qp-vt-step-in 300ms cubic-bezier(.2, .8, .2, 1) 120ms both; }
+  html[data-transition="step-back"]::view-transition-old(qp-step) { animation-name: qp-vt-step-out-back; }
+  html[data-transition="step-back"]::view-transition-new(qp-step) { animation-name: qp-vt-step-in-back; }
+  ::view-transition-group(qp-step) { animation-duration: 300ms; }
+
+  /* browsers without view transitions: fade the new page in */
+  .qp-enter { animation: qp-vt-fade 240ms ease-out both; }
+}
+
+@keyframes qp-vt-fade { from { opacity: 0; } }
+@keyframes qp-vt-out { to { opacity: 0; } }
+@keyframes qp-vt-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes qp-vt-drop { from { transform: translateY(-100%); } }
+@keyframes qp-vt-recede { to { opacity: 0; transform: scale(.96); } }
+@keyframes qp-vt-step-in { from { opacity: 0; transform: translateX(48px); } }
+@keyframes qp-vt-step-out { to { opacity: 0; transform: translateX(-48px); } }
+@keyframes qp-vt-step-in-back { from { opacity: 0; transform: translateX(-48px); } }
+@keyframes qp-vt-step-out-back { to { opacity: 0; transform: translateX(48px); } }
