@@ -3,7 +3,7 @@
 // maxcut_builder, break_the_code.
 
 import { h, mount, md, mdToHtml, feedback, button, radioGroup, slider, select, escapeXml, circuitDiagram, codeBlock, uniqueId } from "../ui.js";
-import { State, C, Rho, minimize, countsFrom, outcomes } from "../quantum.js";
+import { State, C, Rho, minimize, countsFrom, outcomes, byOutcome } from "../quantum.js";
 
 // Shared: a note at the top when the part was finished on an earlier visit.
 function doneNote(ctx) {
@@ -556,7 +556,7 @@ function maxcutBuilder(el, spec, ctx) {
     const run = button("Optimize γ and β, then sample 1000 shots", () => {
       const [gamma, beta] = optimizeQaoa(edges);
       const counts = countsFrom(qaoaState(gamma, beta, edges).probabilities(), NODES, 1000);
-      const top = Object.keys(counts).reduce((a, b) => (counts[b] > counts[a] ? b : a));
+      const top = byOutcome(counts).map(([k]) => k).reduce((a, b) => (counts[b] > counts[a] ? b : a));
       result = { sig, gamma, beta, counts, top };
       draw();
       root.querySelector(".qpab-result")?.focus();
@@ -564,7 +564,7 @@ function maxcutBuilder(el, spec, ctx) {
 
     if (sampled) {
       const expected = qaoaExpectedCut(sampled.gamma, sampled.beta, edges);
-      const ranked = Object.entries(sampled.counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const ranked = byOutcome(sampled.counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
       const topCut = cutValue(sampled.top, edges);
       const bestSampled = Math.max(...Object.keys(sampled.counts).map((b) => cutValue(b, edges)));
       mount(output, h("div", { class: "qpab-result", tabindex: "-1" },

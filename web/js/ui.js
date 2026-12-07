@@ -2,7 +2,7 @@
 // (ui/components.py in the Python app). Every page and widget builds its UI from these.
 
 import { marked } from "../vendor/marked/marked.esm.js";
-import { bitstring } from "./quantum.js";
+import { bitstring, byOutcome } from "./quantum.js";
 
 // ---------------------------------------------------------------------------
 // DOM
@@ -281,7 +281,7 @@ export function barChart(bars, { title = "", max = null, format = (v) => String(
 
 // Counts from a run ({"00": 12, ...}) as a bar chart: outcomes in order, |0⟩-ish bars and |1⟩-ish bars colored.
 export function countsChart(counts, { title = "Results" } = {}) {
-  const bars = Object.entries(counts).map(([label, value]) => ({
+  const bars = byOutcome(counts).map(([label, value]) => ({
     label, value, color: /^0+$/.test(label) ? "var(--qp-state0)" : /^1+$/.test(label) ? "var(--qp-state1)" : "var(--qp-brand-alt, var(--qp-primary))",
   }));
   return barChart(bars, { title });

@@ -167,6 +167,12 @@ export function bitstring(k, n) {
   return k.toString(2).padStart(n, "0");
 }
 
+// [outcome, value] pairs of a {bitstring: value} object in bit order (000, 001, 010, ...). Object.entries would put
+// keys that look like whole numbers ("1", "10", "11") before ones with a leading zero ("00", "01").
+export function byOutcome(obj) {
+  return Object.entries(obj).sort(([a], [b]) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0));
+}
+
 export function outcomes(n) {
   return Array.from({ length: 1 << n }, (_, k) => bitstring(k, n));
 }

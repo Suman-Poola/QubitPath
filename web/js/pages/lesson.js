@@ -5,7 +5,7 @@
 import { CURRICULUM, WALKTHROUGHS, ACTIVITIES, SOURCES, LEVELS, XP } from "../../data/content.js";
 import { h, mount, md, button, pill, feedback, progressBar, progressRing, radioGroup, circuitDiagram, circuitCode,
   codeBlock, countsChart, pct, NUDGE, uniqueId } from "../ui.js";
-import { idealProbabilities, sampleCounts } from "../quantum.js";
+import { idealProbabilities, sampleCounts, byOutcome } from "../quantum.js";
 import * as store from "../state.js";
 import { WALK_WIDGETS, partRenderer } from "../widgets/index.js";
 
@@ -82,8 +82,8 @@ function renderCircuit(spec) {
   const drawResult = () => {
     if (!result || result.name !== name) return mount(resultBox);
     const probs = idealProbabilities(qubits, ops());
-    const seen = Object.entries(result.counts).filter(([, c]) => c).map(([o, c]) => `${o} → ${c} (${percent(c / result.shots)})`).join(", ");
-    const theory = Object.entries(probs).filter(([, p]) => p > 1e-9).map(([o, p]) => `${o} → ${percent(p)}`).join(", ");
+    const seen = byOutcome(result.counts).filter(([, c]) => c).map(([o, c]) => `${o} → ${c} (${percent(c / result.shots)})`).join(", ");
+    const theory = byOutcome(probs).filter(([, p]) => p > 1e-9).map(([o, p]) => `${o} → ${percent(p)}`).join(", ");
     const out = [
       countsChart(result.counts, { title: `Results from ${result.shots} ${kid ? "tries" : "shots"}` }),
       md(`**You got:** ${seen}  \n**Theory predicts:** ${theory}`),

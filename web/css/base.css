@@ -113,6 +113,12 @@ body.qp-no-shell .qp-topbar { display: none; }
 .qp-md th, .qp-md td { border: 1px solid var(--qp-border); padding: 4px 10px; text-align: left; }
 .qp-md blockquote { margin: 0 0 var(--qp-space-3); padding-left: 12px; border-left: 3px solid var(--qp-border); color: var(--qp-text-soft); }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+/* Inline math: keep each formula on one line (KaTeX would otherwise break after "=", leaving "Z =" at a line end
+   and its matrix on the next), and give tall pieces (matrices, fractions) room above and below so they don't touch
+   the lines around them. A formula wider than its column still wraps (ui.js marks it .qp-math-wrap). */
+.katex { white-space: nowrap; }
+.katex.qp-math-wrap { white-space: normal; }
+:not(.katex-display) > .katex > .katex-html > .base { margin-block: 0.25em; }
 .qp-caption { color: var(--qp-text-soft); font-size: var(--qp-text-sm); }
 .qp-panel { background: var(--qp-surface); border: 1px solid var(--qp-border); border-radius: var(--qp-radius-lg); padding: var(--qp-space-5); }
 .qp-well { background: var(--qp-surface-2); border-radius: var(--qp-radius-md); padding: var(--qp-space-4); }

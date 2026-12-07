@@ -131,6 +131,24 @@ document.querySelector(".qp-skip")?.addEventListener("click", (e) => {
   document.getElementById("qp-main").focus();
 });
 
+// Inline formulas stay on one line (base.css) unless one is wider than its column; that one may wrap.
+function fitMath() {
+  for (const k of document.querySelectorAll("#qp-main .katex")) {
+    if (k.closest(".katex-display")) continue;
+    k.classList.remove("qp-math-wrap");
+    const column = k.parentElement.closest("p, li, td, th, label, div");
+    if (column && k.getBoundingClientRect().width > column.clientWidth) k.classList.add("qp-math-wrap");
+  }
+}
+let fitQueued = false;
+const queueFit = () => {
+  if (fitQueued) return;
+  fitQueued = true;
+  requestAnimationFrame(() => { fitQueued = false; fitMath(); });
+};
+new MutationObserver(queueFit).observe(document.getElementById("qp-main"), { childList: true, subtree: true });
+window.addEventListener("resize", queueFit);
+
 window.addEventListener("hashchange", route);
 startSmoothScroll();
 // KaTeX loads with `defer`; wait for it so the first page's math renders.

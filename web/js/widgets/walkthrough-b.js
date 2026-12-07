@@ -3,7 +3,7 @@
 // Qiskit's qubit 0 is the rightmost bit of every result string.
 
 import { h, mount, md, mdInline, slider, radioGroup, button, uniqueId, circuitDiagram, codeBlock, escapeXml } from "../ui.js";
-import { State, C, Rho, gateMatrix, minimize, bitstring, outcomes } from "../quantum.js";
+import { State, C, Rho, gateMatrix, minimize, bitstring, outcomes, byOutcome } from "../quantum.js";
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -136,7 +136,7 @@ function superdense(el) {
   const out = h("div", { "aria-live": "polite" });
   const update = () => {
     const ops = superdenseOps(c, d);
-    const probs = Object.entries(simulate(2, ops).probabilitiesDict()).filter(([, p]) => p > 1e-9);
+    const probs = byOutcome(simulate(2, ops).probabilitiesDict()).filter(([, p]) => p > 1e-9);
     mount(out, circuitDiagram(2, ops, { measure: false, labels: ["A", "B"] }),
       md("Bob measures B then A and reads: " + probs.map(([k, p]) => `**${k}** with probability ${f(p, 4)}`).join(", ") + `. He sent for **${c}${d}**.`));
   };
@@ -402,7 +402,7 @@ function qaoa(el) {
   const best = Math.max(...outcomes(QAOA_NODES).map(cutValue));
   const update = () => {
     const expected = qaoaExpectedCut(gamma, beta);
-    const top = Object.entries(qaoaState(gamma, beta).probabilitiesDict()).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const top = byOutcome(qaoaState(gamma, beta).probabilitiesDict()).sort((a, b) => b[1] - a[1]).slice(0, 6);
     mount(out,
       md(`Expected cut **${f(expected, 3)}** of a maximum **${best}** → approximation ratio **${f(expected / best, 3)}**`),
       table(["Bitstring (node 3 … node 0)", "Probability", "Cut value"], top.map(([k, v]) => [k, f(v, 3), cutValue(k)])));

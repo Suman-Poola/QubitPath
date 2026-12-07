@@ -7,7 +7,7 @@ import {
   h, md, mount, feedback, button, radioGroup, textInput, checkQuestion, barChart, countsChart,
   circuitDiagram, circuitCode, codeBlock, pct, uniqueId, escapeXml,
 } from "../ui.js";
-import { State, outcomes, idealProbabilities, sampleCounts, countsFrom, runCircuit, seededRandom } from "../quantum.js";
+import { State, outcomes, byOutcome, idealProbabilities, sampleCounts, countsFrom, runCircuit, seededRandom } from "../quantum.js";
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -354,7 +354,7 @@ function challengeProblem(challenge, qubits, menu, picks) {
   if (challenge.probs) {
     const probs = idealProbabilities(qubits, ops);
     if (Object.entries(probs).some(([o, p]) => Math.abs(p - (challenge.probs[o] ?? 0)) > 1e-9)) {
-      const target = Object.entries(challenge.probs).map(([o, p]) => `${o} → ${pct(p)}`).join(", ");
+      const target = byOutcome(challenge.probs).map(([o, p]) => `${o} → ${pct(p)}`).join(", ");
       return `Not yet. The target is ${target}.`;
     }
   }
