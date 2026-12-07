@@ -1,5 +1,5 @@
 // Ancillia's app shell: the top bar and a hash router (#/, #/home, #/lessons, #/lesson/EL1, #/lab, #/quiz,
-// #/grown-ups, #/dev/widgets). Each page module exports render(root, params) and may return a cleanup function.
+// #/analytics, #/grown-ups, #/dev/widgets). Each page module exports render(root, params) and may return a cleanup function.
 
 import { APP_TITLE, LEVELS, LEVEL_META, NAV_LABELS } from "../data/content.js";
 import { h, mount } from "./ui.js";
@@ -12,6 +12,7 @@ const PAGES = {
   lesson: () => import("./pages/lesson.js"),
   lab: () => import("./pages/lab.js"),
   quiz: () => import("./pages/quiz.js"),
+  analytics: () => import("./pages/analytics.js"),
   "grown-ups": () => import("./pages/grownups.js"),
   dev: () => import("./pages/dev.js"),
 };
@@ -25,6 +26,7 @@ const NAV = [
   ["lessons", "Recorded Learning"],
   ["lab", "Quantum Lab"],
   ["quiz", "Quiz & Games"],
+  ["analytics", "Analytics"],
   ["grown-ups", "Responsible AI"],
 ];
 

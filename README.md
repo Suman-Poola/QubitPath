@@ -43,8 +43,9 @@ learns as a guest; add one only when accounts are ready (D29).
 ## The JavaScript site (Cloudflare Pages)
 
 `web/` is a second version of Ancillia that runs entirely in the browser, so it can be hosted for free on Cloudflare
-Pages with no server (D32). It has the landing page, lessons, activities, lab, quizzes and the grown-ups page; it
-leaves out the AI parts (Professor Qubit, forecasts, Analytics) and sign-in for now. Progress is saved in the
+Pages with no server (D32). It has the landing page, lessons, activities, lab, quizzes, the progress dashboard
+(Analytics / My Progress / My Stats) and the grown-ups page; it leaves out the AI parts (Professor Qubit, the
+forecast and support-risk models) and sign-in for now. Progress is saved in the
 learner's browser.
 
 - **Content comes from the Python app.** After changing lessons, quizzes or landing copy in Python, run
