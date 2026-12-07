@@ -101,7 +101,7 @@ async function route() {
       h("a", { class: "qp-btn qp-btn-primary", href: "#/" }, "Back to the start")));
   }
   document.title = page ? `${titleFor(page)} · ${APP_TITLE}` : `${APP_TITLE} | Quantum Learning`;
-  if (page !== "") window.scrollTo(0, 0);
+  if (page !== "") window.scrollTo({ top: 0, behavior: "instant" }); // a new page starts at the top, without gliding
 }
 
 function titleFor(page) {
@@ -122,6 +122,12 @@ store.subscribe(() => {
     lastLevel = store.get("level");
     route(); // a new pathway re-renders the page for it
   }
+});
+
+// "Skip to content" points at #qp-main, which the hash router would read as a page: move focus there instead.
+document.querySelector(".qp-skip")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  document.getElementById("qp-main").focus();
 });
 
 window.addEventListener("hashchange", route);

@@ -429,7 +429,7 @@ export function render(root, { rest }) {
       h("a", { class: "qp-btn qp-btn-small qp-lesson-dash", href: "#/home", title: "Your progress is saved on this device." }, "Dashboard"));
     drawBar();
     if (newStep) {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: "instant" }); // a new step starts at the top, without gliding
       stepBox.querySelector("h2")?.focus({ preventScroll: true });
     }
   }

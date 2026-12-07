@@ -17,7 +17,9 @@
 @font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-display: swap; src: url(../fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2"); }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* Smooth scrolling within a page (the reduced-motion rule at the end turns it off). scroll-padding keeps targets
+   clear of the sticky top bar. Page and lesson-step changes jump to the top instantly instead (main.js, lesson.js). */
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; }
 body {
   margin: 0; background: var(--qp-bg); color: var(--qp-text);
   font-family: var(--qp-font-body); font-size: var(--qp-text-base); line-height: var(--qp-leading-body);
