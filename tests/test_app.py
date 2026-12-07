@@ -65,6 +65,9 @@ class TestPages(AppTestCase):
                     self.run_ok(at)
                     self.assertEqual(at.session_state["page"], "Recorded Learning")
                     self.assertEqual(at.session_state["learner_level_select"], level)
+                    at.button(key="lessons_dashboard").click()
+                    self.run_ok(at)
+                    self.assertEqual(at.session_state["page"], "Home")
                     at.button(key="nav_back_to_landing").click()
                     self.run_ok(at)
                     self.assertEqual(at.session_state["page"], "Welcome")
@@ -76,10 +79,27 @@ class TestPages(AppTestCase):
         self.run_ok(at)
         at.button(key="nav_back_to_landing").click()
         self.run_ok(at)
-        at.button(key="pick_proficient").click()
+        at.button(key="pick_proficient").click()  # the lessons page, which has no sidebar
+        self.run_ok(at)
+        at.button(key="lessons_dashboard").click()
         self.run_ok(at)
         self.assertEqual(at.sidebar.text_input(key="learner_name").value, "Ada")
         self.assertEqual(at.sidebar.slider(key="weekly_hours").value, 7.5)
+
+
+    def test_the_lessons_page_has_no_sidebar_just_a_dashboard_button(self):
+        at = self.app("Home", "Erudite")
+        at.sidebar.text_input(key="learner_name").set_value("Ada")
+        self.run_ok(at)
+        at.sidebar.radio(key="page").set_value("Recorded Learning")
+        self.run_ok(at)
+        self.assertEqual(len(at.sidebar), 0)
+        self.assertFalse(any(b.key == "nav_back_to_landing" for b in at.button))
+        self.assertTrue(at.selectbox(key="lesson_select_Erudite").value)  # still on the Erudite pathway
+        at.button(key="lessons_dashboard").click()
+        self.run_ok(at)
+        self.assertEqual(at.session_state["page"], "Home")
+        self.assertEqual(at.sidebar.text_input(key="learner_name").value, "Ada")
 
 
 class TestUrls(AppTestCase):
@@ -119,6 +139,9 @@ class TestUrls(AppTestCase):
         at.selectbox(key="lesson_select_Proficient").set_value(at.selectbox(key="lesson_select_Proficient").options[2])
         self.run_ok(at)
         self.assertEqual(url(at)["lesson"], "MS3")
+        at.button(key="lessons_dashboard").click()
+        self.run_ok(at)
+        self.assertEqual(url(at), {"page": "home", "level": "proficient"})
         at.sidebar.radio(key="page").set_value("Quantum Lab")
         self.run_ok(at)
         self.assertEqual(url(at), {"page": "lab", "level": "proficient"})

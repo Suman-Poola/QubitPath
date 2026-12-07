@@ -308,16 +308,24 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
 }
 
 /* ---- lesson player (ui/lesson_player.py): one column, nothing else on screen ---- */
-.st-key-lp_shell { max-width: 46rem; margin: 0 auto; scroll-margin-top: 4rem; }
+/* Most of the screen; lesson text keeps a readable line length below, while figures and activities use the width. */
+.st-key-lp_shell { max-width: 76rem; margin: 0 auto; scroll-margin-top: 4rem; }
 .st-key-lp_top { gap: var(--qp-space-3); }
-/* The way out of a lesson: top-right corner of the page, left of Streamlit's menu button. */
-.st-key-lp_dashboard { position: fixed; z-index: 999991; top: .65rem; right: 3.6rem; width: auto; }
-.st-key-lp_dashboard button {
+/* The way out of a lesson, and off the lessons page: top-right corner, left of Streamlit's menu button. */
+:is(.st-key-lp_dashboard, .st-key-lessons_dashboard) { position: fixed; z-index: 999991; top: .65rem; right: 3.6rem; width: auto; }
+:is(.st-key-lp_dashboard, .st-key-lessons_dashboard) button {
   border-radius: var(--qp-radius-pill); border: 1.5px solid var(--qp-border-strong); background: var(--qp-surface);
   font-family: var(--qp-font-display); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   box-shadow: var(--qp-shadow-1);
 }
-.st-key-lp_dashboard button:hover { border-color: var(--qp-accent); color: var(--qp-accent-text); }
+:is(.st-key-lp_dashboard, .st-key-lessons_dashboard) button:hover { border-color: var(--qp-accent); color: var(--qp-accent-text); }
+/* The landing page's Sign in / Sign out: same corner, lavender on the indigo hero (ui/account.py). */
+:is(.st-key-landing_signin, .st-key-landing_signout) { position: fixed; z-index: 999991; top: .65rem; right: 3.6rem; width: auto; }
+:is(.st-key-landing_signin, .st-key-landing_signout) button {
+  border-radius: var(--qp-radius-pill); border: none; background: var(--qp-on-ink-soft); color: var(--qp-ink);
+  font-family: var(--qp-font-display); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+:is(.st-key-landing_signin, .st-key-landing_signout) button:hover { background: var(--qp-on-ink); color: var(--qp-ink); }
 .st-key-lp_top [data-testid="stElementContainer"]:has(.qp-progress) { flex: 1 1 auto; }
 .qp-progress {
   height: 10px; border-radius: var(--qp-radius-pill); background: var(--qp-surface-2); border: 1px solid var(--qp-border);
@@ -338,7 +346,12 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
 .st-key-lp_step h2 { font-size: var(--qp-text-2xl); line-height: 1.2; padding: var(--qp-space-1) 0 var(--qp-space-2); }
 .st-key-lp_step h2:focus { outline: none; }
 .st-key-lp_step :is(p, li) { font-size: var(--qp-text-md); line-height: 1.6; }
-.st-key-lp_step [data-testid="stMarkdownContainer"] { max-width: 70ch; }
+/* On wider screens the lesson fills the room with larger type. */
+@media (min-width: 900px) {
+  .st-key-lp_step h2 { font-size: var(--qp-text-3xl); }
+  .st-key-lp_step :is(p, li) { font-size: var(--qp-text-lg); }
+}
+.st-key-lp_step [data-testid="stMarkdownContainer"] { max-width: 80ch; }
 .st-key-lp_answer [role="radiogroup"] { counter-reset: qp-option; gap: var(--qp-space-2); width: 100%; }
 .st-key-lp_answer [role="radiogroup"] > label {
   counter-increment: qp-option; width: 100%; margin: 0; padding: var(--qp-space-3) var(--qp-space-4);
@@ -404,21 +417,26 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
   position: absolute; z-index: 0; top: -6%; bottom: -6%; left: 44%; width: min(34rem, 46vw);
   display: flex; justify-content: center; pointer-events: none;
 }
-.qp-helix { height: 100%; width: auto; overflow: visible; }
-.qp-helix-twist {
-  transform-box: view-box; transform-origin: center; transform: rotate(-16deg);
-  animation: qp-twist 16s ease-in-out infinite alternate;
+.qp-fridge { height: 100%; width: auto; overflow: visible; }
+.qp-fridge-float { animation: qp-float 7s ease-in-out infinite alternate; }
+/* Solid palette colors only: lavender plates with mist rims, cornflower cables, white signal pulses. */
+.qp-fridge-plate, .qp-fridge-chip { fill: var(--qp-on-ink-soft); }
+.qp-fridge-rim, .qp-fridge-part { fill: var(--qp-brand-mist); }
+.qp-fridge-pipe { fill: var(--qp-brand-soft); }
+.qp-fridge-rod { stroke: var(--qp-brand-soft); stroke-width: 3; }
+.qp-fridge-coil { fill: none; stroke: var(--qp-brand-mist); stroke-width: 2; }
+.qp-fridge-cable { fill: none; stroke: var(--qp-brand-bright); stroke-width: 2; }
+.qp-fridge-pulse {
+  fill: none; stroke: var(--qp-on-ink); stroke-width: 3.5; stroke-linecap: round;
+  stroke-dasharray: 3 97; animation: qp-signal 3.2s linear infinite;
 }
-/* Solid palette colors only: the strands' front dots in lavender and mist, everything behind in cornflower. */
-.qp-helix-s0 { fill: var(--qp-on-ink-soft); }
-.qp-helix-s1 { fill: var(--qp-brand-mist); }
-.qp-helix-back { fill: var(--qp-brand-bright); }
-.qp-helix-rung { stroke: var(--qp-brand-bright); stroke-width: 1.5; }
+.qp-fridge-coupler { stroke: var(--qp-brand-soft); stroke-width: 2; }
+.qp-qubit { fill: var(--qp-brand-deep); animation: qp-blink 3s steps(1, end) infinite; }
 .qp-dust { fill: var(--qp-brand-bright); animation: qp-drift 6s ease-in-out infinite alternate; }
-@keyframes qp-twist {
-  from { transform: rotate(-16deg) scaleX(1); }
-  to { transform: rotate(-16deg) scaleX(-1); }
-}
+@keyframes qp-float { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+/* pathLength="100": one dash per cable, running from the top of the fridge down to the chip. */
+@keyframes qp-signal { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes qp-blink { 0% { fill: var(--qp-brand-deep); } 70% { fill: var(--qp-brand-bright); } }
 @keyframes qp-drift { from { transform: translateY(0); } to { transform: translateY(-14px); } }
 /* The ring button: a solid lavender circle with a partly drawn ring turning around it. */
 .qp-ring-cta {
@@ -443,13 +461,14 @@ button[kind="primary"]:disabled :is(p, span, kbd) { color: var(--qp-text-muted);
 .stApp:has(.qp-cine) [data-testid="stToolbar"] :is(button, a) { color: var(--qp-on-ink); }
 @media (max-width: 760px) {
   .qp-cine { grid-template-columns: 1fr; min-height: 92vh; padding-top: 5.5rem; align-content: center; }
-  /* No room beside the headline: the helix moves below it, between the text and the ring button. */
+  /* No room beside the headline: the quantum computer moves below it, between the text and the ring button. */
   .qp-cine-art { position: relative; inset: auto; width: 100%; height: 16rem; order: 2; }
   .qp-ring-cta { order: 3; }
   .qp-ring-cta { position: relative; right: auto; top: auto; translate: none; margin: 1.5rem 0 0 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .qp-helix-twist, .qp-dust, .qp-ring-cta::before { animation: none; }
+  .qp-fridge-float, .qp-fridge-pulse, .qp-qubit, .qp-dust, .qp-ring-cta::before { animation: none; }
+  .qp-fridge-pulse { display: none; }
 }
 
 /* ---- landing chapters: a big number, then an uppercase title ---- */

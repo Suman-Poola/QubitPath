@@ -107,46 +107,101 @@ def bloch_sphere() -> str:
     )
 
 
-def helix_svg(points: int = 54, seed: int = 7) -> str:
-    """The hero's artwork: two strands of solid dots twisting around each other, with drifting dust.
+# The cooling "chandelier" of a superconducting quantum computer, top to bottom: (y, width) of each stage's plate.
+# Each stage is colder than the one above it; the qubit chip at the bottom runs near absolute zero.
+FRIDGE_PLATES = [(70, 330), (160, 292), (245, 252), (325, 212), (400, 176), (470, 146)]
+FRIDGE_CABLES = (-0.82, -0.62, -0.42, -0.24, 0.24, 0.42, 0.62, 0.82)  # across each plate, -1 left edge .. 1 right
+FRIDGE_CHIP = (200, 560, 64)  # centre x, centre y, side
 
-    The strands are a pair of entangled qubits drawn as a helix. Every dot is a solid palette color: dots at the
-    front of the twist are larger and take their strand's color, and those behind it are smaller and mist, so the
-    flat drawing reads as 3-D. CSS turns it (ui/theme.py).
+
+def fridge_svg(seed: int = 7) -> str:
+    """The hero's artwork: a quantum computer's dilution refrigerator, the gold "chandelier" in lab photos.
+
+    Plates narrow toward the bottom, joined by support rods and a central pipe with a heat-exchanger coil; signal
+    cables bend down through every plate to the qubit chip. All solid palette colors. CSS sends pulses down the
+    cables, blinks the qubits and lets the whole thing float (ui/theme.py).
     """
-    width, height, amplitude = 400, 640, 118
-    dots, rungs = [], []
-    for i in range(points):
-        y = 24 + i * (height - 48) / (points - 1)
-        phase = 4 * math.pi * i / (points - 1)
-        xs = []
-        for strand, offset in ((0, 0.0), (1, math.pi)):
-            x = width / 2 + amplitude * math.sin(phase + offset)
-            front = (math.cos(phase + offset) + 1) / 2  # 0 behind the twist, 1 in front of it
-            xs.append(x)
-            color = f"qp-helix-s{strand}" if front >= 0.5 else "qp-helix-back"
-            dots.append(f'<circle class="{color}" cx="{x:.1f}" cy="{y:.1f}" r="{2 + 3 * front:.2f}"/>')
-        if i % 3 == 0:
-            rungs.append(f'<line class="qp-helix-rung" x1="{xs[0]:.1f}" y1="{y:.1f}" x2="{xs[1]:.1f}" y2="{y:.1f}"/>')
-    rng = random.Random(seed)  # the same dust on every run
+    width, height, cx = 400, 640, 200
+    chip_x, chip_y, chip = FRIDGE_CHIP
+    chip_top = chip_y - chip / 2
+
+    def cable_path(u: float) -> str:
+        points = [(cx + u * FRIDGE_PLATES[0][1] / 2, -20)]
+        points += [(cx + u * w / 2, y) for y, w in FRIDGE_PLATES]
+        points.append((chip_x + u * chip * 0.42, chip_top))
+        d = f"M{points[0][0]:.1f} {points[0][1]:.1f}"
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            dy = (y1 - y0) / 2
+            d += f" C{x0:.1f} {y0 + dy:.1f} {x1:.1f} {y1 - dy:.1f} {x1:.1f} {y1:.1f}"
+        return d
+
+    paths = [cable_path(u) for u in FRIDGE_CABLES]
+    cables = "".join(f'<path class="qp-fridge-cable" d="{d}"/>' for d in paths)
+    # Pulses on every other cable, staggered so they never all arrive together.
+    pulses = "".join(
+        f'<path class="qp-fridge-pulse" pathLength="100" d="{d}" style="animation-delay:{-0.8 * i:.1f}s"/>'
+        for i, d in enumerate(paths[::2])
+    )
+    rods = "".join(
+        f'<line class="qp-fridge-rod" x1="{cx + side * 0.95 * w0 / 2:.1f}" y1="{y0}" '
+        f'x2="{cx + side * 0.95 * w1 / 2:.1f}" y2="{y1}"/>'
+        for (y0, w0), (y1, w1) in zip(FRIDGE_PLATES, FRIDGE_PLATES[1:])
+        for side in (-1, 1)
+    )
+    top = FRIDGE_PLATES[0][0]
+    pipe = f'<rect class="qp-fridge-pipe" x="{cx - 7}" y="{top}" width="14" height="{chip_top - top}"/>'
+    coil_top, coil_bottom = FRIDGE_PLATES[3][0] + 16, FRIDGE_PLATES[4][0] - 6
+    coil = "".join(
+        f'<ellipse class="qp-fridge-coil" cx="{cx}" cy="{y:.1f}" rx="20" ry="5"/>'
+        for y in [coil_top + i * (coil_bottom - coil_top) / 6 for i in range(7)]
+    )
+    plates = "".join(
+        f'<rect class="qp-fridge-rim" x="{cx - w / 2}" y="{y}" width="{w}" height="9"/>'
+        f'<ellipse class="qp-fridge-rim" cx="{cx}" cy="{y + 9}" rx="{w / 2}" ry="{w * 0.07:.1f}"/>'
+        f'<ellipse class="qp-fridge-plate" cx="{cx}" cy="{y}" rx="{w / 2}" ry="{w * 0.07:.1f}"/>'
+        for y, w in FRIDGE_PLATES
+    )
+    # Attenuators: small blocks on each cable under the 4 K and mixing-chamber plates.
+    parts = "".join(
+        f'<rect class="qp-fridge-part" x="{cx + u * w / 2 - 3:.1f}" y="{y + 16}" width="6" height="11" rx="1.5"/>'
+        for y, w in (FRIDGE_PLATES[2], FRIDGE_PLATES[5])
+        for u in FRIDGE_CABLES
+    )
+    step = chip / 4
+    grid = [(chip_x + (i - 1) * step, chip_y + (j - 1) * step) for j in range(3) for i in range(3)]
+    couplers = "".join(
+        f'<line class="qp-fridge-coupler" x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}"/>'
+        for k, (x0, y0) in enumerate(grid)
+        for x1, y1 in grid[k + 1:]
+        if abs(x1 - x0) + abs(y1 - y0) == step
+    )
+    rng = random.Random(seed)  # the same blink pattern and frost on every run
+    qubits = "".join(
+        f'<circle class="qp-qubit" cx="{x:.1f}" cy="{y:.1f}" r="5" style="animation-delay:{-rng.uniform(0, 3):.2f}s"/>'
+        for x, y in grid
+    )
+    chip_svg = (
+        f'<rect class="qp-fridge-chip" x="{chip_x - chip / 2}" y="{chip_top}" width="{chip}" height="{chip}" rx="4"/>'
+        f"{couplers}{qubits}"
+    )
     dust = [
         f'<circle class="qp-dust" cx="{rng.uniform(0, width):.1f}" cy="{rng.uniform(0, height):.1f}" '
         f'r="{rng.uniform(1, 2.2):.2f}" style="animation-delay:{-rng.uniform(0, 6):.2f}s"/>'
-        for _ in range(46)
+        for _ in range(40)
     ]
     return (
-        f'<svg class="qp-helix" viewBox="0 0 {width} {height}" aria-hidden="true" focusable="false">'
+        f'<svg class="qp-fridge" viewBox="0 0 {width} {height}" aria-hidden="true" focusable="false">'
         f'<g class="qp-dust-field">{"".join(dust)}</g>'
-        f'<g class="qp-helix-twist">{"".join(rungs)}{"".join(dots)}</g></svg>'
+        f'<g class="qp-fridge-float">{pipe}{coil}{rods}{cables}{pulses}{plates}{parts}{chip_svg}</g></svg>'
     )
 
 
 def render_hero() -> None:
-    """The full-screen opening: wordmark, a big headline, the helix, and a ring button down to the pathways."""
+    """The full-screen opening: wordmark, a big headline, the quantum computer, and a ring button to the pathways."""
     st.markdown(
         f'<section class="qp-cine" id="qp-top" data-qp-section="qp-top">'
         f'<p class="qp-wordmark">⚛ {PRODUCT_NAME}</p>'
-        f'<div class="qp-cine-art">{helix_svg()}</div>'
+        f'<div class="qp-cine-art">{fridge_svg()}</div>'
         f'<div class="qp-cine-copy"><h1>{html.escape(HERO_TITLE)}</h1>'
         f'<p class="qp-hero-sub">{html.escape(HERO_TEXT)}</p></div>'
         f'<a class="qp-ring-cta" href="#qp-paths"><span>{html.escape(HERO_CTA)}</span></a>'

@@ -65,7 +65,7 @@ COLORS: dict[str, str] = {
     "shadow-3": "none",
 }
 
-# The palette's hues for illustration (the helix, the Bloch sphere, the pathway cards' bands). Never text.
+# The palette's hues for illustration (the quantum computer, the Bloch sphere, the pathway cards' bands). Never text.
 BRAND: dict[str, str] = {
     "brand-deep": PALETTE["indigo"], "brand-bright": PALETTE["cornflower"], "brand-soft": PALETTE["periwinkle"],
     "brand-mist": PALETTE["mist"],

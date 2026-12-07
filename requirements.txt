@@ -1,10 +1,10 @@
 # Python packages Streamlit Community Cloud installs for app.py.
-# Last tested locally with: streamlit 1.60.0, qiskit 2.5.0, pylatexenc 2.11,
+# Last tested locally with: streamlit 1.68.0, qiskit 2.5.0, pylatexenc 2.11,
 # scikit-learn 1.9.0, plotly 6.9.0, matplotlib 3.11.0, pandas 3.0.3, numpy 2.5.1.
 
 # 1.60+ is required: the app uses width="stretch" on buttons/charts/tables
-# and st.tabs(default=...).
-streamlit>=1.60,<2
+# and st.tabs(default=...). [auth] adds sign-in (st.login): Authlib and httpx.
+streamlit[auth]>=1.60,<2
 
 # Quantum Lab: circuits + statevector simulation.
 qiskit>=2.0,<3

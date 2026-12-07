@@ -21,6 +21,7 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from ui.account import render_account, render_landing_account
 from ui.activities import activity_done, render_activity
 from ui.components import feedback, page_header, progress_ring
 from ui.home import continue_target, render_continue, render_path
@@ -33,7 +34,7 @@ from ui.landing_sections import (
     render_section_dots,
     section_heading,
 )
-from ui.lesson_player import lesson_progress, open_lesson, render_player
+from ui.lesson_player import go_to_dashboard, lesson_progress, open_lesson, render_player
 from ui.navigation import OPEN_KEY, PAGE_SLUGS, lesson_label, open_from_url, parse_query, render_course_nav, start_pathway, write_url
 from ui.rewards import AWARDED_KEY, COIN_XP, LAB_XP, LESSON_XP, QUIZ_XP, award_once, complete_if_mastered, complete_mastered
 from ui.safety import as_plain_text, spreadsheet_safe
@@ -672,10 +673,13 @@ st.session_state.pop(OPEN_KEY, None)
 
 current_page = st.session_state["page"]
 
-if current_page != "Welcome":
+# The landing page and the lessons page have no sidebar: on the lessons page the lesson gets the room (D27).
+LESSONS_PAGE = "Recorded Learning"
+if current_page not in ("Welcome", LESSONS_PAGE):
     with st.sidebar:
         st.markdown(f'<p class="qp-sidebar-title">\u269B\uFE0F {APP_TITLE}</p>', unsafe_allow_html=True)
         st.caption("Adaptive quantum-computing education prototype")
+        render_account("sidebar")
         # persist_state keeps these settings while the landing page (which has no sidebar) is showing.
         learner_name = st.text_input("Learner display name", value="Quantum Explorer", key="learner_name", persist_state="session",
                                      max_chars=MAX_NAME_CHARS)
@@ -699,6 +703,16 @@ if current_page != "Welcome":
         st.progress(level_pct / 100, text=f"{learner_level} pathway: {level_pct:.0f}%")
         streak = st.session_state.streak
         st.caption((f"\U0001F525 {streak}-day streak \u00b7 " if streak else "") + f"\u2B50 {st.session_state.xp} XP")
+elif current_page == LESSONS_PAGE:
+    # The sidebar's settings keep their values while it's hidden (persist_state); before it's first shown, use its
+    # defaults.
+    state = st.session_state
+    learner_level = state.get("learner_level_select") if state.get("learner_level_select") in LEVELS else LEVELS[0]
+    learner_name = state.get("learner_name", "Quantum Explorer")
+    weekly_hours = state.get("weekly_hours", 4.0)
+    math_comfort = state.get("math_comfort", 3)
+    learner_goal = state.get(f"learner_goal_{learner_level}", LEVEL_META[learner_level]["goal_options"][0])
+    page = current_page
 else:
     # Sensible fallbacks so the shared feature/recommendation code below
     # (which runs on every page, including Welcome) has values to work with.
@@ -732,7 +746,10 @@ def go_to(level: str) -> None:
     st.rerun()
 
 
-if page != "Welcome":
+if page == LESSONS_PAGE:
+    # Instead of the page links: one way back, pinned to the top-right corner like the lesson player's (ui/theme.py).
+    st.button("Dashboard", key="lessons_dashboard", icon=":material/space_dashboard:", on_click=go_to_dashboard)
+elif page != "Welcome":
     render_course_nav(
         PAGE_KEYS,
         page,
@@ -746,6 +763,7 @@ if page != "Welcome":
 # ============================================================================
 
 if page == "Welcome":
+    render_landing_account()
     render_hero()
     render_section_dots()
     section_heading("qp-paths", "Choose your path")

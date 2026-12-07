@@ -23,7 +23,7 @@ component, with a switch for each pathway's accent.
 | Name | Hex | Used for |
 |---|---|---|
 | indigo | #3D52A0 | Primary buttons, links, the landing hero, page banners, Erudite's accent |
-| cornflower | #7091E6 | Banner stripes, the helix, Elementary's accent |
+| cornflower | #7091E6 | Banner stripes, the quantum computer's cables, Elementary's accent |
 | periwinkle | #8697C4 | Proficient's accent |
 | mist | #ADBBDA | Card and divider borders, illustration |
 | lavender | #EDE8F5 | The page, inputs, text on indigo, the ring button |
@@ -46,7 +46,7 @@ White is used for cards and inputs. Other values appear only where none of the f
 | `reward` | #A86F00 | XP and celebrations only |
 | `ink`, `on-ink`, `on-ink-soft` | #3D52A0, #FFFFFF, #EDE8F5 | Solid indigo blocks (landing hero, page banners, dot navigation) and their text |
 | `on-ink-accent` | #ADBBDA | Outlines and marks on indigo (3:1); never text |
-| `brand-deep/bright/soft/mist` | the palette | Illustration (helix, Bloch sphere, pathway card bands). Never text, never meaning. |
+| `brand-deep/bright/soft/mist` | the palette | Illustration (the hero's quantum computer, Bloch sphere, pathway card bands). Never text, never meaning. |
 
 Each pathway has an **accent** (`LEVEL_ACCENTS`). Its `fill` colors buttons, card edges and progress, and `on-fill` is
 the label color on top of it. `text` is the accent as readable text and `soft` the background behind it (lavender for

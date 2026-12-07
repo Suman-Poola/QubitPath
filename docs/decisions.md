@@ -145,3 +145,25 @@ and theme detection are gone). Everything is flat: no gradients, glows, blur, se
 hero and page banners are solid indigo; the helix shows depth with palette colors instead of transparency; pathway
 cards carry a solid band of their blue, and the landing's Start buttons are solid indigo. tests/test_tokens.py keeps
 it that way.
+
+### D27. The lessons page has no sidebar either (2026-12-06)
+Suman wanted lessons to take up most of the screen with only a way back to the dashboard. The Guided Lessons page now
+drops the sidebar and the page links, like the lesson player, and shows the same top-right **Dashboard** button. The
+sidebar's settings keep their values while it's hidden. The lesson player widens from 46rem to 76rem, and on screens
+900px and wider its text grows a size; text lines stay at most 80 characters so they remain easy to read.
+
+### D28. The hero shows a quantum computer, not a helix (2026-12-06)
+Suman asked for a quantum computer instead of the DNA-like helix. The hero now draws the dilution refrigerator (the
+"chandelier" in lab photos): six plates narrowing toward the bottom, support rods, a central pipe with its
+heat-exchanger coil, cables bending down through every plate, and a 3×3 qubit chip at the base. It keeps D26's solid
+palette colors; white pulses travel down the cables, the qubits blink and the whole drawing floats gently. Reduced
+motion turns all of that off (`ui/landing_sections.py` `fridge_svg`, styles in `ui/theme.py`).
+
+### D29. Optional sign-in through Auth0 (2026-12-06)
+Accounts use Streamlit's built-in sign-in (`st.login`) with Auth0, which hosts the sign-in screen and handles email and
+password, Google, and later Apple. Ancillia never sees passwords. The settings live in `.streamlit/secrets.toml`,
+which git ignores; without an `[auth]` section the app runs guests-only, exactly as before. Guests can always keep
+learning without an account. Sign in / Sign out sits in the landing page's top-right corner and at the top of the
+sidebar (`ui/account.py`). Signing in doesn't save progress to the account yet; that needs the progress database, and
+accounts for children under 13 need parent consent (COPPA) before launch. `requirements.txt` now asks for
+`streamlit[auth]`, which adds Authlib and httpx.
