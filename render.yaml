@@ -1,0 +1,16 @@
+# Render Blueprint for ancillia.org (docs/decisions.md D30). Render reads this file when the service is created
+# from it (New > Blueprint); a service made by hand in the dashboard ignores it. Python's version comes from
+# .python-version. There are no secrets here and none on Render, so the site runs guests-only (D29).
+services:
+  - type: web
+    name: ancillia
+    runtime: python
+    plan: standard                     # 2 GB. The app peaks around 300 MB with one visitor; Starter's 512 MB is too tight
+    branch: main
+    autoDeploy: true                   # every push to main goes live
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
+    healthCheckPath: /_stcore/health
+    domains:
+      - ancillia.org
+      - www.ancillia.org

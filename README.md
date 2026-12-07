@@ -15,7 +15,8 @@ The first run installs the packages in `requirements.txt`. Tests: `python -m uni
 
 ## Hosting (Render)
 
-Ancillia runs on Render as a Python web service, deployed from this GitHub repo (D30). Settings:
+Ancillia runs on Render as a Python web service, deployed from this GitHub repo's `main` branch (D30). `render.yaml`
+holds the same settings as a Blueprint (New > Blueprint in Render). Settings:
 
 | Setting | Value |
 |---|---|
@@ -26,3 +27,15 @@ Ancillia runs on Render as a Python web service, deployed from this GitHub repo 
 
 Python's version comes from `.python-version`. The live site has no secrets file, so sign-in stays off and everyone
 learns as a guest; add one only when accounts are ready (D29).
+
+### Pointing ancillia.org at Render (Cloudflare)
+
+1. In Render, open the service's **Settings > Custom Domains** and add `ancillia.org` and `www.ancillia.org`
+   (a Blueprint adds both itself).
+2. In Cloudflare **DNS**, add two `CNAME` records with the target `<service>.onrender.com` (shown in Render): name `@`
+   for `ancillia.org` (Cloudflare flattens it) and name `www`. Start them as **DNS only** (gray cloud) so Render can
+   verify the domain and issue its certificates.
+3. Once Render shows both domains as verified, you may switch them to **Proxied** (orange cloud). If you do, set
+   **SSL/TLS** to **Full (strict)**; "Flexible" makes an endless redirect loop. Streamlit needs WebSockets, which
+   Cloudflare allows by default (**Network > WebSockets**).
+4. Check `https://ancillia.org/_stcore/health` returns `ok`, then open the site and run through one lesson.

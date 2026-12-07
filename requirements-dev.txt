@@ -1,4 +1,4 @@
-# Development-only tools (not installed by Streamlit Community Cloud or any deploy).
+# Development-only tools (not installed by Render or any deploy).
 # tools/ux_snapshots.py uses these for screenshots and axe-core accessibility scans.
 # It drives the installed Google Chrome, so no separate `playwright install` is needed.
 -r requirements.txt

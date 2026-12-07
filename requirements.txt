@@ -1,4 +1,4 @@
-# Python packages Streamlit Community Cloud installs for app.py.
+# Python packages Render installs for app.py (render.yaml).
 # Last tested locally with: streamlit 1.68.0, qiskit 2.5.0, pylatexenc 2.11,
 # scikit-learn 1.9.0, plotly 6.9.0, matplotlib 3.11.0, pandas 3.0.3, numpy 2.5.1.
 
