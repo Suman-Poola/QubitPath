@@ -1,0 +1,55 @@
+/* Erudite lessons: walkthrough on the left, code on the right (stacked on narrow screens). */
+.qp-lesson-wide .qp-lesson-top, .qp-lesson-wide .qp-lesson-title, .qp-lesson-wide .qp-lesson-step,
+.qp-lesson-wide .qp-lesson-actions { max-width: 88rem; }
+.qp-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--qp-space-6); align-items: start; }
+.qp-split-text > * + * { margin-top: var(--qp-space-3); }
+.qp-split-side { position: sticky; top: var(--qp-space-3); }
+@media (max-width: 1000px) {
+  .qp-split { grid-template-columns: minmax(0, 1fr); }
+  .qp-split-side { position: static; }
+}
+
+/* tabs: Code | Interactive */
+.qp-tabs { display: flex; gap: var(--qp-space-1); border-bottom: 1px solid var(--qp-border); margin-bottom: var(--qp-space-3); }
+.qp-tab {
+  font: 600 var(--qp-text-sm) var(--qp-font-body); color: var(--qp-text-soft); background: none; border: 0;
+  border-bottom: 3px solid transparent; padding: 10px 14px; min-height: 44px; cursor: pointer;
+}
+.qp-tab[aria-selected="true"] { color: var(--qp-primary); border-bottom-color: var(--qp-primary); }
+.qp-tab:focus-visible { outline: 2px solid var(--qp-primary); outline-offset: -2px; }
+.qp-tabpanel > * + * { margin-top: var(--qp-space-3); }
+
+/* the editor panel */
+.qp-ide { border: 1px solid var(--qp-border); border-radius: var(--qp-radius-md); background: var(--qp-surface); overflow: hidden; }
+.qp-ide-bar, .qp-ide-outhead {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--qp-space-3);
+  padding: 8px 12px; background: var(--qp-surface-2); border-bottom: 1px solid var(--qp-border);
+}
+.qp-ide-title, .qp-ide-outhead > span { font: 600 var(--qp-text-sm) var(--qp-font-mono); color: var(--qp-text-soft); }
+.qp-ide-actions { display: flex; gap: var(--qp-space-2); flex-wrap: wrap; justify-content: flex-end; }
+.qp-ide-actions [hidden] { display: none; }
+.qp-ide-editor { min-height: 12rem; max-height: 60vh; overflow: auto; font-size: 14px; }
+.qp-ide-editor .cm-editor { min-height: 12rem; }
+.qp-ide-editor .cm-editor.cm-focused { outline: 2px solid var(--qp-primary); outline-offset: -2px; }
+.qp-ide-editor .cm-scroller { font-family: var(--qp-font-mono); line-height: 1.55; }
+.qp-ide-editor .cm-gutters { background: var(--qp-surface); color: var(--qp-text-muted); border-right: 1px solid var(--qp-border); }
+.qp-ide-editor .cm-activeLine, .qp-ide-editor .cm-activeLineGutter { background: rgba(61, 82, 160, .06); }
+.qp-ide-loading, .qp-ide-hint { margin: 0; padding: 12px; color: var(--qp-text-muted); font-size: var(--qp-text-sm); }
+.qp-ide-outhead { border-top: 1px solid var(--qp-border); }
+.qp-ide-status { margin: 0; font-size: var(--qp-text-xs); color: var(--qp-text-muted); }
+.qp-ide-out { max-height: 50vh; overflow: auto; padding: 4px 0; }
+.qp-ide-text { margin: 0; padding: 8px 12px; font: 13px/1.5 var(--qp-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.qp-ide-stderr { color: var(--qp-warning); }
+.qp-ide-error { color: var(--qp-error); background: var(--qp-error-bg); }
+.qp-ide-charts, .qp-ide-latex { padding: 8px 12px; }
+.qp-ide-latex { overflow-x: auto; }
+.qp-ide-note { margin: 0; padding: 8px 12px; font-size: var(--qp-text-xs); color: var(--qp-text-muted); border-top: 1px solid var(--qp-border); }
+
+/* Python syntax colours (CodeMirror's class highlighter) */
+.tok-keyword, .tok-operatorKeyword, .tok-modifier { color: #7A3E9D; font-weight: 600; }
+.tok-string, .tok-string2 { color: #17784F; }
+.tok-number, .tok-bool, .tok-atom { color: #B05C00; }
+.tok-comment { color: #6B6F80; font-style: italic; }
+.tok-variableName.tok-definition, .tok-function { color: #2F4AA0; }
+.tok-className, .tok-typeName { color: #9A3C55; }
+.tok-propertyName { color: #285E7A; }

@@ -190,3 +190,16 @@ isn't copied by hand: `tools/export_web.py` exports it from the Python app. Qisk
 simulator (`web/js/quantum.js`) that tests/test_web.py checks against Qiskit, and SciPy's COBYLA by Nelder–Mead. The
 AI parts are left out until their future is decided with the mentor (Q2), so the site's copy no longer promises
 Professor Qubit. Fonts, KaTeX and marked are served from the site itself. The Python app stays the reference.
+
+### D33. An editable Qiskit code panel for Erudite lessons (2026-12-07)
+Suman asked for Erudite walkthroughs to show the text on the left and an editor on the right, preloaded with the
+step's Qiskit code, that learners can change and run, reusing what coding-tutorial sites use if possible. The site
+uses CodeMirror 6 (the editor) and Pyodide (CPython compiled to WebAssembly, with NumPy), both served from
+versioned folders in `web/vendor/` by `tools/vendor_ide.py`. Real Qiskit can't run in the browser (parts are compiled Rust, and Pyodide has
+no Qiskit or rustworkx package), so `web/py/qiskit/` is a Qiskit-compatible subset in Python + NumPy: circuits,
+Statevector, DensityMatrix, Operator, SparsePauliOp, Kraus, partial_trace, the Statevector sampler and estimator, and
+plot_histogram. `tests/test_ide.py` runs every starter cell (`web/py/lessons/<id>.py`) and random circuits under both
+real Qiskit and the subset and requires the same results. Python starts only when an Erudite learner first presses
+Run (about 17 MB, then cached) and runs in a Web Worker, so Stop can end any program. Each step's existing
+simulation moved to an "Interactive" tab beside the "Code" tab. The CSP adds `'wasm-unsafe-eval'`, which allows
+compiling WebAssembly but not JavaScript eval.

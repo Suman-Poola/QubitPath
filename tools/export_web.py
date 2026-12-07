@@ -75,6 +75,17 @@ def plain(value: Any) -> Any:
 # Lesson notes that say Qiskit computes a result are true in the Python app. In the browser the same results come
 # from web/js/quantum.js (tested against Qiskit in tests/test_web.py), so the site says that instead.
 WEB_WORDING = [
+    # Erudite walkthroughs put the simulation in an "Interactive" tab beside a code editor, not below the text.
+    ("Enter any amplitudes below: the page normalizes them and applies the rule.",
+     "Enter any amplitudes in the Interactive tab, or change them in the code: either way they're normalized and "
+     "the rule applied."),
+    ("The code below is what this page runs when you press Run.",
+     "The code in the Code tab does exactly this: press Run, then change it."),
+    ("The noise lab below reports it.", "The noise lab later in this lesson reports it."),
+    ("The demo above lists the most likely bitstrings with their cut values.",
+     "The demo in the previous step lists the most likely bitstrings with their cut values, and the code in the "
+     "Code tab prints them too."),
+    ("(try the Z option above)", "(try the Z option in the previous step)"),
     ("Results come from Qiskit's simulator each time you press Run",
      "Results come from the simulator in your browser (tested against Qiskit) each time you press Run"),
     ("Every recipe is run on Qiskit's simulator", "Every recipe is run on the simulator in your browser"),

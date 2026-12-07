@@ -44,7 +44,8 @@ def site_headers() -> list[tuple[str, str]]:
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
-    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".woff2": "font/woff2"}
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".mjs": "text/javascript",
+                     ".woff2": "font/woff2", ".wasm": "application/wasm"}
     headers_for_site = site_headers()
 
     def end_headers(self):

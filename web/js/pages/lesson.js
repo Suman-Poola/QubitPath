@@ -3,16 +3,18 @@
 // summary. Route: #/lesson/<ID>.
 
 import { CURRICULUM, WALKTHROUGHS, ACTIVITIES, SOURCES, LEVELS, XP } from "../../data/content.js";
-import { h, mount, md, button, pill, feedback, progressBar, progressRing, radioGroup, circuitDiagram, circuitCode,
+import { h, mount, md, button, pill, feedback, progressBar, progressRing, radioGroup, circuitDiagram, circuitCode, tabs,
   codeBlock, countsChart, pct, NUDGE, uniqueId } from "../ui.js";
 import { idealProbabilities, sampleCounts, byOutcome } from "../quantum.js";
 import * as store from "../state.js";
 import { transition } from "../transitions.js";
 import { WALK_WIDGETS, partRenderer } from "../widgets/index.js";
+import { codePanel } from "../ide.js";
 
 const WRONG_TRIES_BEFORE_ANSWER = 2;
 const ANALOGY_NOTE = "\u{1F9E9} Picture idea: a comparison to help you imagine it, not exactly how the real thing works.";
 const RETURN_KEY = "qp.lessonReturn"; // set by the lessons page; absent means the lesson was opened from Home
+let sideTab = "Code"; // the Erudite side panel the learner last chose (Code or Interactive)
 const go = (path) => { location.hash = `#/${path}`; };
 
 // ---------------------------------------------------------------------------
@@ -268,12 +270,22 @@ export function render(root, { rest }) {
 
   const heading = (text, eyebrow) => [h("p", { class: "qp-lp-eyebrow" }, eyebrow), h("h2", { tabindex: "-1", class: "qp-lesson-heading" }, text)];
 
+  const addCleanup = (fn) => {
+    const before = stepCleanup;
+    stepCleanup = before ? () => { before(); fn(); } : fn;
+  };
+
+  // Erudite walkthroughs put the text on the left and code on the right: a Code tab (an editor with the step's
+  // Qiskit code) and, when the step has one, an Interactive tab with its simulation.
+  const sideBySide = level === "Erudite";
+
   function walkScreen(i) {
     const step = walk[i];
     const out = [...heading(step.title, `Guided walkthrough · Step ${i + 1} of ${nWalk}`)];
     if (step.analogy) out.push(h("p", { class: "qp-muted" }, ANALOGY_NOTE));
     out.push(md(step.body, { cls: "qp-md qp-lesson-body" }));
     let action = null;
+    let interactive = null;
     const spec = step.try;
     if (spec) {
       if (spec.kind === "check") {
@@ -282,16 +294,29 @@ export function render(root, { rest }) {
         out.push(q.content);
         action = q.action;
       } else if (spec.kind === "circuit") {
-        out.push(guard(() => renderCircuit(spec)));
+        interactive = guard(() => renderCircuit(spec));
       } else {
         const w = mountWidget(WALK_WIDGETS[spec.name], spec, { key: `wt_${id}_${i}`, lessonId: id, level, kid: Boolean(spec.kid) || level === "Elementary" });
-        if (w.cleanup) stepCleanup = w.cleanup;
-        out.push(w.node);
+        if (w.cleanup) addCleanup(w.cleanup);
+        interactive = w.node;
       }
     }
     const src = sourcesLine(step);
+    if (!sideBySide) {
+      if (interactive) out.push(interactive);
+      if (src) out.push(src);
+      return { out, action };
+    }
+    const ide = codePanel({ lessonId: id, step: i + 1 });
+    addCleanup(ide.cleanup);
+    const panels = [["Code", ide.node]];
+    if (interactive) {
+      panels.push(["Interactive", interactive]);
+      out.push(h("p", { class: "qp-muted qp-split-hint" }, "Try it: the Interactive tab has this step's simulation, and the Code tab the same idea in Qiskit."));
+    }
     if (src) out.push(src);
-    return { out, action };
+    const side = tabs(panels, { label: "Code and interactive views", selected: sideTab, onChange: (name) => { sideTab = name; } });
+    return { out: [h("div", { class: "qp-split" }, h("div", { class: "qp-split-text" }, out), h("div", { class: "qp-split-side" }, side))], action, wide: true };
   }
 
   function guard(fn) {
@@ -425,6 +450,7 @@ export function render(root, { rest }) {
     }
     action = screen.action ?? null;
     upcoming = screen.upcoming ?? null;
+    stepBox.closest(".qp-lesson")?.classList.toggle("qp-lesson-wide", Boolean(screen.wide));
     mount(stepBox, ...screen.out);
     mount(topbar,
       progressBar(seq.length > 1 ? pos / (seq.length - 1) : 1, "Lesson progress"),

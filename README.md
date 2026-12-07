@@ -54,6 +54,11 @@ learner's browser.
   headers and tells the browser to check for newer files, so edits show on a normal refresh.
 - **Check pages:** `python tools/web_check.py landing lessons lesson/EL1 --level Elementary` reports JavaScript
   errors and failed requests; `dev/widgets` shows every interactive widget with its real content.
+- **Erudite code editor:** Erudite walkthroughs pair the text with an editor (CodeMirror) running Python in the
+  browser (Pyodide) with `web/py/qiskit`, a Qiskit-compatible subset (D33). Starter code lives in
+  `web/py/lessons/<lesson id>.py`, one `# %% Step N` cell per step that needs its own; `tests/test_ide.py` runs every
+  cell under real Qiskit and the subset and compares the results. `python tools/vendor_ide.py` re-downloads the
+  editor and Python into versioned folders in `web/vendor/`.
 - **Deploy:** in Cloudflare, **Workers & Pages > Create > Pages > Connect to Git**, pick this repo, leave the build
   command empty and set the **build output directory** to `web`. Then add `ancillia.org` under **Custom domains**.
   `web/_headers` sets the security headers (only ancillia.org itself may supply scripts, styles and fonts).

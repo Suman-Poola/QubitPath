@@ -1387,7 +1387,7 @@ export const WALKTHROUGHS = {
   },
   {
    "title": "The Born rule and normalization",
-   "body": "Outcome probabilities are $|\\alpha|^2$ and $|\\beta|^2$. They sum to 1 exactly because a quantum state vector has Euclidean norm 1. Enter any amplitudes below: the page normalizes them and applies the rule.",
+   "body": "Outcome probabilities are $|\\alpha|^2$ and $|\\beta|^2$. They sum to 1 exactly because a quantum state vector has Euclidean norm 1. Enter any amplitudes in the Interactive tab, or change them in the code: either way they're normalized and the rule applied.",
    "sources": [
     "boqi-quantum"
    ],
@@ -1652,7 +1652,7 @@ export const WALKTHROUGHS = {
   },
   {
    "title": "Sample counts with a primitive",
-   "body": "To get measurement counts, add `qc.measure_all()` and run the circuit with a **Sampler** primitive. `StatevectorSampler` is Qiskit's built-in, full state-vector simulation of the Sampler. The code below is what this page runs when you press Run.",
+   "body": "To get measurement counts, add `qc.measure_all()` and run the circuit with a **Sampler** primitive. `StatevectorSampler` is Qiskit's built-in, full state-vector simulation of the Sampler. The code in the Code tab does exactly this: press Run, then change it.",
    "sources": [
     "api-sampler",
     "qiskit-bits"
@@ -2054,7 +2054,7 @@ export const WALKTHROUGHS = {
   },
   {
    "title": "Purity",
-   "body": "Qiskit's `DensityMatrix.purity()` returns the purity of a state, $\\operatorname{Tr}(\\rho^2)$. It is 1 for pure states and smaller for mixed ones; for a qubit it bottoms out at 1/2 for $\\mathbb{I}/2$. The noise lab below reports it.",
+   "body": "Qiskit's `DensityMatrix.purity()` returns the purity of a state, $\\operatorname{Tr}(\\rho^2)$. It is 1 for pure states and smaller for mixed ones; for a qubit it bottoms out at 1/2 for $\\mathbb{I}/2$. The noise lab later in this lesson reports it.",
    "sources": [
     "api-densitymatrix",
     "gfqi-density"
@@ -2205,7 +2205,7 @@ export const WALKTHROUGHS = {
   },
   {
    "title": "From samples to a solution",
-   "body": "Finally, sample the optimized circuit and post-process: the tutorial extracts “the most likely bitstring from the sampled distribution,” which represents the best cut found. The demo above lists the most likely bitstrings with their cut values.",
+   "body": "Finally, sample the optimized circuit and post-process: the tutorial extracts “the most likely bitstring from the sampled distribution,” which represents the best cut found. The demo in the previous step lists the most likely bitstrings with their cut values, and the code in the Code tab prints them too.",
    "sources": [
     "qiskit-qaoa"
    ]
@@ -2258,7 +2258,7 @@ export const WALKTHROUGHS = {
   },
   {
    "title": "The phase-flip problem",
-   "body": "In the course's words, “the 3-bit repetition code doesn't protect against phase-flips at all”: a Z error turns $\\alpha|000\\rangle + \\beta|111\\rangle$ into $\\alpha|000\\rangle - \\beta|111\\rangle$, which the syndrome can't see (try the Z option above). The **9-qubit Shor code** combines repetition codes to handle both, and correcting bit flips and phase flips on a qubit is enough to correct an arbitrary single-qubit error.",
+   "body": "In the course's words, “the 3-bit repetition code doesn't protect against phase-flips at all”: a Z error turns $\\alpha|000\\rangle + \\beta|111\\rangle$ into $\\alpha|000\\rangle - \\beta|111\\rangle$, which the syndrome can't see (try the Z option in the previous step). The **9-qubit Shor code** combines repetition codes to handle both, and correcting bit flips and phase flips on a qubit is enough to correct an arbitrary single-qubit error.",
    "sources": [
     "qec-repetition",
     "qec-shor"

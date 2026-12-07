@@ -113,6 +113,34 @@ export function card({ title, text, icon, tags = [], meta, body } = {}) {
   );
 }
 
+// Tabs: [[label, panelNode], ...]. Arrow keys move between tabs (the ARIA tabs pattern). `onChange(label)` reports
+// the learner's choice; `selected` picks the starting tab.
+export function tabs(panels, { label = "Views", selected = panels[0]?.[0], onChange } = {}) {
+  const ids = panels.map(() => uniqueId("tab"));
+  const buttons = panels.map(([name], k) => h("button", {
+    type: "button", role: "tab", class: "qp-tab", id: ids[k], "aria-controls": `${ids[k]}-panel`,
+  }, name));
+  const views = panels.map(([, node], k) => h("div", { role: "tabpanel", class: "qp-tabpanel", id: `${ids[k]}-panel`, "aria-labelledby": ids[k], tabindex: "0" }, node));
+  const pick = (k, focus = false) => {
+    buttons.forEach((b, j) => { b.setAttribute("aria-selected", String(j === k)); b.tabIndex = j === k ? 0 : -1; });
+    views.forEach((v, j) => { v.hidden = j !== k; });
+    if (focus) buttons[k].focus();
+  };
+  buttons.forEach((b, k) => {
+    b.addEventListener("click", () => { pick(k); onChange?.(panels[k][0]); });
+    b.addEventListener("keydown", (e) => {
+      const to = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: buttons.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = (to + buttons.length) % buttons.length;
+      pick(next, true);
+      onChange?.(panels[next][0]);
+    });
+  });
+  pick(Math.max(0, panels.findIndex(([name]) => name === selected)));
+  return h("div", { class: "qp-tabset" }, panels.length > 1 ? h("div", { role: "tablist", "aria-label": label, class: "qp-tabs" }, buttons) : null, views);
+}
+
 export function pageHeader(title, subtitle = "") {
   return h("div", { class: "qp-pagehead" }, h("h1", {}, title), subtitle ? h("p", {}, subtitle) : null);
 }
