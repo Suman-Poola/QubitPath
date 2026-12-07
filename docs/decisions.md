@@ -167,3 +167,9 @@ learning without an account. Sign in / Sign out sits in the landing page's top-r
 sidebar (`ui/account.py`). Signing in doesn't save progress to the account yet; that needs the progress database, and
 accounts for children under 13 need parent consent (COPPA) before launch. `requirements.txt` now asks for
 `streamlit[auth]`, which adds Authlib and httpx.
+
+### D30. Hosted on Render, guests only (2026-12-06)
+Suman chose Render: a Python web service deployed from the GitHub repo, with ancillia.org pointed at it through
+Cloudflare. It needs at least 1 GB of memory (the app peaks around 300 MB with one visitor). The first launch is
+guests-only: no secrets file on Render, so there's no Sign in button until accounts save progress and parent consent
+is in place. Settings are in README.md.
