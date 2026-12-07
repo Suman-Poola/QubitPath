@@ -50,7 +50,8 @@ learner's browser.
 
 - **Content comes from the Python app.** After changing lessons, quizzes or landing copy in Python, run
   `python tools/export_web.py` to regenerate `web/data/content.js` (tests/test_web.py fails until you do).
-- **Try it locally:** `python -m http.server -d web 8000`, then open http://localhost:8000.
+- **Try it locally:** `python tools/serve_web.py`, then open http://localhost:8000. It sends the site's real
+  headers and tells the browser to check for newer files, so edits show on a normal refresh.
 - **Check pages:** `python tools/web_check.py landing lessons lesson/EL1 --level Elementary` reports JavaScript
   errors and failed requests; `dev/widgets` shows every interactive widget with its real content.
 - **Deploy:** in Cloudflare, **Workers & Pages > Create > Pages > Connect to Git**, pick this repo, leave the build

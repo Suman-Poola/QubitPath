@@ -50,6 +50,7 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         for name, value in self.headers_for_site:
             self.send_header(name, value)
+        self.send_header("Cache-Control", "no-cache")  # always check for a newer file, so edits show on refresh
         super().end_headers()
 
     def log_message(self, *args):

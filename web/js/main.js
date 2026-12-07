@@ -4,6 +4,7 @@
 import { APP_TITLE, LEVELS, LEVEL_META, NAV_LABELS } from "../data/content.js";
 import { h, mount } from "./ui.js";
 import * as store from "./state.js";
+import { startSmoothScroll } from "./smooth-scroll.js";
 
 const PAGES = {
   "": () => import("./pages/landing.js"),
@@ -131,6 +132,7 @@ document.querySelector(".qp-skip")?.addEventListener("click", (e) => {
 });
 
 window.addEventListener("hashchange", route);
+startSmoothScroll();
 // KaTeX loads with `defer`; wait for it so the first page's math renders.
 if (window.katex) route();
 else window.addEventListener("DOMContentLoaded", route, { once: true });
