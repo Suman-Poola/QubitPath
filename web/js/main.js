@@ -1,0 +1,128 @@
+// Ancillia's app shell: the top bar and a hash router (#/, #/home, #/lessons, #/lesson/EL1, #/lab, #/quiz,
+// #/grown-ups, #/dev/widgets). Each page module exports render(root, params) and may return a cleanup function.
+
+import { APP_TITLE, LEVELS, LEVEL_META, NAV_LABELS } from "../data/content.js";
+import { h, mount } from "./ui.js";
+import * as store from "./state.js";
+
+const PAGES = {
+  "": () => import("./pages/landing.js"),
+  home: () => import("./pages/home.js"),
+  lessons: () => import("./pages/lessons.js"),
+  lesson: () => import("./pages/lesson.js"),
+  lab: () => import("./pages/lab.js"),
+  quiz: () => import("./pages/quiz.js"),
+  "grown-ups": () => import("./pages/grownups.js"),
+  dev: () => import("./pages/dev.js"),
+};
+
+// Pages that use the whole screen without the top bar.
+const NO_SHELL = new Set(["", "lesson"]);
+
+// [route, Python page key] for the top bar. Labels change per level (LEVEL_META nav_overrides).
+const NAV = [
+  ["home", "Home"],
+  ["lessons", "Recorded Learning"],
+  ["lab", "Quantum Lab"],
+  ["quiz", "Quiz & Games"],
+  ["grown-ups", "Responsible AI"],
+];
+
+export function navLabel(pageKey, level = store.get("level")) {
+  return LEVEL_META[level]?.nav_overrides?.[pageKey] ?? NAV_LABELS[pageKey] ?? pageKey;
+}
+
+export function go(path) {
+  location.hash = `#/${path}`;
+}
+
+// Choose a pathway (from the landing page) and open its first page.
+export function startPathway(level, page = "lessons") {
+  store.set("level", level);
+  go(page);
+}
+
+export function parseRoute(hash = location.hash) {
+  const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
+  const [page = "", ...rest] = path.split("/").filter(Boolean);
+  return { page, rest, query: Object.fromEntries(new URLSearchParams(query)) };
+}
+
+function renderTopbar(page) {
+  const level = store.get("level");
+  const bar = document.getElementById("qp-topbar");
+  const levelSelect = h("select", { class: "qp-level-select", "aria-label": "Pathway" },
+    LEVELS.map((l) => h("option", { value: l, selected: l === level }, `${LEVEL_META[l].icon} ${l}`)));
+  levelSelect.addEventListener("change", () => store.set("level", levelSelect.value));
+  mount(bar,
+    h("a", { class: "qp-brand", href: "#/" }, "⚛ ", APP_TITLE),
+    h("nav", { class: "qp-nav", "aria-label": "Main" },
+      NAV.map(([route, key]) => h("a", { href: `#/${route}`, "aria-current": route === page ? "page" : null }, navLabel(key)))),
+    h("div", { class: "qp-topbar-end" },
+      level ? levelSelect : null,
+      h("span", { class: "qp-xp", "aria-label": `${store.get("xp")} XP earned` }, `⭐ ${store.get("xp")} XP`)));
+}
+
+let cleanup = null;
+let renderId = 0;
+
+async function route() {
+  const id = ++renderId;
+  const { page, rest, query } = parseRoute();
+  const load = PAGES[page];
+  const root = document.getElementById("qp-main");
+  if (typeof cleanup === "function") cleanup();
+  cleanup = null;
+
+  // Course pages need a pathway; without one, start on the landing page.
+  const level = store.get("level");
+  if (!load || (!level && !["", "dev", "grown-ups"].includes(page))) {
+    go("");
+    return;
+  }
+
+  document.body.classList.toggle("qp-no-shell", NO_SHELL.has(page));
+  root.classList.toggle("qp-full", NO_SHELL.has(page));
+  document.documentElement.dataset.level = level ?? "";
+  if (!NO_SHELL.has(page)) renderTopbar(page);
+
+  try {
+    const mod = await load();
+    if (id !== renderId) return; // a newer navigation started meanwhile
+    mount(root);
+    cleanup = await mod.render(root, { rest, query, level });
+  } catch (err) {
+    console.error(err);
+    mount(root, h("div", { class: "qp-narrow qp-panel" },
+      h("h1", {}, "Something went wrong"),
+      h("p", {}, "This page couldn't load. Try going back to the start."),
+      h("a", { class: "qp-btn qp-btn-primary", href: "#/" }, "Back to the start")));
+  }
+  document.title = page ? `${titleFor(page)} · ${APP_TITLE}` : `${APP_TITLE} | Quantum Learning`;
+  if (page !== "") window.scrollTo(0, 0);
+}
+
+function titleFor(page) {
+  const entry = NAV.find(([r]) => r === page);
+  return entry ? navLabel(entry[1]) : page === "lesson" ? "Lesson" : page.charAt(0).toUpperCase() + page.slice(1);
+}
+
+// The top bar's XP and pathway follow the learner's progress.
+store.subscribe(() => {
+  const { page } = parseRoute();
+  document.documentElement.dataset.level = store.get("level") ?? "";
+  if (!NO_SHELL.has(page)) renderTopbar(page);
+});
+
+let lastLevel = store.get("level");
+store.subscribe(() => {
+  if (store.get("level") !== lastLevel) {
+    lastLevel = store.get("level");
+    route(); // a new pathway re-renders the page for it
+  }
+});
+
+window.addEventListener("hashchange", route);
+// KaTeX loads with `defer`; wait for it so the first page's math renders.
+if (window.katex) route();
+else window.addEventListener("DOMContentLoaded", route, { once: true });

@@ -1,0 +1,7 @@
+/* Page and widget styles, one file per area so they can be worked on separately. */
+@import url(landing.css);
+@import url(course.css);
+@import url(widgets-wa.css);
+@import url(widgets-wb.css);
+@import url(widgets-aa.css);
+@import url(widgets-ab.css);

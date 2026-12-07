@@ -1,0 +1,142 @@
+"""The JavaScript site (web/): its quantum simulator agrees with Qiskit, and its content matches the Python app's.
+
+The browser checks need the dev-only Playwright and Google Chrome (requirements-dev.txt); without them they skip.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import random
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+from ui.walkthrough_content import WALKTHROUGHS  # noqa: E402
+from ui.walkthroughs import ideal_probabilities  # noqa: E402
+
+try:
+    from playwright.sync_api import sync_playwright
+
+    import web_check
+except ImportError:  # dev tools not installed
+    sync_playwright = None
+
+
+def content_circuits() -> list[tuple[int, list]]:
+    return [(s["try"]["qubits"], ops) for steps in WALKTHROUGHS.values() for s in steps
+            if s.get("try", {}).get("kind") == "circuit" for ops in s["try"]["recipes"].values()]
+
+
+def random_circuits(count: int = 40, seed: int = 7) -> list[tuple[int, list]]:
+    rng = random.Random(seed)
+    one, rot, two = ["h", "x", "y", "z", "s", "sdg", "t", "tdg"], ["rx", "ry", "rz", "p"], ["cx", "cz", "swap"]
+    out = []
+    for _ in range(count):
+        n = rng.randint(1, 4)
+        ops = []
+        for _ in range(rng.randint(1, 10)):
+            kind = rng.random()
+            if kind < 0.4:
+                ops.append([rng.choice(one), rng.randrange(n)])
+            elif kind < 0.7 or n == 1:
+                ops.append([rng.choice(rot), round(rng.uniform(-math.pi, math.pi), 4), rng.randrange(n)])
+            else:
+                a, b = rng.sample(range(n), 2)
+                ops.append([rng.choice(two), a, b])
+        out.append((n, ops))
+    return out
+
+
+def qiskit_amplitudes(n: int, ops: list) -> list[list[float]]:
+    qc = QuantumCircuit(n)
+    for name, *args in ops:
+        getattr(qc, name)(*args)
+    return [[float(a.real), float(a.imag)] for a in Statevector.from_instruction(qc).data]
+
+
+@unittest.skipIf(sync_playwright is None, "Playwright isn't installed (requirements-dev.txt)")
+class TestWebSimulator(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server, port = web_check.serve()
+        cls.pw = sync_playwright().start()
+        try:
+            cls.browser = cls.pw.chromium.launch(channel="chrome")
+        except Exception as e:  # noqa: BLE001
+            cls.pw.stop()
+            cls.server.shutdown()
+            raise unittest.SkipTest(f"Chrome isn't available: {e}")
+        cls.page = cls.browser.new_page()
+        cls.page.goto(f"http://127.0.0.1:{port}/js/quantum.js")  # any same-origin page will do
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.server.shutdown()
+
+    def js(self, expression: str, arg=None):
+        return self.page.evaluate(f"async (arg) => {{ const Q = await import('/js/quantum.js'); return {expression}; }}", arg)
+
+    def test_content_circuits_match_qiskit(self):
+        circuits = content_circuits()
+        self.assertGreater(len(circuits), 10)
+        got = self.js("arg.map(([n, ops]) => Q.idealProbabilities(n, ops))", circuits)
+        for (n, ops), probs in zip(circuits, got):
+            with self.subTest(ops=ops):
+                for outcome, p in ideal_probabilities(n, [tuple(o) for o in ops]).items():
+                    self.assertAlmostEqual(probs[outcome], p, places=9)
+
+    def test_random_circuits_match_qiskit_amplitudes(self):
+        circuits = random_circuits()
+        got = self.js("arg.map(([n, ops]) => Q.runCircuit(n, ops).amplitudes().map(a => [a.re, a.im]))", circuits)
+        for (n, ops), amps in zip(circuits, got):
+            with self.subTest(n=n, ops=ops):
+                np.testing.assert_allclose(np.array(amps), np.array(qiskit_amplitudes(n, ops)), atol=1e-9)
+
+    def test_pauli_expectations_match_qiskit(self):
+        from qiskit.quantum_info import SparsePauliOp
+        for n, ops in random_circuits(15, seed=11):
+            labels = ["".join(random.Random(len(ops) + k).choice("IXYZ") for _ in range(n)) for k in range(3)]
+            got = self.js("arg.labels.map(l => Q.runCircuit(arg.n, arg.ops).expectation(l))", {"n": n, "ops": ops, "labels": labels})
+            qc = QuantumCircuit(n)
+            for name, *args in ops:
+                getattr(qc, name)(*args)
+            sv = Statevector.from_instruction(qc)
+            for label, value in zip(labels, got):
+                with self.subTest(ops=ops, label=label):
+                    self.assertAlmostEqual(value, float(sv.expectation_value(SparsePauliOp(label)).real), places=9)
+
+    def test_sampling_follows_probabilities(self):
+        counts = self.js("Q.sampleCounts(2, [['h', 0], ['cx', 0, 1]], 20000, Q.seededRandom(1))")
+        self.assertEqual(sum(counts.values()), 20000)
+        self.assertEqual(counts["01"] + counts["10"], 0)
+        self.assertAlmostEqual(counts["00"] / 20000, 0.5, delta=0.02)
+
+    def test_minimize_finds_a_minimum(self):
+        result = self.js("Q.minimize(([x, y]) => (x - 1) ** 2 + (y + 2) ** 2 + 3, [0, 0])")
+        self.assertAlmostEqual(result["fun"], 3, places=5)
+
+
+class TestWebContent(unittest.TestCase):
+    def test_exported_content_is_current(self):
+        """web/data/content.js matches the Python content; run tools/export_web.py after changing lessons."""
+        import export_web
+        text = (ROOT / "web" / "data" / "content.js").read_text(encoding="utf-8")
+        for name in ("WALKTHROUGHS", "ACTIVITIES", "CURRICULUM", "QUIZZES"):
+            with self.subTest(name=name):
+                expected = json.dumps(export_web.plain(export_web.content()[name]), ensure_ascii=False, indent=1)
+                self.assertIn(f"export const {name} = {expected};", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
