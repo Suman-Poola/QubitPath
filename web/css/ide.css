@@ -3,10 +3,8 @@
 .qp-lesson-wide .qp-lesson-actions { max-width: 88rem; }
 .qp-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--qp-space-6); align-items: start; }
 .qp-split-text > * + * { margin-top: var(--qp-space-3); }
-.qp-split-side { position: sticky; top: var(--qp-space-3); }
 @media (max-width: 1000px) {
   .qp-split { grid-template-columns: minmax(0, 1fr); }
-  .qp-split-side { position: static; }
 }
 
 /* tabs: Code | Interactive */
@@ -28,7 +26,7 @@
 .qp-ide-title, .qp-ide-outhead > span { font: 600 var(--qp-text-sm) var(--qp-font-mono); color: var(--qp-text-soft); }
 .qp-ide-actions { display: flex; gap: var(--qp-space-2); flex-wrap: wrap; justify-content: flex-end; }
 .qp-ide-actions [hidden] { display: none; }
-.qp-ide-editor { min-height: 12rem; max-height: 60vh; overflow: auto; font-size: 14px; }
+.qp-ide-editor { min-height: 12rem; font-size: 14px; }
 .qp-ide-editor .cm-editor { min-height: 12rem; }
 .qp-ide-editor .cm-editor.cm-focused { outline: 2px solid var(--qp-primary); outline-offset: -2px; }
 .qp-ide-editor .cm-scroller { font-family: var(--qp-font-mono); line-height: 1.55; }
@@ -37,8 +35,10 @@
 .qp-ide-loading, .qp-ide-hint { margin: 0; padding: 12px; color: var(--qp-text-muted); font-size: var(--qp-text-sm); }
 .qp-ide-outhead { border-top: 1px solid var(--qp-border); }
 .qp-ide-status { margin: 0; font-size: var(--qp-text-xs); color: var(--qp-text-muted); }
-.qp-ide-out { max-height: 50vh; overflow: auto; padding: 4px 0; }
-.qp-ide-text { margin: 0; padding: 8px 12px; font: 13px/1.5 var(--qp-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.qp-ide-out { padding: 4px 0; }
+/* Output keeps its lines (circuit drawings), scrolling sideways when wide; each block is focusable for keyboards. */
+.qp-ide-text { margin: 0; padding: 8px 12px; font: 13px/1.5 var(--qp-font-mono); white-space: pre; overflow-x: auto; }
+.qp-ide-text:focus-visible, .qp-ide-latex:focus-visible { outline: 2px solid var(--qp-primary); outline-offset: -2px; }
 .qp-ide-stderr { color: var(--qp-warning); }
 .qp-ide-error { color: var(--qp-error); background: var(--qp-error-bg); }
 .qp-ide-charts, .qp-ide-latex { padding: 8px 12px; }

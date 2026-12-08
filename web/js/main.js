@@ -1,5 +1,5 @@
 // Ancillia's app shell: the top bar and a hash router (#/, #/home, #/lessons, #/lesson/EL1, #/lab, #/quiz,
-// #/analytics, #/grown-ups, #/dev/widgets). Each page module exports render(root, params) and may return a cleanup function.
+// #/analytics, #/privacy, #/terms, #/accessibility, #/dev/widgets). Each page module exports render(root, params) and may return a cleanup function.
 
 import { APP_TITLE, LEVELS, LEVEL_META, NAV_LABELS } from "../data/content.js";
 import { h, mount } from "./ui.js";
@@ -15,12 +15,20 @@ const PAGES = {
   lab: () => import("./pages/lab.js"),
   quiz: () => import("./pages/quiz.js"),
   analytics: () => import("./pages/analytics.js"),
-  "grown-ups": () => import("./pages/grownups.js"),
+  privacy: () => import("./pages/legal.js").then((m) => m.page("privacy")),
+  terms: () => import("./pages/legal.js").then((m) => m.page("terms")),
+  accessibility: () => import("./pages/legal.js").then((m) => m.page("accessibility")),
   dev: () => import("./pages/dev.js"),
 };
 
 // Pages that use the whole screen without the top bar.
 const NO_SHELL = new Set(["", "lesson"]);
+
+// Pages that work without choosing a pathway first.
+const OPEN_PAGES = new Set(["", "dev", "privacy", "terms", "accessibility"]);
+
+// Old addresses that moved.
+const MOVED = { "grown-ups": "privacy" };
 
 // [route, Python page key] for the top bar. Labels change per level (LEVEL_META nav_overrides).
 const NAV = [
@@ -29,8 +37,9 @@ const NAV = [
   ["lab", "Quantum Lab"],
   ["quiz", "Quiz & Games"],
   ["analytics", "Analytics"],
-  ["grown-ups", "Responsible AI"],
 ];
+
+const LEGAL_TITLES = { privacy: "Privacy Policy", terms: "Terms of Use", accessibility: "Accessibility" };
 
 export function navLabel(pageKey, level = store.get("level")) {
   return LEVEL_META[level]?.nav_overrides?.[pageKey] ?? NAV_LABELS[pageKey] ?? pageKey;
@@ -79,6 +88,7 @@ let firstRender = true;
 async function route() {
   const id = ++renderId;
   const { page, rest, query } = parseRoute();
+  if (MOVED[page]) { location.replace(`#/${MOVED[page]}`); return; }
   const load = PAGES[page];
   const root = document.getElementById("qp-main");
   const { kind = page === "lesson" ? "lesson" : "page", from = null } = next ?? {};
@@ -86,7 +96,7 @@ async function route() {
 
   // Course pages need a pathway; without one, start on the landing page.
   const level = store.get("level");
-  if (!load || (!level && !["", "dev", "grown-ups"].includes(page))) {
+  if (!load || (!level && !OPEN_PAGES.has(page))) {
     go("");
     return;
   }
@@ -102,6 +112,7 @@ async function route() {
     if (typeof cleanup === "function") cleanup();
     cleanup = null;
     document.body.classList.toggle("qp-no-shell", NO_SHELL.has(page));
+    document.body.classList.toggle("qp-focus-mode", page === "lesson"); // lessons hide the site footer
     root.classList.toggle("qp-full", NO_SHELL.has(page));
     document.documentElement.dataset.level = level ?? "";
     if (!NO_SHELL.has(page)) renderTopbar(page);
@@ -128,6 +139,7 @@ async function route() {
 
 function titleFor(page) {
   const entry = NAV.find(([r]) => r === page);
+  if (LEGAL_TITLES[page]) return LEGAL_TITLES[page];
   return entry ? navLabel(entry[1]) : page === "lesson" ? "Lesson" : page.charAt(0).toUpperCase() + page.slice(1);
 }
 

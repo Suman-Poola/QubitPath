@@ -76,6 +76,18 @@ export function reset() {
   changed();
 }
 
+// Deletes everything Ancillia keeps in this browser (progress, settings, code edits, open-tab notes) and starts
+// fresh, back at the landing page's pathway choice.
+export function clearAll() {
+  try {
+    for (const area of [window.localStorage, window.sessionStorage]) {
+      for (const key of Object.keys(area)) if (key.startsWith("ancillia.") || key.startsWith("qp.")) area.removeItem(key);
+    }
+  } catch { /* storage blocked: nothing was saved */ }
+  state = DEFAULTS();
+  for (const fn of listeners) fn(state);
+}
+
 // ---------------------------------------------------------------------------
 // XP: once for each thing learned (ui/rewards.py)
 // ---------------------------------------------------------------------------

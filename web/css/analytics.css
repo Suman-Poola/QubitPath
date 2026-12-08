@@ -7,7 +7,7 @@
 }
 .qp-an-metric b { font-family: var(--qp-font-display); font-size: var(--qp-text-2xl); color: var(--qp-text); line-height: 1.1; }
 .qp-an-note { font-size: var(--qp-text-xs); }
-.qp-an-cols { display: grid; gap: var(--qp-space-4); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+.qp-an-cols { display: grid; gap: var(--qp-space-4); grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); align-items: start; }
 .qp-an h2 { font-size: var(--qp-text-lg); }
 .qp-an-radar svg { max-height: 340px; }
 .qp-an-ring { fill: none; stroke: var(--qp-border); stroke-width: 1; }

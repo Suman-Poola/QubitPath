@@ -316,7 +316,7 @@ a) { color: var(--qp-on-ink); }
   margin-right: .5rem;
 }
 .qp-step .qp-step-icon { font-size: 1.3rem; vertical-align: middle; }
-.qp-step h4 { margin: .6rem 0 .3rem; color: var(--qp-text); }
+.qp-step h3 { margin: .6rem 0 .3rem; color: var(--qp-text); }
 .qp-step p { color: var(--qp-text-soft); font-size: .93rem; line-height: 1.5; margin: 0; }
 .qp-inside { min-height: 330px; }
 .qp-inside .qp-inside-meta { color: var(--qp-brand-alt); font-family: var(--qp-font-mono); font-size: var(--qp-text-xs); }
@@ -329,3 +329,20 @@ a) { color: var(--qp-on-ink); }
 .qp-footer .qp-footer-brand { font-family: var(--qp-font-display); color: var(--qp-brand-alt); font-weight: 600; font-size: 1.05rem; }
 .qp-footer .qp-footer-note { color: var(--qp-text-muted); font-size: .85rem; }
 .qp-footer a { color: var(--qp-link); }
+
+/* The site footer: legal links on every page except the lesson player's focus mode. */
+.qp-sitefoot { max-width: 72rem; margin: 0 auto; padding: var(--qp-space-4) 16px var(--qp-space-6); text-align: center;
+  border-top: 1px solid var(--qp-border); color: var(--qp-text-muted); font-size: var(--qp-text-sm); }
+.qp-sitefoot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-bottom: var(--qp-space-2); }
+.qp-sitefoot a { color: var(--qp-link); display: inline-block; padding: 6px 2px; }
+.qp-sitefoot p { margin: 0; }
+body.qp-focus-mode .qp-sitefoot { display: none; }
+body.qp-no-shell .qp-sitefoot { border-top: 0; padding-top: 0; } /* the landing page: continues its own footer */
+
+/* Legal pages */
+.qp-legal-text h2 { margin-top: var(--qp-space-6); }
+.qp-legal-text li + li { margin-top: 4px; }
+.qp-legal-text table { width: 100%; border-collapse: collapse; margin: var(--qp-space-3) 0; font-size: var(--qp-text-sm); }
+.qp-legal-text th, .qp-legal-text td { text-align: left; padding: 8px; border-bottom: 1px solid var(--qp-border); vertical-align: top; }
+.qp-legal-data { margin-top: var(--qp-space-6); padding-top: var(--qp-space-4); border-top: 1px solid var(--qp-border); }
+.qp-lab-heading { font-size: 1.17em; }

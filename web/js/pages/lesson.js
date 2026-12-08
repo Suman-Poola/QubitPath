@@ -181,7 +181,7 @@ export function render(root, { rest }) {
   const live = h("div", { class: "qp-sr-only", "aria-live": "polite" });
   const toast = h("div", { class: "qp-lesson-toast", role: "status" });
   const topbar = h("div", { class: "qp-lesson-top" });
-  const stepBox = h("main", { class: "qp-lesson-step", id: "qp-lesson-step" });
+  const stepBox = h("div", { class: "qp-lesson-step", id: "qp-lesson-step" }); // inside <main id="qp-main">
   const bar = h("div", { class: "qp-lesson-bar" });
   let primary = null; // the main button, for keyboard Enter
 

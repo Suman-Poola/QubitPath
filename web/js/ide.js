@@ -137,6 +137,7 @@ function makeEditor(m, parent, doc, { onChange, onRun, label }) {
         indentUnit.of("    "), m.python.python(), syntaxHighlighting(m.highlight.classHighlighter),
         keymap.of([{ key: "Mod-Enter", run }, { key: "Shift-Enter", run }, ...closeBracketsKeymap, ...defaultKeymap,
           ...searchKeymap, ...historyKeymap, ...completionKeymap, indentWithTab]),
+        EditorView.lineWrapping, // no sideways scrolling inside the editor
         EditorView.contentAttributes.of({ "aria-label": label }),
         EditorView.updateListener.of((u) => { if (u.docChanged) onChange(u.state.doc.toString()); }),
       ],
@@ -154,7 +155,7 @@ function renderDisplay(kind, payload) {
 }
 
 function renderLatex(tex) {
-  const el = h("div", { class: "qp-ide-latex" });
+  const el = h("div", { class: "qp-ide-latex", tabindex: "0" });
   try { window.katex.render(tex, el, { displayMode: true, throwOnError: false }); } catch { el.textContent = tex; }
   return el;
 }
@@ -176,7 +177,7 @@ export function codePanel({ lessonId, step }) {
   let stdout = null; // the <pre> that printed text goes into
   const write = (text, cls) => {
     if (!stdout || stdout.dataset.kind !== cls) {
-      stdout = h("pre", { class: `qp-ide-text ${cls}`, "data-kind": cls });
+      stdout = h("pre", { class: `qp-ide-text ${cls}`, "data-kind": cls, tabindex: "0" });
       out.append(stdout);
     }
     stdout.textContent += text;
@@ -203,9 +204,9 @@ export function codePanel({ lessonId, step }) {
         runId = null;
         setRunning(false);
         if (result.stopped) out.append(h("p", { class: "qp-ide-hint" }, "Stopped."));
-        else if (result.error) out.append(h("pre", { class: "qp-ide-text qp-ide-error" }, result.error));
+        else if (result.error) out.append(h("pre", { class: "qp-ide-text qp-ide-error", tabindex: "0" }, result.error));
         else if (result.latex) out.append(renderLatex(result.latex));
-        else if (result.repr) out.append(h("pre", { class: "qp-ide-text qp-ide-stdout" }, result.repr));
+        else if (result.repr) out.append(h("pre", { class: "qp-ide-text qp-ide-stdout", tabindex: "0" }, result.repr));
         if (!out.childNodes.length) out.append(h("p", { class: "qp-ide-hint" }, "Done (nothing was printed). Use print() to see values."));
         if (!result.stopped) statusLine.textContent = `Ran in ${((performance.now() - started) / 1000).toFixed(1)} s.`;
       },

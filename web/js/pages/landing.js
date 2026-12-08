@@ -137,7 +137,7 @@ function how() {
     chapter("qp-how", `How ${L.productName} works`),
     h("div", { class: "qp-landing-cols" }, HOW.map(([icon, title, text]) =>
       h("div", { class: "qp-howcard" },
-        h("div", { class: "qp-how-icon" }, icon), h("h4", {}, title), h("p", { class: "qp-muted" }, text)))),
+        h("div", { class: "qp-how-icon" }, icon), h("h3", {}, title), h("p", { class: "qp-muted" }, text)))),
     h("div", { class: "qp-row qp-landing-links" },
       h("a", { class: "qp-btn", href: "https://quantum.cloud.ibm.com/learning/en/courses", target: "_blank", rel: "noopener noreferrer" }, "IBM Quantum Learning catalog"),
       h("a", { class: "qp-btn", href: "https://quantum.cloud.ibm.com/docs/en/guides", target: "_blank", rel: "noopener noreferrer" }, "Qiskit documentation")),
@@ -151,7 +151,7 @@ function getStarted() {
     h("div", { class: "qp-landing-cols" }, L.steps.map((s, i) =>
       h("div", { class: "qp-step" },
         h("span", { class: "qp-step-num" }, String(i + 1)), h("span", { class: "qp-step-icon" }, s.icon),
-        h("h4", {}, s.title), h("p", {}, s.text.replace("{levels}", levelList))))),
+        h("h3", {}, s.title), h("p", {}, s.text.replace("{levels}", levelList))))),
     h("h3", { class: "qp-landing-sub" }, "Inside each pathway"),
     h("div", { class: "qp-landing-cols" }, LEVELS.map((level) => {
       const lessons = CURRICULUM[level];

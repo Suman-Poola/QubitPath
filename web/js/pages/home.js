@@ -77,7 +77,7 @@ function pathList(lessons, level, targetId) {
 // Changes apply when a field is left or a goal picked, so typing isn't interrupted by re-rendering.
 function settings(level, rerender) {
   const nameId = "qp-home-name", goalId = "qp-home-goal";
-  const name = h("input", { id: nameId, type: "text", maxlength: MAX_NAME_CHARS, autocomplete: "off",
+  const name = h("input", { id: nameId, type: "text", maxlength: MAX_NAME_CHARS, autocomplete: "off", "aria-describedby": `${nameId}-hint`,
     value: store.get("name") || DEFAULT_NAME });
   name.addEventListener("change", () => {
     store.set("name", name.value.trim().slice(0, MAX_NAME_CHARS) || null);
@@ -90,7 +90,8 @@ function settings(level, rerender) {
     rerender();
   });
   return h("details", { class: "qp-home-settings" }, h("summary", {}, "Your settings"),
-    h("div", { class: "qp-field" }, h("label", { for: nameId }, "Your name"), name),
+    h("div", { class: "qp-field" }, h("label", { for: nameId }, "Your name"), name,
+      h("p", { class: "qp-caption", id: `${nameId}-hint` }, "A nickname is fine. It stays on this device.")),
     h("div", { class: "qp-field" }, h("label", { for: goalId }, "Your goal"), goal));
 }
 

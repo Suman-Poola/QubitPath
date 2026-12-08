@@ -59,6 +59,12 @@ learner's browser.
   `web/py/lessons/<lesson id>.py`, one `# %% Step N` cell per step that needs its own; `tests/test_ide.py` runs every
   cell under real Qiskit and the subset and compares the results. `python tools/vendor_ide.py` re-downloads the
   editor and Python into versioned folders in `web/vendor/`.
+- **Legal pages and contact:** Privacy, Terms and Accessibility live in `web/js/pages/legal.js` (D34). Their
+  contact, privacy@ancillia.org, needs Cloudflare Email Routing: in the Cloudflare dashboard open ancillia.org >
+  **Email > Email Routing**, enable it (it adds the MX and SPF records), add and verify your own inbox as a
+  destination, then create the custom address `privacy` that sends to it. Routing only receives mail: replies come
+  from your own address. Renew the `Expires` date in `web/.well-known/security.txt` every year (a test fails a
+  month before it lapses). After the first deploy, check that https://ancillia.org/.well-known/security.txt loads.
 - **Deploy:** in Cloudflare, **Workers & Pages > Create > Pages > Connect to Git**, pick this repo, leave the build
   command empty and set the **build output directory** to `web`. Then add `ancillia.org` under **Custom domains**.
   `web/_headers` sets the security headers (only ancillia.org itself may supply scripts, styles and fonts).

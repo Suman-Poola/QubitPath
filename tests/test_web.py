@@ -147,5 +147,44 @@ class TestWebContent(unittest.TestCase):
                 self.assertIn(old, raw)
 
 
+class TestWebPolicies(unittest.TestCase):
+    """The legal pages and security.txt match what the site does (web/js/pages/legal.js, docs/decisions.md D34)."""
+
+    WEB = ROOT / "web"
+
+    def test_security_txt_is_valid_and_current(self):
+        """RFC 9116: Contact and one Expires, less than a year away. Renew Expires before this fails."""
+        import datetime
+        text = (self.WEB / ".well-known" / "security.txt").read_text(encoding="utf-8")
+        fields = [line.split(":", 1) for line in text.splitlines() if line and not line.startswith("#")]
+        names = [name.strip().lower() for name, _ in fields]
+        self.assertIn("contact", names)
+        self.assertEqual(names.count("expires"), 1)
+        expires = datetime.datetime.fromisoformat(dict((n.strip().lower(), v.strip()) for n, v in fields)["expires"].replace("Z", "+00:00"))
+        now = datetime.datetime.now(datetime.timezone.utc)
+        self.assertGreater(expires, now + datetime.timedelta(days=30), "security.txt expires within a month: renew it")
+        self.assertLess(expires, now + datetime.timedelta(days=366))
+
+    def test_every_page_links_the_legal_pages(self):
+        html = (self.WEB / "index.html").read_text(encoding="utf-8")
+        for route in ("#/privacy", "#/terms", "#/accessibility", "mailto:privacy@ancillia.org"):
+            self.assertIn(f'href="{route}"', html)
+
+    def test_privacy_policy_matches_the_site(self):
+        """The policy says nothing is collected and no outside company is contacted: keep it that way, or update it."""
+        csp = next(line for line in (self.WEB / "_headers").read_text(encoding="utf-8").splitlines() if "Content-Security-Policy" in line)
+        self.assertNotIn("http", csp, "the CSP allows another site: say so in the privacy policy")
+        code = "\n".join(p.read_text(encoding="utf-8") for p in (self.WEB / "js").rglob("*.js"))
+        for tracker in ("document.cookie", "sendBeacon", "googletagmanager", "google-analytics", "cloudflareinsights"):
+            self.assertNotIn(tracker, code, f"{tracker} collects data: update the privacy policy first")
+        legal = (self.WEB / "js" / "pages" / "legal.js").read_text(encoding="utf-8")
+        self.assertRegex(legal, r'const UPDATED = "[A-Z][a-z]+ \d{1,2}, \d{4}";')
+        for linked in ("vendor/katex/LICENSE", "vendor/marked/LICENSE.md", "fonts/OFL-rajdhani.txt"):
+            self.assertTrue((self.WEB / linked).exists(), linked)
+        for folder in ("codemirror", "pyodide"):
+            versioned = next(self.WEB.joinpath("vendor").glob(f"{folder}-*"))
+            self.assertIn(f"/vendor/{versioned.name}/LICENSE", legal, "update the licence links in legal.js")
+
+
 if __name__ == "__main__":
     unittest.main()

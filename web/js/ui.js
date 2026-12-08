@@ -196,7 +196,10 @@ export function radioGroup({ legend, options, onChange, value = null, horizontal
       fs.index = k;
       onChange?.(o.value, k);
     });
-    fs.append(h("label", { class: "qp-radio-option" }, input, mdInline(o.label)));
+    // An answer that is only maths gets a spoken "Option A:" first, so it has a name before its maths is read.
+    const mathOnly = !String(o.label).replace(/\$[^$]*\$/g, "").replace(/[\s.,;:()]/g, "");
+    fs.append(h("label", { class: "qp-radio-option" }, input,
+      mathOnly ? h("span", { class: "qp-sr-only" }, `Option ${String.fromCharCode(65 + k)}: `) : null, mdInline(o.label)));
   });
   return fs;
 }
@@ -391,8 +394,9 @@ export function circuitCode(qubits, ops, shots) {
   ].join("\n");
 }
 
+// Focusable, so a keyboard can scroll a block wider than the screen.
 export function codeBlock(code) {
-  return h("pre", { class: "qp-code" }, h("code", {}, code));
+  return h("pre", { class: "qp-code", tabindex: "0" }, h("code", {}, code));
 }
 
 // "|00⟩" style labels for every basis state of n qubits.

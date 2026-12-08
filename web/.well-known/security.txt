@@ -1,0 +1,6 @@
+# Ancillia (https://ancillia.org): how to report a security problem (RFC 9116).
+# Please email a description and steps to reproduce. We aim to reply within a week.
+Contact: mailto:privacy@ancillia.org
+Expires: 2027-11-30T00:00:00Z
+Preferred-Languages: en
+Canonical: https://ancillia.org/.well-known/security.txt

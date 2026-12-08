@@ -106,10 +106,10 @@ function experimentLab(root, level) {
     const probs = state.probabilities();
     const amps = state.amplitudes();
     const side = erudite
-      ? [h("h4", {}, "Statevector amplitudes"),
+      ? [h("h3", {}, "Statevector amplitudes"),
         table(["basis", "real", "imag", "probability"], amps.map((a, k) =>
           [bitstring(k, qubits), a.re.toFixed(4), a.im.toFixed(4), probs[k].toFixed(4)]))]
-      : [h("h4", {}, "Outcome probabilities"),
+      : [h("h3", {}, "Outcome probabilities"),
         table(["basis", "probability"], probs.map((p, k) => [bitstring(k, qubits), `${(100 * p).toFixed(0)}%`]))];
 
     let verdict;
@@ -141,7 +141,7 @@ function experimentLab(root, level) {
     erudite
       ? pageHeader("Qiskit quantum laboratory", "Create an ideal circuit, inspect its state, and compare your prediction with sampled measurement counts.")
       : pageHeader("Circuit Playground", "Build a simple circuit and compare your prediction with the sampled measurement counts."),
-    h("div", { class: "qp-lab-cols" }, controls, h("div", {}, h("h3", {}, "Circuit"), circuitBox)),
+    h("div", { class: "qp-lab-cols" }, controls, h("div", {}, h("h2", { class: "qp-lab-heading" }, "Circuit"), circuitBox)),
     results));
 }
 

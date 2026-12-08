@@ -203,3 +203,38 @@ real Qiskit and the subset and requires the same results. Python starts only whe
 Run (about 17 MB, then cached) and runs in a Web Worker, so Stop can end any program. Each step's existing
 simulation moved to an "Interactive" tab beside the "Code" tab. The CSP adds `'wasm-unsafe-eval'`, which allows
 compiling WebAssembly but not JavaScript eval.
+
+### D34. Launch without accounts; legal pages replace the Responsible AI page (2026-12-08)
+Suman asked to finish the Responsible AI page's "What a production platform still needs" list, remove the page,
+and add the legal pages. Suman chose to launch with no accounts, so the site still collects no personal
+information. Done for launch:
+- **Accessibility:** an axe-core scan of all 163 screens (every page, walkthrough step and activity part) found
+  four kinds of problems, and they are fixed:
+  - the lesson player had a second `<main>`
+  - the code editor had a scrollable area that keyboards couldn't reach
+  - some headings skipped levels (landing page, Lab)
+  - multiple-choice answers that are only maths had no label
+- **Security:** `/.well-known/security.txt` (RFC 9116), HSTS and COOP headers.
+- **Age-appropriate design:** no data collected, no chat or posting, and a hint that a nickname is fine for the
+  display name.
+- **Legal pages:** `#/privacy`, `#/terms` and `#/accessibility` (`web/js/pages/legal.js`), linked from a footer
+  on every page except the lesson player. They follow:
+  - the FTC's COPPA FAQ (COPPA applies only when personal information is collected, but the FTC recommends a
+    privacy policy on every child-directed site)
+  - CalOPPA (effective date, Do Not Track and third-party tracking statements)
+  - W3C's guide to accessibility statements
+  - Cloudflare's privacy policy (Cloudflare processes visitor IP addresses as our service provider)
+
+  The contact address is privacy@ancillia.org, forwarded by Cloudflare Email Routing. `tests/test_web.py` fails
+  if cookies, analytics, beacons or another site in the CSP appear: the privacy policy must change first.
+  `#/grown-ups` now redirects to `#/privacy`.
+
+Left for later, because each needs a server, accounts or keys:
+- identity and roles, a database, Google/Apple/email login and verifiable parental consent (Q3)
+- live-session APIs (live tutoring is hidden, Q5)
+- instructor content uploads
+- the AI tutor and its evaluation (Q2)
+- real IBM quantum hardware
+
+Any of these that collects personal information needs the privacy policy rewritten first, including COPPA
+parental consent. The FTC's amended COPPA Rule has applied in full since April 22, 2026.
