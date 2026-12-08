@@ -171,13 +171,20 @@ class TestWebPolicies(unittest.TestCase):
             self.assertIn(f'href="{route}"', html)
 
     def test_privacy_policy_matches_the_site(self):
-        """The policy says nothing is collected and no outside company is contacted: keep it that way, or update it."""
+        """The policy says nothing personal is collected and Cloudflare's analytics is the only outside company the
+        browser contacts: keep it that way, or update the policy."""
+        import re
         csp = next(line for line in (self.WEB / "_headers").read_text(encoding="utf-8").splitlines() if "Content-Security-Policy" in line)
-        self.assertNotIn("http", csp, "the CSP allows another site: say so in the privacy policy")
-        code = "\n".join(p.read_text(encoding="utf-8") for p in (self.WEB / "js").rglob("*.js"))
+        outside = set(re.findall(r"https?://([^/;\s]+)", csp))
+        self.assertLessEqual(outside, {"static.cloudflareinsights.com", "cloudflareinsights.com"},
+                             "the CSP allows another site: say so in the privacy policy")
+        code = "\n".join(p.read_text(encoding="utf-8") for p in (self.WEB / "js").rglob("*.js")
+                         if p.name != "legal.js")  # the policy's own text names Cloudflare's script
         for tracker in ("document.cookie", "sendBeacon", "googletagmanager", "google-analytics", "cloudflareinsights"):
             self.assertNotIn(tracker, code, f"{tracker} collects data: update the privacy policy first")
         legal = (self.WEB / "js" / "pages" / "legal.js").read_text(encoding="utf-8")
+        if outside:
+            self.assertIn("Cloudflare Web Analytics", legal, "the CSP allows Cloudflare's analytics: the policy must describe it")
         self.assertRegex(legal, r'const UPDATED = "[A-Z][a-z]+ \d{1,2}, \d{4}";')
         for linked in ("vendor/katex/LICENSE", "vendor/marked/LICENSE.md", "fonts/OFL-rajdhani.txt"):
             self.assertTrue((self.WEB / linked).exists(), linked)

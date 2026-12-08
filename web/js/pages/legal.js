@@ -2,9 +2,10 @@
 //
 // Written from the FTC's COPPA guidance (ftc.gov "Complying with COPPA: Frequently Asked Questions"), California's
 // privacy-policy law (CalOPPA, Bus. & Prof. Code § 22575: effective date, Do Not Track, third-party tracking),
-// W3C's "Developing an Accessibility Statement" (w3.org/WAI/planning/statements) and Cloudflare's privacy policy.
-// They describe what the site actually does: if it starts collecting anything (accounts, analytics, a contact form,
-// the AI tutor), these pages must change first. docs/decisions.md D34 has the background.
+// W3C's "Developing an Accessibility Statement" (w3.org/WAI/planning/statements), Cloudflare's privacy policy and
+// its Web Analytics documentation (developers.cloudflare.com/web-analytics: what it collects, no cookies, retention).
+// They describe what the site actually does: if it starts collecting anything more (accounts, other analytics, a
+// contact form, the AI tutor), these pages must change first. docs/decisions.md D34 and D35 have the background.
 
 import { button, feedback, h, md, mount, pageHeader } from "../ui.js";
 import * as store from "../state.js";
@@ -18,8 +19,10 @@ const PRIVACY = `
 
 ## The short version
 
-- Ancillia doesn't collect personal information. There are no accounts, sign-ups, forms, cookies, analytics, ads
-  or third-party trackers.
+- Ancillia doesn't collect personal information. There are no accounts, sign-ups, forms, cookies, ads or
+  third-party trackers.
+- We count visits with Cloudflare Web Analytics, which tells us which pages are used and how fast they load,
+  without cookies and without identifying or following anyone.
 - Your progress is saved **only in your own browser**, on your device. We never see it, and you can delete it
   below at any time.
 - Our web host, Cloudflare, handles basic technical information (like your IP address) to deliver the site and
@@ -27,8 +30,8 @@ const PRIVACY = `
 
 ## Who we are
 
-Ancillia (ancillia.org) is a free website for learning quantum computing, created by Suman Poola in the United
-States. Questions about this policy: ${mail}.
+Ancillia (ancillia.org) is a free website for learning quantum computing, created by Suman Poola in Illinois,
+United States. Questions about this policy: ${mail}.
 
 ## What's saved on your device
 
@@ -53,18 +56,38 @@ technical information such as your IP address, browser type and the address of t
 to deliver the site and block attacks, as a service provider working for us under the
 [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/). Cloudflare may show us summary traffic
 statistics and the details of requests its security systems block. We use these only to keep the site working
-and safe, never to identify or follow anyone. We haven't turned on Cloudflare Web Analytics or any other analytics.
+and safe, never to identify or follow anyone.
 
-Everything else the site uses (fonts, maths display, the code editor, and the Python that runs your code) comes
-from ancillia.org itself, so your browser contacts no other company.
+## Analytics
+
+To learn which lessons are used and whether pages load quickly, Ancillia uses
+[Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/). A small script from Cloudflare measures each
+page visit and sends Cloudflare:
+
+- the page visited (without anything after a "?" in its address)
+- the website you came from, if any
+- your country, and your browser, operating system and type of device (computer, tablet or phone)
+- how long the page took to load and respond
+
+It **doesn't use cookies or your browser's storage**, doesn't "fingerprint" your device, doesn't follow you to
+other websites and doesn't build a profile of you. Cloudflare's servers see your IP address when the script reports
+a visit, as they do for every page, but the analytics doesn't use it to identify you. Cloudflare keeps the detailed
+records for 7 days and then only summaries, and we see only totals, such as "120 visits to this lesson from
+Canada this week". We use these numbers only to understand and improve Ancillia, never for advertising.
+
+Apart from that script, everything the site uses (fonts, maths display, the code editor, and the Python that runs
+your code) comes from ancillia.org itself.
 
 ## Children's privacy
 
 Ancillia is designed for students, including children under 13. The Children's Online Privacy Protection Act
 (COPPA) protects personal information collected from children. Ancillia doesn't ask children for personal
 information, has no chat, comments or ways to post or share anything, and keeps progress on the child's own
-device. If that ever changes, for example if we add accounts, we will update this policy first and get verifiable
-consent from a parent before collecting any personal information from a child.
+device. The analytics described above counts visits without cookies or anything that recognises a child from
+one visit to the next, and is used only to run and improve the site. Ancillia keeps no student records, so it holds
+no student information covered by Illinois's Student Online Personal Protection Act (SOPPA). If any of this ever
+changes, for example if we add accounts, we will update this policy first and get verifiable consent from a parent
+before collecting any personal information from a child.
 
 If a child emails us, we will only use their email to reply (to the child once, or to a parent) and then delete
 it. Parents and guardians can contact us at ${mail} with any question.
@@ -81,13 +104,16 @@ They have their own privacy policies, which apply once you're there.
 
 ## Do Not Track and other privacy signals
 
-Ancillia doesn't track you across websites over time and doesn't allow third parties to do so. Because of that,
-the site works the same whether or not your browser sends a "Do Not Track" or Global Privacy Control signal: you
-get that level of privacy either way.
+Ancillia doesn't track you across websites over time and doesn't allow third parties to do so. The analytics
+counts visits the same way whether or not your browser sends a "Do Not Track" or Global Privacy Control signal,
+because it never identifies or follows anyone: you get that level of privacy either way. If you'd rather not be
+counted at all, a content blocker that blocks static.cloudflareinsights.com stops the script, and the site works
+the same without it.
 
 ## Security
 
-The site is served only over HTTPS, runs no code from other companies, and uses a strict Content Security Policy.
+The site is served only over HTTPS, runs no code from other companies except Cloudflare's analytics script, and
+uses a strict Content Security Policy.
 Your code in the Erudite editor runs inside your own browser, not on a server. To report a security problem,
 email ${mail} (see also [/.well-known/security.txt](/.well-known/security.txt)).
 
@@ -174,6 +200,11 @@ collect personal information).
 
 We may update these terms. The new version will be posted here with a new effective date, and using the site
 after that means you accept it.
+
+## Governing law
+
+These terms are governed by the laws of the State of Illinois, USA, without regard to its conflict-of-law rules.
+If you live somewhere whose laws give you more protection, you keep that protection.
 
 ## Contact
 

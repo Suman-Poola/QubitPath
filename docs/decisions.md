@@ -238,3 +238,27 @@ Left for later, because each needs a server, accounts or keys:
 
 Any of these that collects personal information needs the privacy policy rewritten first, including COPPA
 parental consent. The FTC's amended COPPA Rule has applied in full since April 22, 2026.
+
+### D35. Cloudflare Web Analytics, and Illinois law (2026-12-08)
+Suman asked for the privacy policy to allow analytics (Q7 deferred analytics until launch) and said Suman is in
+Illinois. The analytics is **Cloudflare Web Analytics**, turned on in the Pages project. Cloudflare's docs say it:
+- uses no cookies or localStorage and doesn't fingerprint
+- records the page (without its query string), the referring site, country, browser, operating system, device
+  type and load timings
+- keeps unsampled data for 7 days, then summaries; the dashboard shows the last six months
+
+So it collects no personal information from learners and needs no consent banner. The privacy policy has a new
+Analytics section, and its Do Not Track, children's and security sections now mention it. The CSP allows only the
+beacon (`https://static.cloudflareinsights.com/beacon.min.js`) and its report address (`'self'` for
+`/cdn-cgi/rum`, plus `https://cloudflareinsights.com`). A test fails if any other site appears, or if the policy
+stops describing Cloudflare Web Analytics.
+
+Illinois:
+- The Terms now say Illinois law governs.
+- Illinois still has no comprehensive consumer privacy law: SB-340 passed the Senate in May 2026 but stalled in
+  the House.
+- SOPPA (105 ILCS 85) covers operators that hold students' personally identifiable information. Ancillia holds none,
+  and the policy says so.
+- The Children's Online Social Media Safety Act (HB 5511, signed July 31, 2026) takes effect January 1, 2028.
+  Reports differ on whether it covers sites other than social media, so check its final text before then.
+

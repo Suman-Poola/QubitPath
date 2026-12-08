@@ -65,6 +65,10 @@ learner's browser.
   destination, then create the custom address `privacy` that sends to it. Routing only receives mail: replies come
   from your own address. Renew the `Expires` date in `web/.well-known/security.txt` every year (a test fails a
   month before it lapses). After the first deploy, check that https://ancillia.org/.well-known/security.txt loads.
+- **Analytics:** Cloudflare Web Analytics (D35). In the Cloudflare dashboard open **Workers & Pages >** the project
+  **> Metrics** and select **Enable** under Web Analytics. Cloudflare adds its script on the next deploy. Then open
+  the site with the browser console showing and check for Content Security Policy errors. Use only this analytics:
+  anything else needs the privacy policy and `web/_headers` updated first (a test checks).
 - **Deploy:** in Cloudflare, **Workers & Pages > Create > Pages > Connect to Git**, pick this repo, leave the build
   command empty and set the **build output directory** to `web`. Then add `ancillia.org` under **Custom domains**.
   `web/_headers` sets the security headers (only ancillia.org itself may supply scripts, styles and fonts).
