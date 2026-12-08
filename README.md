@@ -69,6 +69,9 @@ learner's browser.
   **> Metrics** and select **Enable** under Web Analytics. Cloudflare adds its script on the next deploy. Then open
   the site with the browser console showing and check for Content Security Policy errors. Use only this analytics:
   anything else needs the privacy policy and `web/_headers` updated first (a test checks).
-- **Deploy:** in Cloudflare, **Workers & Pages > Create > Pages > Connect to Git**, pick this repo, leave the build
-  command empty and set the **build output directory** to `web`. Then add `ancillia.org` under **Custom domains**.
-  `web/_headers` sets the security headers (only ancillia.org itself may supply scripts, styles and fonts).
+- **Deploy:** in Cloudflare, **Workers & Pages > Create > Pages > Connect to Git**, pick this repo, set the
+  **production branch** to `js-rebuild` (the branch ancillia.org serves; `main` keeps deploying the Streamlit app
+  to Render), leave the build command empty and set the **build output directory** to `web`. Then add
+  `ancillia.org` under **Custom domains**. To change the branch later: **Settings > Builds & deployments > Branch
+  control**. `web/_headers` sets the security headers (only ancillia.org itself may supply scripts, styles and
+  fonts, apart from Cloudflare's analytics script).
