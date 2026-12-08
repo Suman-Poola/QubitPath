@@ -30,8 +30,8 @@ const PRIVACY = `
 
 ## Who we are
 
-Ancillia (ancillia.org) is a free website for learning quantum computing, created by Suman Poola in Illinois,
-United States. Questions about this policy: ${mail}.
+Ancillia (ancillia.org) is a free website for learning quantum computing, an independent project based in
+Illinois, United States. Questions about this policy: ${mail}.
 
 ## What's saved on your device
 
@@ -99,7 +99,7 @@ add you to any list, and delete them when they're no longer needed. Children sho
 
 ## Links to other websites
 
-Lessons link to other sites, such as IBM Quantum Learning, the Qiskit documentation and our project on GitHub.
+Lessons link to other sites, such as IBM Quantum Learning and the Qiskit documentation.
 They have their own privacy policies, which apply once you're there.
 
 ## Do Not Track and other privacy signals
@@ -157,7 +157,7 @@ Qiskit, which is tested to give the same results as Qiskit for the lessons but d
 
 ## Our content
 
-Ancillia's lessons, quizzes, activities, design and code are © 2026 Suman Poola. Teachers, students and families
+Ancillia's lessons, quizzes, activities, design and code are © 2026 Ancillia. Teachers, students and families
 are welcome to use them for personal study and in classrooms, and to link to any page. For other uses, such as
 republishing or commercial use, please ask first at ${mail}.
 

@@ -125,8 +125,8 @@ def content() -> dict[str, Any]:
         "XP": {"lesson": rewards.LESSON_XP, "activity": rewards.ACTIVITY_XP, "quiz": rewards.QUIZ_XP,
                "lab": rewards.LAB_XP, "coin": rewards.COIN_XP},
         "LANDING": {
-            "productName": landing.PRODUCT_NAME, "githubUrl": landing.GITHUB_URL,
-            "author": landing.AUTHOR_CREDIT, "mentor": landing.MENTOR_CREDIT,
+            # No author, mentor or GitHub link: the public site names no people (D36).
+            "productName": landing.PRODUCT_NAME,
             "about": landing.ABOUT_TEXT, "blochCaption": landing.BLOCH_CAPTION,
             "steps": [{"icon": i, "title": t, "text": x} for i, t, x in landing.STEPS],
             "pathwayCovers": landing.PATHWAY_COVERS, "footerNote": landing.FOOTER_NOTE,

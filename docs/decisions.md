@@ -262,3 +262,10 @@ Illinois:
 - The Children's Online Social Media Safety Act (HB 5511, signed July 31, 2026) takes effect January 1, 2028.
   Reports differ on whether it covers sites other than social media, so check its final text before then.
 
+### D36. The public site names no people and doesn't link to GitHub (2026-12-08)
+At the author's request, ancillia.org no longer shows the author's or mentor's names or links to the GitHub repository.
+`tools/export_web.py` leaves the author, mentor and GitHub URL out of `web/data/content.js`. The landing footer keeps
+only the product name and the preview note. The legal pages say "an independent project based in Illinois" and
+"© 2026 Ancillia", and contact goes through privacy@ancillia.org. `tests/test_web.py` checks the site stays that
+way. The Streamlit app (`ui/landing_sections.py`) keeps its credits.
+

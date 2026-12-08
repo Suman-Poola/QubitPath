@@ -170,8 +170,6 @@ function getStarted() {
 function footer() {
   return h("div", { class: "qp-footer" },
     h("p", { class: "qp-footer-brand" }, `⚛ ${L.productName}`),
-    h("p", {}, "Created by ", h("b", {}, L.author), " (author) · Mentored by ", h("b", {}, L.mentor), " (mentor)"),
-    h("p", {}, h("a", { href: L.githubUrl, target: "_blank", rel: "noopener noreferrer" }, "View the project on GitHub")),
     h("p", { class: "qp-footer-note" }, L.footerNote));
 }
 

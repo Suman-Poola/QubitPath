@@ -192,6 +192,19 @@ class TestWebPolicies(unittest.TestCase):
             versioned = next(self.WEB.joinpath("vendor").glob(f"{folder}-*"))
             self.assertIn(f"/vendor/{versioned.name}/LICENSE", legal, "update the licence links in legal.js")
 
+    def test_site_names_no_people_and_no_repository(self):
+        """D36: the public site doesn't show the author's or mentor's names or link to the GitHub repository."""
+        import export_web
+        from ui import landing_sections as landing
+        names = [landing.AUTHOR_CREDIT, landing.MENTOR_CREDIT, landing.GITHUB_URL, "github.com/Suman-Poola"]
+        for path in [*self.WEB.rglob("*.js"), *self.WEB.rglob("*.html"), *self.WEB.rglob("*.css"), self.WEB / "_headers"]:
+            if "vendor" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for name in names:
+                self.assertNotIn(name, text, f"{path.relative_to(self.WEB)} mentions {name}")
+        self.assertNotIn("author", export_web.content()["LANDING"])
+
 
 if __name__ == "__main__":
     unittest.main()

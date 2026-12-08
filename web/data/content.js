@@ -3261,9 +3261,6 @@ export const XP = {
 
 export const LANDING = {
  "productName": "Ancillia",
- "githubUrl": "https://github.com/Suman-Poola/QubitPath",
- "author": "Suman Poola",
- "mentor": "Qingyang Xiao",
  "about": "Ancillia takes students from “what is a bit?” all the way to quantum error correction. Pick the pathway that fits your age and experience, work through short lessons with hands-on activities, run real circuits on a Qiskit simulator, and ask Professor Qubit, the built-in AI tutor, whenever something doesn’t click.",
  "blochCaption": "This is a Bloch sphere: how physicists picture one qubit. The top is |0⟩, the bottom is |1⟩, and anywhere in between is a superposition.",
  "steps": [
