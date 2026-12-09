@@ -1,19 +1,185 @@
-/* Landing page: what the Streamlit theme did with columns and the page padding. */
-.qp-main.qp-full .qp-cine { margin: 0; }
-.qp-landing { max-width: 76rem; margin: 0 auto; padding: 0 clamp(1rem, 5vw, 3rem) 2rem; }
-.qp-landing-cols { display: grid; gap: var(--qp-space-4); grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
-.qp-landing-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.qp-landing-col { display: flex; flex-direction: column; gap: var(--qp-space-3); }
-.qp-landing-col .qp-pathcard { flex: 1; }
-.qp-block { width: 100%; }
-.qp-landing-sub { margin: 2.4rem 0 1rem; }
-.qp-landing-links { margin-top: 1.2rem; }
-.qp-landing-links .qp-btn { flex: 1 1 14rem; text-align: center; text-decoration: none; }
-.qp-about { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; align-items: center; }
-button.qp-ring-cta { cursor: pointer; }
-@media (max-width: 760px) {
-  .qp-landing-cols, .qp-landing-cols-4, .qp-about { grid-template-columns: 1fr; }
+/* Landing page: a descent down a quantum computer's cooling stack (web/js/pages/landing.js).
+   .qp-descent is as tall as the scroll through every stop; .qp-descent-stage stays pinned to the screen meanwhile,
+   holding the drawing, the hero and the plates, which the script sizes and places on every frame. */
+body.qp-landing-page { background: var(--qp-ink); }
+/* An always-visible scrollbar (Windows and macOS can hide it until hovered), in the page's blues. */
+html:has(> body.qp-landing-page)::-webkit-scrollbar { width: 14px; background: var(--qp-ink); }
+html:has(> body.qp-landing-page)::-webkit-scrollbar-thumb {
+  background: var(--qp-brand-mist); border: 4px solid var(--qp-ink); border-radius: 7px; min-height: 48px;
 }
-@media (min-width: 761px) and (max-width: 1000px) {
-  .qp-landing-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html:has(> body.qp-landing-page)::-webkit-scrollbar-thumb:hover { background: var(--qp-on-ink-soft); }
+@supports not selector(::-webkit-scrollbar) {
+  html:has(> body.qp-landing-page) { scrollbar-color: var(--qp-brand-mist) var(--qp-ink); }
+}
+.qp-descent {
+  --qp-plate-text: #26346B; /* on the plates' --qp-on-ink-soft: 10:1 */
+  --qp-plate-muted: #4A5994; /* 6:1 */
+  --qp-hero-edge: clamp(1.5rem, 9vw, 9rem); /* the hero's and wordmark's distance from the left edge */
+  position: relative; height: calc(var(--qp-stops) * var(--qp-spacing) + 100svh);
+  background: var(--qp-ink); color: var(--qp-on-ink);
+}
+.qp-descent-anchor { position: absolute; left: 0; width: 1px; height: 1px; }
+/* contain: changes inside the stage (every frame) never make the browser lay out the rest of the page. */
+.qp-descent-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; contain: size layout paint; }
+.qp-descent-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.qp-descent-art svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+/* Close up, the drawing's gentle bob would shake the plates the text sits on. */
+.qp-descent .qp-fridge-float { animation: none; }
+.qp-fridge-plate, .qp-fridge-chip { transition: fill 600ms var(--qp-ease-out); }
+.qp-fridge-plate.is-focus { fill: var(--qp-on-ink); }
+.qp-descent .is-replaced { visibility: hidden; }
+.qp-descent-art svg.is-moving .qp-fridge-pulse { display: none; }
+
+.qp-descent .qp-wordmark {
+  position: absolute; z-index: 3; top: 1rem; left: calc(var(--qp-hero-edge) - .6rem); padding: .35rem .6rem;
+  border-radius: var(--qp-radius-pill); background: var(--qp-ink); font-family: var(--qp-font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--qp-on-ink); text-decoration: none;
+}
+.qp-descent a.qp-wordmark:focus-visible { outline: 2px solid var(--qp-on-ink-accent); outline-offset: 4px; border-radius: 4px; }
+
+/* The hero, over the whole stack. */
+/* The hero sits between the wordmark and the bottom of the screen, well in from the edge. */
+.qp-descent-hero {
+  position: absolute; z-index: 2; left: var(--qp-hero-edge); top: 4.6rem; bottom: 2rem;
+  width: min(40rem, 48vw); display: flex; flex-direction: column; justify-content: center;
+}
+.qp-descent-hero:focus { outline: none; }
+.qp-descent-hero.is-faded { pointer-events: none; }
+.qp-plate-face:focus-visible { outline: 3px solid var(--qp-brand-bright); outline-offset: 3px; }
+.qp-descent-hero h1 {
+  margin: 0; padding: 0; color: var(--qp-on-ink); font-family: var(--qp-font-display); font-weight: 700;
+  text-transform: uppercase; font-size: clamp(2.4rem, min(6vw, 9.5vh), 5.4rem); line-height: .95; letter-spacing: .01em;
+}
+.qp-descent-lead { max-width: 30rem; margin: 1.6rem 0 0; color: var(--qp-on-ink-soft); font-size: 1.05rem; line-height: 1.6; }
+.qp-descent-hero-actions { display: flex; align-items: center; gap: 2.2rem; margin-top: 2.4rem; }
+.qp-descent-hero-actions .qp-ring-cta {
+  position: relative; inset: auto; translate: none; flex: none; width: 8.5rem; height: 8.5rem; margin: 14px; cursor: pointer;
+}
+.qp-descent-hint { margin: 0; max-width: 11rem; color: var(--qp-on-ink-accent); font-size: .9rem; line-height: 1.45; }
+
+/* The scroll cue: a small arrow that bobs downward at the bottom of the opening screen. */
+.qp-descent-cue {
+  position: absolute; z-index: 2; left: 50%; bottom: 1rem; translate: -50% 0;
+  display: flex; flex-direction: column; align-items: center; gap: .1rem; min-width: 44px; min-height: 44px; padding: .3rem .6rem;
+  border: 0; border-radius: var(--qp-radius-pill); background: none; cursor: pointer;
+  color: var(--qp-on-ink-soft); font: inherit; font-family: var(--qp-font-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+}
+.qp-descent-cue svg { width: 26px; height: 26px; animation: qp-descent-cue 1.8s ease-in-out infinite; }
+.qp-descent-cue:hover { color: var(--qp-on-ink); }
+.qp-descent-cue:focus-visible { outline: 2px solid var(--qp-on-ink-accent); outline-offset: 2px; }
+.qp-descent-cue.is-faded { pointer-events: none; }
+@keyframes qp-descent-cue { 0%, 100% { transform: translateY(0); opacity: .6; } 50% { transform: translateY(7px); opacity: 1; } }
+
+/* A plate: its rim (the edge below) and its face, which carries the text. */
+.qp-plate { position: absolute; inset: 0; z-index: 1; pointer-events: none; contain: layout; }
+.qp-plate:focus { outline: none; }
+.qp-plate.is-closed { opacity: 0; }
+.qp-plate-rim, .qp-plate-face { position: absolute; left: 0; top: 0; }
+.qp-plate-rim { background: var(--qp-brand-mist); }
+.qp-plate-face {
+  display: grid; place-items: center; overflow: hidden; background: var(--qp-on-ink-soft); color: var(--qp-plate-text);
+}
+.qp-plate.is-open .qp-plate-face { pointer-events: auto; }
+.qp-plate.is-scroll .qp-plate-face { place-items: start center; overflow-y: auto; overscroll-behavior: contain; }
+.qp-plate-content { flex: none; padding: 0; will-change: opacity, transform; }
+.qp-plate.is-scroll .qp-plate-content { padding: 20px 0; }
+
+.qp-plate-tag {
+  display: flex; align-items: baseline; gap: .8rem; margin: 0 0 .7rem;
+  font-family: var(--qp-font-mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--qp-plate-muted);
+}
+.qp-plate-tag b { font-family: var(--qp-font-display); font-size: 1rem; letter-spacing: .1em; color: var(--qp-ink); }
+.qp-plate h2 {
+  margin: 0; padding: 0; color: var(--qp-ink); font-family: var(--qp-font-display); font-weight: 700;
+  text-transform: uppercase; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1; letter-spacing: .01em;
+}
+.qp-plate-meta { margin: .45rem 0 0; font-family: var(--qp-font-mono); font-size: .82rem; color: var(--qp-plate-muted); }
+.qp-plate-lead { margin: .8rem 0 0; font-size: 1rem; line-height: 1.55; }
+.qp-plate-fact { margin: 1.1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--qp-brand-mist); color: var(--qp-plate-muted); font-size: .84rem; line-height: 1.5; }
+.qp-plate a { color: var(--qp-ink); }
+
+.qp-plate-stats { display: flex; flex-wrap: wrap; gap: .8rem 2.4rem; margin: 1.1rem 0 0; }
+.qp-plate-stats div { display: flex; flex-direction: column-reverse; }
+.qp-plate-stats dd { margin: 0; font-family: var(--qp-font-display); font-weight: 700; font-size: 2.6rem; line-height: 1; color: var(--qp-ink); }
+.qp-plate-stats dt { margin-top: .15rem; color: var(--qp-plate-muted); font-size: .85rem; }
+
+.qp-plate-list {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.6rem;
+  margin: .9rem 0 0; padding: 0; list-style: none; counter-reset: qp-item;
+}
+.qp-plate-list li { counter-increment: qp-item; display: flex; gap: .6rem; align-items: baseline; padding: .4rem 0; border-bottom: 1px solid var(--qp-brand-mist); font-size: .92rem; }
+.qp-plate-list li::before { content: counter(qp-item, decimal-leading-zero); font-family: var(--qp-font-mono); font-size: .75rem; color: var(--qp-plate-muted); }
+.qp-plate-tracks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qp-plate-tracks li { flex-direction: column; gap: .1rem; }
+.qp-plate-tracks li::before { display: none; }
+.qp-plate-tracks b { font-family: var(--qp-font-display); font-size: 1.05rem; }
+.qp-plate-tracks span { color: var(--qp-plate-muted); font-size: .82rem; }
+
+.qp-plate-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+.qp-plate-cols li { border-top: 2px solid var(--qp-brand-bright); padding-top: .6rem; }
+.qp-plate-cols b { display: block; font-family: var(--qp-font-display); font-size: 1.15rem; color: var(--qp-ink); }
+.qp-plate-cols span { display: block; margin-top: .3rem; font-size: .88rem; line-height: 1.5; }
+
+.qp-plate-btn, .qp-plate-choice {
+  font: inherit; cursor: pointer; border: 0; background: var(--qp-ink); color: var(--qp-on-ink);
+  transition: transform var(--qp-duration-base) var(--qp-ease-out), background var(--qp-duration-base);
+}
+.qp-plate-btn { margin-top: 1rem; padding: .7rem 1.4rem; min-height: 44px; border-radius: var(--qp-radius-pill); font-weight: 600; }
+.qp-plate-btn:hover, .qp-plate-choice:hover { background: var(--qp-plate-text); transform: translateY(-2px); }
+.qp-plate-btn:focus-visible, .qp-plate-choice:focus-visible { outline: 3px solid var(--qp-brand-bright); outline-offset: 3px; }
+.qp-plate-choices { display: grid; gap: .6rem; margin-top: 1.1rem; }
+.qp-plate-choice { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .85rem 1.2rem; border-radius: 14px; text-align: left; }
+.qp-plate-choice b { font-family: var(--qp-font-display); font-size: 1.35rem; letter-spacing: .02em; }
+.qp-plate-choice span { font-family: var(--qp-font-mono); font-size: .8rem; color: var(--qp-on-ink-soft); }
+.qp-plate-links { margin: 1rem 0 0; font-size: .9rem; }
+
+/* The temperature gauge: where you are on the way down. */
+.qp-gauge { position: absolute; z-index: 3; right: clamp(.6rem, 1.6vw, 1.4rem); top: 50%; translate: 0 -50%; }
+.qp-gauge ol { position: relative; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .1rem; }
+.qp-gauge ol::before { content: ""; position: absolute; right: 11px; top: 14px; bottom: 14px; width: 1px; background: rgb(173 187 218 / .45); }
+.qp-gauge a {
+  display: flex; align-items: center; justify-content: flex-end; gap: .55rem; min-height: 28px; padding-left: .4rem;
+  color: var(--qp-on-ink-accent); text-decoration: none; font-family: var(--qp-font-mono); font-size: .72rem; letter-spacing: .04em;
+}
+.qp-gauge a::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--qp-on-ink-accent);
+  transition: transform var(--qp-duration-base) var(--qp-ease-out), background var(--qp-duration-base);
+}
+.qp-gauge a:hover, .qp-gauge a[aria-current] { color: var(--qp-on-ink); }
+.qp-gauge a[aria-current]::after { background: var(--qp-on-ink); transform: scale(1.6); }
+.qp-gauge a:focus-visible { outline: 2px solid var(--qp-on-ink-accent); outline-offset: 2px; border-radius: 4px; }
+
+/* The site footer continues the descent's colours. */
+body.qp-landing-page .qp-sitefoot { max-width: none; background: var(--qp-ink); color: var(--qp-on-ink-soft); border-top: 0; }
+body.qp-landing-page .qp-sitefoot a { color: var(--qp-on-ink); }
+
+/* Phones and narrow or tall windows: the stack fills the top of the screen, the hero text sits below it, and the
+   plates open into rounded panels. */
+@media (max-width: 759px), (max-aspect-ratio: 1/1) {
+  .qp-gauge { display: none; }
+  .qp-descent { --qp-hero-edge: 24px; }
+  .qp-descent .qp-wordmark { top: .6rem; }
+  .qp-descent-hero {
+    left: 0; right: 0; top: auto; bottom: 0; width: auto; padding: 3rem var(--qp-hero-edge) 4.6rem;
+    background: linear-gradient(180deg, rgb(61 82 160 / 0), var(--qp-ink) 2.6rem);
+  }
+  .qp-descent-hero h1 { font-size: clamp(2rem, 10vw, 3.4rem); }
+  .qp-descent-lead { margin-top: .9rem; font-size: 1rem; }
+  .qp-descent-hero-actions { gap: 1.2rem; margin-top: 1.2rem; }
+  .qp-descent-hero-actions .qp-ring-cta { width: 6.5rem; height: 6.5rem; font-size: .75rem; }
+  .qp-plate-list, .qp-plate-tracks, .qp-plate-cols { grid-template-columns: 1fr; }
+  .qp-plate-cols { gap: .9rem; }
+  .qp-plate h2 { font-size: 2rem; }
+}
+
+/* Short windows: a smaller ring so the hero fits under the wordmark. */
+@media (max-height: 700px) and (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  .qp-descent-lead { margin-top: 1.1rem; }
+  .qp-descent-hero-actions { margin-top: 1.4rem; }
+  .qp-descent-hero-actions .qp-ring-cta { width: 7rem; height: 7rem; font-size: .8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qp-fridge-plate, .qp-fridge-chip, .qp-plate-btn, .qp-plate-choice, .qp-gauge a::after { transition: none; }
+  .qp-descent-cue svg { animation: none; }
 }

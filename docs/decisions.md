@@ -269,3 +269,16 @@ only the product name and the preview note. The legal pages say "an independent 
 "© 2026 Ancillia", and contact goes through privacy@ancillia.org. `tests/test_web.py` checks the site stays that
 way. The Streamlit app (`ui/landing_sections.py`) keeps its credits.
 
+
+### D37. The landing page is a descent through the cooling stack (2026-12-08)
+The landing page (`web/js/pages/landing.js`, `web/css/landing.css`) replaces its stacked card sections with one
+pinned scene: scrolling moves a camera down the hero's dilution refrigerator, stopping at each plate (300 K → 10 mK)
+and then the qubit chip. At each stop the plate tilts up to face the reader and carries that section's text, then
+lies flat again before the camera moves on. The camera is the SVG's viewBox, so the drawing stays sharp at any zoom.
+Each open plate is an HTML surface placed over the drawn plate (whose geometry `tools/export_web.py` exports as
+`ART.fridgeGeometry`), so text stays real, selectable and readable by screen readers. The page never takes over the
+scroll: native scrolling drives the scene, which trails it slightly for smoothness. With reduced motion, the plates
+switch between open and flat without animating. Tabbing into a plate scrolls to it.
+Inside the stack the mouse wheel glides more slowly (`setScrollGlide` in `web/js/smooth-scroll.js`) and returns
+to the site's usual glide above and below it. To keep the zoom at 60 fps, the hero's drifting dust fades out as the
+descent begins and the cable pulses pause while the scene moves: both repaint the whole drawing on every frame.

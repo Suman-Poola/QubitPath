@@ -113,6 +113,7 @@ async function route() {
     cleanup = null;
     document.body.classList.toggle("qp-no-shell", NO_SHELL.has(page));
     document.body.classList.toggle("qp-focus-mode", page === "lesson"); // lessons hide the site footer
+    document.body.classList.toggle("qp-landing-page", page === ""); // the footer joins the landing's dark descent
     root.classList.toggle("qp-full", NO_SHELL.has(page));
     document.documentElement.dataset.level = level ?? "";
     if (!NO_SHELL.has(page)) renderTopbar(page);

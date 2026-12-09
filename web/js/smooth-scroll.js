@@ -3,6 +3,10 @@
 // screens, zooming (Ctrl+wheel), sideways scrolling, and anything inside a box that scrolls on its own.
 
 const EASE = 10; // higher settles faster; about 0.3 s to settle at 10
+let glide = null; // a page's own easing for parts of it: (scrollY) => ease, or null for EASE
+
+// Let a page glide more slowly through part of itself (the landing page's descent). Pass null to go back to EASE.
+export function setScrollGlide(fn) { glide = fn; }
 
 function scrollsItself(el, dy) {
   for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
@@ -32,7 +36,7 @@ export function startSmoothScroll() {
     then = now;
     const distance = target - scrollY;
     // At least a pixel per frame: smaller steps round back to the same pixel and the glide would never arrive.
-    const eased = distance * (1 - Math.exp(-EASE * dt));
+    const eased = distance * (1 - Math.exp(-(glide?.(scrollY) ?? EASE) * dt));
     const next = Math.abs(distance) <= 1 ? target : scrollY + Math.sign(distance) * Math.max(1, Math.abs(eased));
     window.scrollTo({ top: next, behavior: "instant" });
     last = scrollY;

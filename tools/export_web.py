@@ -133,7 +133,10 @@ def content() -> dict[str, Any]:
             "heroTitle": landing.HERO_TITLE, "heroText": landing.HERO_TEXT, "heroCta": landing.HERO_CTA,
             "sections": [{"anchor": a, "label": l} for a, l in landing.SECTIONS],
         },
-        "ART": {"fridge": landing.fridge_svg(), "bloch": landing.bloch_sphere()},
+        "ART": {"fridge": landing.fridge_svg(), "bloch": landing.bloch_sphere(),
+                # Where each plate and the chip sit in the drawing, for the landing page's camera.
+                "fridgeGeometry": {"width": 400, "height": 640, "plates": landing.FRIDGE_PLATES,
+                                   "chip": landing.FRIDGE_CHIP}},
     }
 
 
