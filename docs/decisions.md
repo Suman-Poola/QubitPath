@@ -266,7 +266,7 @@ Illinois:
 At the author's request, ancillia.org no longer shows the author's or mentor's names or links to the GitHub repository.
 `tools/export_web.py` leaves the author, mentor and GitHub URL out of `web/data/content.js`. The landing footer keeps
 only the product name and the preview note. The legal pages say "an independent project based in Illinois" and
-"© 2026 Ancillia", and contact goes through privacy@ancillia.org. `tests/test_web.py` checks the site stays that
+(no copyright notice since D38), and contact goes through privacy@ancillia.org. `tests/test_web.py` checks the site stays that
 way. The Streamlit app (`ui/landing_sections.py`) keeps its credits.
 
 
@@ -282,3 +282,10 @@ switch between open and flat without animating. Tabbing into a plate scrolls to 
 Inside the stack the mouse wheel glides more slowly (`setScrollGlide` in `web/js/smooth-scroll.js`) and returns
 to the site's usual glide above and below it. To keep the zoom at 60 fps, the hero's drifting dust fades out as the
 descent begins and the cable pulses pause while the scene moves: both repaint the whole drawing on every frame.
+
+### D38. No copyright notice on the site (2026-12-08)
+At the owner's request, the site makes no copyright claim: the footer's "© 2026 Ancillia" and the Terms' "are
+© 2026 Ancillia" are gone. The Terms still welcome personal and classroom use and ask people to get in touch about
+republishing or commercial use. The open-source licences under `web/vendor/` and `web/fonts/` keep their own
+copyright lines, which their licences require. `tests/test_web.py` checks for a © or "copyright" anywhere else.
+

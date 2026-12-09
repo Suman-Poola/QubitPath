@@ -205,6 +205,16 @@ class TestWebPolicies(unittest.TestCase):
                 self.assertNotIn(name, text, f"{path.relative_to(self.WEB)} mentions {name}")
         self.assertNotIn("author", export_web.content()["LANDING"])
 
+    def test_site_claims_no_copyright(self):
+        """D38: no copyright notice on the site (the open-source licences keep their own)."""
+        import re
+        for path in [*self.WEB.rglob("*.js"), *self.WEB.rglob("*.html"), *self.WEB.rglob("*.css")]:
+            if "vendor" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r"©|&copy;|copyright|all rights reserved", text, re.I),
+                              f"{path.relative_to(self.WEB)} has a copyright notice")
+
 
 if __name__ == "__main__":
     unittest.main()

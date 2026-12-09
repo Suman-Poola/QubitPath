@@ -157,9 +157,9 @@ Qiskit, which is tested to give the same results as Qiskit for the lessons but d
 
 ## Our content
 
-Ancillia's lessons, quizzes, activities, design and code are © 2026 Ancillia. Teachers, students and families
-are welcome to use them for personal study and in classrooms, and to link to any page. For other uses, such as
-republishing or commercial use, please ask first at ${mail}.
+Teachers, students and families are welcome to use Ancillia's lessons, quizzes and activities for personal study
+and in classrooms, and to link to any page. For other uses, such as republishing or commercial use, please ask
+first at ${mail}.
 
 Lessons quote and link to their sources, mainly IBM Quantum Learning and the Qiskit documentation, which belong to
 their owners. IBM, IBM Quantum and Qiskit are trademarks of International Business Machines Corporation. Ancillia
